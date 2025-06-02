@@ -1,0 +1,919 @@
+
+
+
+import MenuDrawer from 'react-native-side-drawer'
+
+import {React, useState, useRef, useEffect, useCallback, useMemo} from 'react'
+
+import { useNavigation} from '@react-navigation/native';
+
+import {View, Animated, TouchableWithoutFeedback, Pressable, Platform, Alert,  Button, ImageBackground,  Modal, ActivityIndicator, Text,  Image, TouchableOpacity, TextInput,  Dimensions, ScrollView, SafeAreaView, StyleSheet} from "react-native"
+
+
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
+import Icon2 from 'react-native-vector-icons/MaterialIcons'
+import Icon3 from 'react-native-vector-icons/SimpleLineIcons'
+import Icon4 from 'react-native-vector-icons/FontAwesome6'
+import SelectDropdown from 'react-native-select-dropdown'
+import * as ImagePicker from 'expo-image-picker';
+
+import { StatusBar } from 'expo-status-bar';
+
+
+import { Stoploading, ClearMessage, ClearError, LoginUser} from "../../slice/SignUpSlice"
+import { useSelector, useDispatch } from 'react-redux';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import placeholderImage from "../../images/profile.png"
+import placeholderWorkImage from "../../images/gallery-import.png"
+
+
+import { jwtDecode } from "jwt-decode";
+
+import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
+
+
+import MapView from 'react-native-maps';
+
+import { scale, verticalScale, } from 'react-native-size-matters'
+
+
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
+
+import DateTimePicker from '@react-native-community/datetimepicker';
+
+
+
+
+
+
+
+
+
+const MechanicDashboard = ()=>{
+
+    const navigation = useNavigation();
+      const internetState  = useNetInfo();
+
+      const sheetRef = useRef(null);
+
+      const loggedInUser = AsyncStorage.getItem('role')
+
+      const [modalVisible, setModalVisible] = useState(false);
+      const linePosition = useRef(new Animated.Value(-1)).current; 
+    const [screenWidth, setScreenWidth]  = useState(Dimensions.get('window').width)
+
+
+    const [onLine, setOnline] = useState(false)
+    const [offLine, setOffLine] = useState(false)
+
+    
+  
+        const [openDrawer, setDrawerOpen] = useState(false)
+
+        useEffect(()=>{
+          setOffLine(true)
+        },[])
+       
+
+
+
+
+
+
+
+
+
+
+
+
+  // variables
+  const data = useMemo(
+    () =>
+      Array(50)
+        .fill(0)
+        .map((_, index) => `index-${index}`),
+    []
+  );
+  const snapPoints = useMemo(() => ["30%", "30%", "30%"], []);
+
+  // callbacks
+  const handleSheetChange = useCallback((index) => {
+   
+  }, []);
+
+
+ 
+        const GoOnline =  async  ()=>{
+
+          setOnline(true)
+          setOffLine(false)
+
+         Animated.loop(
+          Animated.timing(linePosition, {
+            toValue: 1, // Move to the end of the container
+            duration: 1200,
+            useNativeDriver: false, // Required for non-view properties
+          }),
+        ).start();
+      }
+
+
+
+
+
+
+      const GoOffLine = async()=>{
+        setModalVisible(true)
+        
+
+      }
+
+
+
+
+          const StayOffLine = async()=>{
+        setOffLine(true)
+        setOnline(false)
+        setModalVisible(false)
+        
+
+
+
+          Animated.loop(
+          Animated.timing(linePosition, {
+            toValue: 1, // Move to the end of the container
+            duration: 1200,
+            useNativeDriver: false, // Required for non-view properties
+          }),
+        ).stop();
+
+      }
+
+
+
+
+    
+
+
+ 
+  
+
+     
+
+
+      
+   
+        
+    
+
+    const toggleDrawer = () => {
+      setDrawerOpen(true)
+    }
+
+
+    
+    const CloseDrawer = () => {
+      setDrawerOpen(false)
+    }
+
+
+    const Logout = ()=>{
+
+      Alert.alert(
+        "Alert",
+        "Are you sure you want to Log out?",
+        [
+          {
+            text: "Cancel",
+       
+            style: "cancel" // Optional style: cancel, default, destructive
+          },
+          { text: "Logout", onPress: () => navigation.navigate('Login') }
+        ],
+        { cancelable: false } 
+      );
+
+    }
+
+
+
+
+
+   const drawerContent = () => {
+        return (
+  
+
+          <View  style={styles.animatedBox}  >
+            
+
+           
+             <View style={{marginTop:scale(55), marginLeft:scale(30)}}>
+
+
+                <View style={{  gap:20}}>
+
+              
+                            
+             <View style={{backgroundColor:'white', marginTop:scale(-10),  justifyContent:'center', alignItems:'center', borderWidth:1, width:scale(45), height:scale(45), borderRadius:50, borderColor:'black'}}>
+                 <Image source={placeholderImage} style={styles.placeholderImage}/>
+             
+             </View>
+
+             <View >
+             <Text style={{color:'black', fontSize:scale(15), fontWeight:scale(900)}}>Mike Posner Chadwick</Text>
+             <Text style={{color:'black', fontSize:scale(13), color:'#f17a28', paddingVertical:scale(3), fontWeight:scale(600)}}>Mechanic</Text>
+         
+             {/* <Text  style={{fontWeight:600}}><Icon name="star" size={scale(18)}  color='#f17a28' /> 4.0</Text> */}
+
+             </View>
+
+            
+
+             </View>
+
+
+             <View style={{width:scale(360), position:'absolute', right:scale(0), top:scale(130), height:scale(4), backgroundColor:'black'}}></View>
+
+
+             <View style={{marginTop:scale(100), flexDirection:'row', alignItems:'center', gap:10}}>
+             <Icon name="bookmark-box-multiple-outline" size={scale(15)}  color='black' />
+             <Text style={{fontWeight:scale(700), color:'black', fontSize:scale(13)}}> Summary  Overview</Text>
+
+             </View>
+
+
+             <View style={{marginTop:12, flexDirection:'row', alignItems:'center', gap:10}}>
+             <Icon name="checkbook" size={scale(15)}  color='black' />
+             <Text style={{fontWeight:scale(600), color:'black', fontSize:scale(13)}}> Earnings and Payments</Text>
+
+             </View>
+
+
+             <View style={{marginTop:12, flexDirection:'row', alignItems:'center', gap:10}}>
+             <Icon2 name="error-outline" size={scale(15)}  color='black' />
+             <Text style={{fontWeight:scale(600), color:'black', fontSize:scale(13)}}> About</Text>
+
+             </View>
+
+
+             <View style={{width:scale(360), position:'absolute', right:scale(0), top:scale(300), height:scale(4), backgroundColor:'black'}}></View>
+
+             <TouchableOpacity activeOpacity={0.5} onPress={Logout} >
+             <View style={{ position:'absolute', top:scale(330), flexDirection:'row', alignItems:'center', gap:scale(10)}} onPress={Logout}  >
+             <Icon3 name="logout" size={20}  color='black'  onPress={Logout} />
+             <Text style={{fontWeight:scale(500), fontSize:scale(17), color:'black'}} onPress={Logout}> Logout</Text>
+
+             </View>
+             </TouchableOpacity>
+
+
+
+
+
+
+
+             </View>
+           
+
+
+          </View>
+        );
+      };
+
+
+    return(
+
+
+
+
+      <View style={{flex:1}}>
+
+
+
+
+    
+
+  
+
+ <StatusBar style='dark'   />
+
+
+ 
+
+ 
+
+
+        <View style={styles.container} onPress={()=>setDrawerOpen(false)}>
+       
+            
+        <MenuDrawer
+          open={openDrawer}
+          position={'left'}
+          drawerContent={drawerContent()}
+          drawerPercentage={scale(75)}
+          animationTime={250}
+          overlay={true}
+          opacity={0.1}
+        >
+         
+
+          <View style={{ position:'absolute', zIndex:999,  }}>
+
+
+
+
+  
+      <SafeAreaView style={styles.centeredView}>
+        <Modal
+          animationType="slide"
+          transparent={true}
+          visible={modalVisible}
+          onRequestClose={() => {
+            Alert.alert('Modal has been closed.');
+            setModalVisible(!modalVisible);
+          }}>
+          <View style={styles.centeredView}>
+            <View style={styles.modalView}>
+              <Text style={{fontWeight:700, fontSize:scale(15)}}>Go Offline?</Text>
+              <Text style={{fontWeight:400, fontSize:scale(11), marginTop:scale(5)}}>You will not Receive Request if you do this</Text>
+
+
+                      <View>
+              <TouchableOpacity activeOpacity={0.7} onPress={StayOffLine}>
+                     <View style={styles.onlineBtn}>
+                       <Text style={{color:'white'}}>Go Offline</Text>
+                     </View>
+                     </TouchableOpacity>
+                     </View>
+
+
+                     
+                      <View>
+              <TouchableOpacity activeOpacity={0.7}   onPress={() => setModalVisible(!modalVisible)}>
+                     <View style={styles.offlineBtn}>
+                       <Text style={{color:'#f17a28', fontWeight:500}}>Stay online</Text>
+                     </View>
+                     </TouchableOpacity>
+                     </View>
+
+
+
+
+
+
+
+
+              {/* <Pressable
+                style={[styles.button, styles.buttonClose]}
+                onPress={() => setModalVisible(!modalVisible)}>
+                <Text style={styles.textStyle}>Hide Modal</Text>
+              </Pressable> */}
+            </View>
+          </View>
+        </Modal>
+        {/* <Pressable
+          style={[styles.button, styles.buttonOpen]}
+          onPress={() => setModalVisible(true)}>
+          <Text style={styles.textStyle}>Show Modal</Text>
+        </Pressable> */}
+      </SafeAreaView>
+
+
+
+
+
+
+
+
+
+            <View style={{ flexDirection:'row', gap:onLine ? scale(30) : scale(250), alignItems:'center', justifyContent:'center',   paddingHorizontal:scale(20),  marginTop:scale(40)}}>
+
+      
+         <View>
+            <Icon name="menu" size={scale(20)} onPress={toggleDrawer} backgroundColor='#f17a28' style={{borderRadius:50, color:'white', padding:scale(5)}}/>
+         </View>
+     
+
+         
+
+
+         {onLine &&
+
+           <View>
+              <TouchableOpacity activeOpacity={0.7} onPress={GoOffLine}>
+                     <View style={styles.btn}>
+                       <Text style={ styles.textColor2}>Go Offline</Text>
+                     </View>
+                     </TouchableOpacity>
+                     </View>}
+
+
+
+
+  <TouchableOpacity activeOpacity={0.7} onPress={()=>navigation.navigate('MechanicNotification')}>
+                   <View >
+            <Icon name="bell-outline" size={scale(20)} backgroundColor='white' style={{borderRadius:50, color:'#f17a28', padding:scale(5)}} /> 
+        </View>
+</TouchableOpacity>
+             
+               
+
+     
+
+            </View>
+         
+          </View>
+
+
+
+    
+
+
+<TouchableWithoutFeedback onPress={CloseDrawer}>
+
+
+  
+
+
+                      
+        <View style={styles.container}  >
+
+
+
+          
+        
+      <MapView style={styles.map}   />
+       </View>
+       </TouchableWithoutFeedback>
+
+
+
+
+
+
+    
+      <BottomSheet
+        ref={sheetRef}
+        index={0}
+        snapPoints={snapPoints}
+        enableDynamicSizing={false}
+        onChange={handleSheetChange}    
+      >
+
+
+        <BottomSheetScrollView contentContainerStyle={styles.contentContainer}>
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+       {offLine &&
+          <View >
+       <View style={{display:'flex', justifyContent:'center', alignItems:'center', alignSelf:'center'}}>
+                     <TouchableOpacity activeOpacity={0.7} onPress={GoOnline} >
+                     <View style={styles.btn2}>
+                       <Text style={ styles.textColor2}>Go Online</Text>
+                     </View>
+                     </TouchableOpacity>
+
+          <Text style={{fontSize:scale(12), fontWeight:400, marginTop:scale(20)}}>Set your Availability to start Receiving Requests</Text>
+                     </View>
+                     </View> }
+
+
+
+
+ {onLine &&
+ <View style={{marginTop:scale(25), alignItems:'center'}}>
+ 
+
+   <View style={styles.LoadingContainer}>
+      <Animated.View
+        style={[
+          styles.line,
+          {
+            transform: [{ translateX: linePosition.interpolate({
+              inputRange: [-1, 1],
+              outputRange: ['-100%', '500%'],
+            }) }],
+          },
+        ]}
+      />
+    </View>
+
+   
+          <Text style={{fontSize:scale(12), fontWeight:400, marginTop:scale(20)}}>Waiting for Request</Text>
+    </View>}
+
+
+
+
+        </BottomSheetScrollView>
+      </BottomSheet>
+        </MenuDrawer> 
+
+
+  
+
+
+
+
+       
+      </View>
+    
+
+      <TouchableWithoutFeedback onPress={CloseDrawer}>
+
+   <View>
+
+  
+
+    <View style={{marginBottom:scale(50), gap:20, flexDirection:'row', justifyContent:'space-evenly', }}>
+
+
+      
+
+      <View style={{justifyContent:'center', alignItems:'center', paddingVertical:scale(5),  }} >
+      <Icon name="home" size={scale(20)} color="#f17a28"/>
+      <Text style={{fontSize:scale(11), fontWeight:600, color:'#f17a28'}} >Home</Text>
+
+      </View>
+
+
+
+  <TouchableOpacity >
+      <View style={{justifyContent:'center', alignItems:'center', marginTop:scale(5)}} >
+      <Icon2 name="home-repair-service" size={scale(20)}   color="gray"/>
+      <Text style={{fontSize:scale(11), fontWeight:600, color:'gray'}}>Services</Text>
+
+      </View>
+      </TouchableOpacity>
+
+
+
+
+
+      <View style={{justifyContent:'center', alignItems:'center'}}>
+      <Icon2 name="chat" size={scale(20)}  color="gray"/>
+      <Text style={{fontSize:scale(11), fontWeight:600, color:'gray'}}>Chat</Text>
+
+      </View>
+
+
+
+      <View style={{justifyContent:'center', alignItems:'center'}}>
+      <Icon2 name="person" size={scale(20)}  color="gray"/>
+      <Text style={{fontSize:scale(11), fontWeight:600, color:'gray'}}>Profile</Text>
+
+      </View>
+
+
+
+
+
+
+    </View> 
+
+    
+   </View>
+   </TouchableWithoutFeedback>
+
+  
+
+      </View>
+    
+
+
+
+      
+    )
+}
+
+
+
+
+
+
+
+const styles = StyleSheet.create({
+
+
+
+
+
+    modalView: {
+    marginTop: scale(-30),
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 35,
+    width:scale(300),
+    height:scale(220),
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  button: {
+    borderRadius: 20,
+    padding: 10,
+    elevation: 2,
+  },
+  buttonOpen: {
+    backgroundColor: '#F194FF',
+  },
+  buttonClose: {
+    backgroundColor: '#2196F3',
+  },
+  textStyle: {
+    color: 'white',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  modalText: {
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+
+
+
+
+
+  LoadingContainer: {
+    width: scale(400),
+    height: 5,
+    backgroundColor: '#eee',
+    overflow: 'hidden',
+  },
+  line: {
+    height: '100%',
+    width: 100,
+    backgroundColor: '#f17a28',
+   // position: 'absolute',
+  },
+
+
+
+
+
+
+  centeredView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+     backgroundColor:'rgba(0,0,0,0.4)'
+  },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+  textColor1:{
+    fontSize:scale(17),
+    fontWeight:700,
+     color:'#f17a28'
+
+
+},
+
+textColor2:{
+    fontSize:scale(17),
+    fontWeight:700,
+     color:'white'
+
+
+
+},
+
+
+
+
+
+
+
+
+  onlineBtn:{
+    height:scale(40),
+    width:scale(240),
+    backgroundColor:'#f17a28',
+    borderRadius:50,
+    justifyContent:'center',
+    alignItems:'center',
+    borderColor:'#f17a28',
+    borderWidth:1,
+    marginTop:scale(20)
+
+    
+
+},
+
+
+
+
+  offlineBtn:{
+    height:scale(40),
+      marginTop:scale(15),
+    width:scale(240),
+    backgroundColor:'transparent',
+    borderRadius:50,
+    justifyContent:'center',
+    alignItems:'center',
+    borderColor:'#f17a28',
+    borderWidth:1,
+
+    
+
+},
+
+
+
+
+
+
+
+
+  btn:{
+    height:scale(45),
+    width:scale(200),
+    backgroundColor:'red',
+    borderRadius:50,
+    justifyContent:'center',
+    alignItems:'center',
+    borderColor:'#f17a28',
+    borderWidth:1,
+
+    
+
+},
+
+
+
+
+
+
+
+
+  btn3:{
+    height:scale(45),
+    width:scale(200),
+    backgroundColor:'transparent',
+    borderRadius:50,
+    justifyContent:'center',
+    alignItems:'center',
+    borderColor:'transparent',
+    borderWidth:1,
+
+    
+
+},
+
+
+btn2:{
+    height:scale(45),
+    color:'white',
+    width:scale(250),
+    backgroundColor:'#f17a28',
+    marginTop:scale(25),
+    borderRadius:50,
+    justifyContent:'center',
+    alignItems:'center'
+    
+
+},
+
+
+
+
+
+
+
+buttons:{
+  height:scale(40),
+  width:scale(150),
+  backgroundColor:'transparent',
+  marginTop:scale(25),
+  borderRadius:10,
+  justifyContent:'center',
+  alignItems:'center',
+  borderColor:'#f17a28',
+  borderWidth:1,
+
+  
+
+},
+
+
+buttons2:{
+  height:scale(40),
+  color:'white',
+  width:scale(150),
+  backgroundColor:'#f17a28',
+  marginTop:scale(25),
+  borderRadius:10,
+  justifyContent:'center',
+  alignItems:'center'
+  
+
+},
+
+
+
+
+  container2: {
+    flex: 1,
+   // paddingTop: 200,
+    
+  },
+  contentContainer: {
+    flex: 1,
+    padding: 14,
+    zIndex:1
+  //  alignItems: 'center',
+  },
+
+
+
+  container1: {
+    flex: 1,
+  
+  },
+  map: {
+ flex:1
+  },
+
+
+    placeholderImage:{
+        width:30,
+        height:30
+    },
+
+
+    container: {
+         flex: 1,
+      },
+      animatedBox: {
+     
+        backgroundColor: "white",
+        height:'150%',
+        zIndex: 0,
+      //  marginTop:40
+       
+      },
+
+      itemContainer: {
+        padding: 6,
+        margin: 6
+      },
+
+      text: {
+        color: "white",
+        fontWeight: "600",
+      },
+      container1: {
+        flex: 1,
+        position:'absolute',
+        bottom:0,
+      },
+    
+
+
+});
+
+
+export default MechanicDashboard
