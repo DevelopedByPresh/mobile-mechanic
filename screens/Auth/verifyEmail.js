@@ -271,7 +271,7 @@ if(message){
 
 <TouchableOpacity activeOpacity={0.7} onPress={handleVerifyEmail}>
             <View style={styles.btn}>
-                <Text style={{fontSize:scale(17), fontWeight:moderateScale(400), color:'white'}} >{ loading ? <ActivityIndicator size="large" color="white" /> : 'Verify'}</Text>
+                <Text style={{fontSize:scale(17), fontWeight:moderateScale(400), color:'white'}} >{ loading ? <ActivityIndicator size="small" color="white" /> : 'Verify'}</Text>
               </View>
               </TouchableOpacity>
 
@@ -348,10 +348,10 @@ const styles = StyleSheet.create({
     
     btn:{
         height:moderateScale(50),
-        width:moderateScale(330),
+        width:moderateScale(300),
         backgroundColor:'#f17a28',
         marginTop:moderateScale(40),
-        borderRadius:10,
+        borderRadius:50,
         justifyContent:'center',
         alignItems:'center',
       //  elevation:13
@@ -385,18 +385,18 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
- backgroundColor:'rgba(0,0,0,0.4)'
+ backgroundColor:'rgba(0,0,0,0.1)'
     
   },
   modalView: {
-    margin: 20,
+    margin:scale( 20),
     position:'absolute',
-    bottom:-50,
-    width:440,
-    height:250,
+    bottom:scale(-40),
+    width:scale(370),
+    height:scale(220),
     backgroundColor: '#182c25',
     borderRadius: 50,
-    padding: 35,
+    padding: scale( 35),
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {

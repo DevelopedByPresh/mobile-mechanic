@@ -21,7 +21,7 @@ import CheckBox from 'react-native-check-box'
 import { jwtDecode } from "jwt-decode";
 
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
-import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
+import { scale, verticalScale,  } from 'react-native-size-matters'
 
 
 
@@ -123,7 +123,7 @@ const Services = ()=>{
 
     
         <View style={styles.container}>
-           <StatusBar translucent  />
+           <StatusBar style="light"  />
 
 
 
@@ -136,17 +136,16 @@ const Services = ()=>{
        
             
 
-<View style={{ backgroundColor: '#f17a28', height:moderateScale(200) }}>
+<View style={{ backgroundColor: '#f17a28', height:scale(130) }}>
   
-  <View style={{display:'flex', justifyContent:'space-between', flexDirection:'row', paddingHorizontal:scale(20), alignItems:'center',  marginTop:scale(80)}}>
+  <View style={{display:'flex', justifyContent:'space-between', flexDirection:'row', paddingHorizontal:scale(20), alignItems:'center',  marginTop:scale(50)}}>
   <Text style={{color:'white', fontSize:scale(17), fontWeight:'bold', }}>Services</Text>
-    
               <Text>  <Icon name="briefcase-edit" size={scale(25)} color="white"/></Text>
   </View>
 
   {show ? "" :
 
-  <View style={{zIndex:999, flexDirection:'row', justifyContent:'center', marginTop:scale(60), gap:scale(90)}}>
+  <View style={{zIndex:999, flexDirection:'row', justifyContent:'center', marginTop:scale(35), gap:scale(90)}}>
     <Text style= {option === 'active' ? styles.active : styles.notActive } onPress={ActivePart}>   Active Services   </Text>
     <Text style={option === 'history' ? styles.active : styles.notActive } onPress={HistoryPart}>  Service History   </Text>
 
@@ -158,13 +157,12 @@ const Services = ()=>{
           height="40%"
           width="100%"
           viewBox="0 0 1402 220"
-          style={{ position: 'absolute', top: 140,  }}
+          style={{ position: 'absolute', top: -200,  }}
         >
           <Path
             fill="#f17a28"
             d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,208C1248,224,1344,192,1392,176L1440,160L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"
           />
-
          
         </Svg>
       </View>
@@ -751,7 +749,7 @@ const Services = ()=>{
                     
                   
     
-                    <View style={{ height:moderateScale(25),width:moderateScale(80),backgroundColor:'green', borderRadius:10, justifyContent:'center',alignItems:'center',}}>
+                    <View style={{ height:scale(25),width:scale(80),backgroundColor:'green', borderRadius:10, justifyContent:'center',alignItems:'center',}}>
                     <Text style={{fontSize:scale(9), fontWeight:400, color:'white'}}>Completed</Text>
                   </View>
           
@@ -850,7 +848,7 @@ const Services = ()=>{
                     
                   
     
-                    <View style={{ height:moderateScale(25),width:moderateScale(80),backgroundColor:'red', borderRadius:10, justifyContent:'center',alignItems:'center',}}>
+                    <View style={{ height:scale(25),width:scale(80),backgroundColor:'red', borderRadius:10, justifyContent:'center',alignItems:'center',}}>
                     <Text style={{fontSize:scale(9), fontWeight:400, color:'white'}}>Cancelled</Text>
                   </View>
           
@@ -964,7 +962,7 @@ const Services = ()=>{
                     
                   
     
-                    <View style={{ height:moderateScale(25),width:moderateScale(80),backgroundColor:'green', borderRadius:10, justifyContent:'center',alignItems:'center',}}>
+                    <View style={{ height:scale(25),width:scale(80),backgroundColor:'green', borderRadius:10, justifyContent:'center',alignItems:'center',}}>
                     <Text style={{fontSize:scale(9), fontWeight:400, color:'white'}}>completed</Text>
                   </View>
           
@@ -1073,7 +1071,7 @@ const Services = ()=>{
     
                     
                   
-                    <View style={{ height:moderateScale(25),width:moderateScale(80),backgroundColor:'green', borderRadius:10, justifyContent:'center',alignItems:'center',}}>
+                    <View style={{ height:scale(25),width:scale(80),backgroundColor:'green', borderRadius:10, justifyContent:'center',alignItems:'center',}}>
                     <Text style={{fontSize:scale(9), fontWeight:400, color:'white'}}>Completed</Text>
                   </View>
           
@@ -1311,14 +1309,14 @@ const Services = ()=>{
 
 
         
-    <View style={{marginBottom:moderateScale(8), gap:20, flexDirection:'row', justifyContent:'space-evenly', }}>
+    <View style={{marginBottom:scale(55), gap:20, flexDirection:'row', justifyContent:'space-evenly', }}>
 
 
       
 <TouchableOpacity activeOpacity={0.7} onPress={()=>navigation.navigate('CarOwnerDashbaord')}>
-<View style={{justifyContent:'center', alignItems:'center', paddingVertical:moderateScale(5),  }} >
-<Icon name="home" size={moderateScale(25)} color="gray"/>
-<Text style={{fontSize:moderateScale(13), fontWeight:600, color:'gray'}} >Home</Text>
+<View style={{justifyContent:'center', alignItems:'center', paddingVertical:scale(5),  }} >
+<Icon name="home" size={scale(15)} color="gray"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}} >Home</Text>
 
 </View>
 </TouchableOpacity>
@@ -1327,22 +1325,22 @@ const Services = ()=>{
 
 
 <View style={{justifyContent:'center', alignItems:'center'}} >
-<Icon2 name="home-repair-service" size={moderateScale(25)}   color="#f17a28"/>
-<Text style={{fontSize:moderateScale(13), fontWeight:600, color:'#f17a28'}}>Services</Text>
+<Icon2 name="home-repair-service" size={scale(15)}   color="#f17a28"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'#f17a28'}}>Services</Text>
 
 </View>
 
 <View style={{justifyContent:'center', alignItems:'center'}}>
-<Icon2 name="chat" size={moderateScale(25)}  color="gray"/>
-<Text style={{fontSize:moderateScale(13), fontWeight:600, color:'gray'}}>Chat</Text>
+<Icon2 name="chat" size={scale(15)}  color="gray"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Chat</Text>
 
 </View>
 
 
 
 <View style={{justifyContent:'center', alignItems:'center'}}>
-<Icon2 name="person" size={moderateScale(25)}  color="gray"/>
-<Text style={{fontSize:moderateScale(13), fontWeight:600, color:'gray'}}>Profile</Text>
+<Icon2 name="person" size={scale(15)}  color="gray"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Profile</Text>
 
 </View>
 
@@ -1371,6 +1369,12 @@ const Services = ()=>{
 
 
         <BottomSheetScrollView contentContainerStyle={styles.contentContainer}>
+
+
+          <ScrollView>
+
+
+      
 
           <TouchableOpacity onPress={()=>setShow(false)} activeOpacity={0.7}>
           <Icon2 name="cancel" size={scale(25)}  style={{ paddingHorizontal:scale(10)}}/>
@@ -1438,11 +1442,36 @@ const Services = ()=>{
 
 
 
-                <View style={{borderWidth:0.3, marginTop:scale(40), width:scale(330), marginLeft:scale(10), borderColor:'gray'}}></View>
+                <View style={{borderWidth:0.3, marginTop:scale(30), width:scale(330), marginLeft:scale(10), borderColor:'gray'}}></View>
 
                 <View style={{paddingHorizontal:scale(20), marginTop:scale(20)}}>
 
                   <Text style={{fontWeight:700}}>Write a Review</Text>
+
+                  <View style={{marginTop:scale(10)}}> 
+
+              
+
+        <TextInput
+          editable
+          multiline
+          numberOfLines={4}
+          maxLength={40}
+          onChangeText={text => onChangeText(text)}
+          value={value}
+          style={styles.textInput}
+          placeholder='Type your Opinion..'
+        />
+                  </View>
+
+
+
+
+
+
+
+
+
                   <Text style={{fontWeight:500, marginTop:scale(15)}}>Score</Text>
 
                   <View style={{ flexDirection:'row', paddingVertical:scale(5)}}>
@@ -1455,21 +1484,7 @@ const Services = ()=>{
 
                     </View>
 
-<View style={{marginTop:scale(10)}}> 
 
-                  <Text style={{paddingVertical:scale(7)}}>Review</Text>
-
-                    <TextInput
-          editable
-          multiline
-          numberOfLines={4}
-          maxLength={40}
-          onChangeText={text => onChangeText(text)}
-          value={value}
-          style={styles.textInput}
-          placeholder='Type your Opinion..'
-        />
-                  </View>
 
 
                   <TouchableOpacity activeOpacity={0.7} >
@@ -1490,7 +1505,7 @@ const Services = ()=>{
 
 
 
-
+    </ScrollView>
 
         </BottomSheetScrollView>
     
@@ -1518,7 +1533,8 @@ const styles = StyleSheet.create({
   textInput: {
     paddingHorizontal:scale(10),
     borderWidth:0.3,
-    height:scale(80)
+    height:scale(60),
+    borderColor:'gray',
     
   
   },
@@ -1549,7 +1565,7 @@ const styles = StyleSheet.create({
 
 
     btn2:{
-        height:moderateScale(35),
+        height:scale(35),
         width:scale(270),
         backgroundColor:'transparent',
         marginTop:scale(7),
@@ -1567,8 +1583,8 @@ const styles = StyleSheet.create({
 
 
     btn:{
-        height:moderateScale(25),
-        width:moderateScale(80),
+        height:scale(25),
+        width:scale(80),
         backgroundColor:'black',
         display:'flex',
         justifyContent:'center',

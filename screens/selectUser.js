@@ -191,11 +191,11 @@ const SelectUser = ()=>{
             setUser('Mechanic')
             
 
-            if (Platform.OS === 'android') {
-              RequestAndroidPermission();
-                } else if (Platform.OS === 'ios') {
-                  RequestIOSPermission();
-                }
+            // if (Platform.OS === 'android') {
+            //   RequestAndroidPermission();
+            //     } else if (Platform.OS === 'ios') {
+            //       RequestIOSPermission();
+            //     }
 
             
           

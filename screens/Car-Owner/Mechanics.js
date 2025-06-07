@@ -69,7 +69,7 @@ const Mechanics = ()=>{
          // Replace this with your actual data fetching logic
          await new Promise(resolve => setTimeout(resolve, 1000));
          setMarkers([
-           { id: '1', coordinate: { latitude: 37.78825, longitude: -122.4324 } },
+           { id: '1', coordinate: { latitude: 37.78825 , longitude: -122.4324 } },
            { id: '2', coordinate: { latitude: 35.7749, longitude: -122.4194 } },
            { id: '3', coordinate: { latitude: 40.48825, longitude: -122.4624 } },
          ]);
@@ -409,8 +409,8 @@ const Mechanics = ()=>{
       
 
       <View style={{justifyContent:'center', alignItems:'center', paddingVertical:scale(5),  }} >
-      <Icon name="home" size={scale(20)} color="#f17a28"/>
-      <Text style={{fontSize:scale(13), fontWeight:600, color:'#f17a28'}} >Home</Text>
+      <Icon name="home" size={scale(15)} color="#f17a28"/>
+      <Text style={{fontSize:scale(10), fontWeight:600, color:'#f17a28'}} >Home</Text>
 
       </View>
 
@@ -418,22 +418,22 @@ const Mechanics = ()=>{
 
   
       <View style={{justifyContent:'center', alignItems:'center'}} onPress={() => setIsPressed(true)}>
-      <Icon2 name="home-repair-service" size={scale(20)}   color="gray"/>
-      <Text style={{fontSize:scale(13), fontWeight:600, color:'gray'}}>Services</Text>
+      <Icon2 name="home-repair-service" size={scale(15)}   color="gray"/>
+      <Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Services</Text>
 
       </View>
 
       <View style={{justifyContent:'center', alignItems:'center'}}>
-      <Icon2 name="chat" size={scale(20)}  color="gray"/>
-      <Text style={{fontSize:scale(13), fontWeight:600, color:'gray'}}>Chat</Text>
+      <Icon2 name="chat" size={scale(15)}  color="gray"/>
+      <Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Chat</Text>
 
       </View>
 
 
 
       <View style={{justifyContent:'center', alignItems:'center'}}>
-      <Icon2 name="person" size={scale(20)}  color="gray"/>
-      <Text style={{fontSize:scale(13), fontWeight:600, color:'gray'}}>Profile</Text>
+      <Icon2 name="person" size={scale(15)}  color="gray"/>
+      <Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Profile</Text>
 
       </View>
 

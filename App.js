@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, BackHandler, Text, View, Alert } from 'react-native';
+import { StyleSheet, BackHandler, Platform, Text, View, Alert } from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import { useEffect, useState } from 'react';
@@ -59,6 +59,8 @@ import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 import store from './store';
 import  AsyncStorage  from '@react-native-async-storage/async-storage';
 
+import * as Location from 'expo-location';
+
 
 
 
@@ -75,6 +77,85 @@ const Stack = createStackNavigator();
 
 
 export default  function App() {
+
+
+//       const [location, setLocation] = useState({})
+// const [status, requestPermission] = Location.useBackgroundPermissions();
+
+//         AsyncStorage.setItem('lat', JSON.stringify(location?.coords?.latitude))
+//         AsyncStorage.setItem('long', JSON.stringify(location?.coords?.longitude))
+
+//         console.log(location, 'alu')
+
+
+
+
+         
+//      async function RequestIOSPermission() {
+//       const { status } = await Location.requestForegroundPermissionsAsync();
+    
+
+//       if (status === 'granted') {
+//        // navigation.navigate('CreateProfile')
+
+  
+//        let location = await Location.getCurrentPositionAsync({});
+//         setLocation(location);
+        
+//         return true;
+//       } else {
+//         Alert.alert(
+//                     "Location permission denied!",
+//                     "This app requires Location  permission.",
+//                     [{ text: "Okay" }
+                      
+//                     ]
+//                   );
+//         return false;
+//       }
+//     }
+
+
+
+
+//       const RequestAndroidPermission = async () => {
+    
+        
+//         const { status } = await Location.requestForegroundPermissionsAsync();
+//          console.log(status, 'stat')
+      
+     
+//         if (status !== 'granted') {
+//           Alert.alert(
+//             "Location permission denied!",
+//             "This app requires Location  permission.",
+//             [{ text: "Okay" }
+              
+//             ]
+//           );
+       
+//           return;
+//         }
+//          let location = await Location.getCurrentPositionAsync({});
+//           setLocation(location);
+//       //  navigation.navigate('CreateProfile')
+//         return true;
+//       }
+
+
+
+
+//       useEffect(()=>{
+//    RequestAndroidPermission();
+//    RequestIOSPermission();
+
+//                     if (Platform.OS === 'android') {
+//                       RequestAndroidPermission();
+//                         } else if (Platform.OS === 'ios') {
+//                           RequestIOSPermission();
+//                         }
+
+//       },[])
 
 
 

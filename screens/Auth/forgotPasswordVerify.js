@@ -225,7 +225,7 @@ navigation.navigate('CreateNewPassword')
 
         <TouchableOpacity activeOpacity={0.7} onPress={handleVerifyEmail}>
             <View style={styles.btn}>
-                <Text style={{fontSize:scale(18), fontWeight:400, color:'white'}} >{ loading ? <ActivityIndicator size="large" color="white" /> : 'Verify'}</Text>
+                <Text style={{fontSize:scale(18), fontWeight:400, color:'white'}} >{ loading ? <ActivityIndicator size="small" color="white" /> : 'Verify'}</Text>
               </View>
               </TouchableOpacity>
 
@@ -338,13 +338,14 @@ backgroundColor:'rgba(0, 0, 0, 0.8)'
     
   },
   modalView: {
-    margin: 20,
-    marginTop:670,
-    width:440,
-    height:250,
+    margin:scale( 20),
+    position:'absolute',
+    bottom:scale(-40),
+    width:scale(370),
+    height:scale(220),
     backgroundColor: '#182c25',
     borderRadius: 50,
-    padding: 35,
+    padding: scale( 35),
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {

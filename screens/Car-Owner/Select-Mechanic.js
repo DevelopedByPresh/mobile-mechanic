@@ -9,6 +9,7 @@ import { useNavigation} from '@react-navigation/native';
 
 import {View, Animated, TouchableWithoutFeedback, Pressable, Platform, Alert,  Button, ImageBackground,  Modal, ActivityIndicator, Text,  Image, TouchableOpacity, TextInput,  Dimensions, ScrollView, SafeAreaView, StyleSheet} from "react-native"
 
+import Svg, { Path } from 'react-native-svg';
 
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import Icon2 from 'react-native-vector-icons/MaterialIcons'
@@ -34,7 +35,7 @@ import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
 import MapView from 'react-native-maps';
 
-import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
+import { scale, verticalScale, } from 'react-native-size-matters'
 
 
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -172,10 +173,10 @@ const SelectMechanic = ()=>{
 
       <View style={{flex:1, }}>
 
- <StatusBar translucent backgroundColor="white"   />
+ <StatusBar style="dark"  />
 
 
- <ScrollView>
+
 
  
 
@@ -236,6 +237,35 @@ const SelectMechanic = ()=>{
 
 
 
+        
+        <View style={{ backgroundColor: 'white', height:scale(110) }}>
+          
+          <View style={{paddingHorizontal:scale(20),   marginTop:scale(50)}}>
+           <Text style={{fontSize:scale(13),  fontWeight:500,  }}>Select Mechanic</Text>
+   
+         <Text style={{fontSize:scale(9), fontWeight:400, marginTop:scale(5)}}>Choose your Mechanic to confirm your Schedule.</Text>
+
+          </View>
+        
+       
+        
+                <Svg
+                  height="40%"
+                  width="100%"
+                  viewBox="0 0 1402 220"
+                  style={{ position: 'absolute', top: -200,  }}
+                >
+                  <Path
+                    fill="white"
+                    d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,208C1248,224,1344,192,1392,176L1440,160L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"
+                  />
+        
+                 
+                </Svg>
+              </View>
+
+
+
 
 
 
@@ -243,10 +273,7 @@ const SelectMechanic = ()=>{
 
 
             <ScrollView  style={{flex:1}} showsHorizontalScrollIndicator={false}>
-            <Text style={{fontSize:moderateScale(13), paddingHorizontal:scale(20), fontWeight:500,  marginTop:scale(50)}}>Select Mechanic</Text>
-   
-         <Text style={{fontSize:moderateScale(9), paddingHorizontal:scale(20), fontWeight:400, marginTop:moderateScale(5)}}>Choose your Mechanic to confirm your Schedule.</Text>
-
+        
             <View  style={{width:screenWidth-40, marginTop:scale(10), alignSelf:'center', alignItems:'center',}}>
           
 
@@ -337,14 +364,14 @@ const SelectMechanic = ()=>{
             
                    <TouchableOpacity activeOpacity={0.7} onPress={Cancel} >
                        <View style={ styles.buttons}>
-                           <Text style={ styles.textColor1}>Cancel</Text>
+                           <Text style={{color:'#f17a28', fontWeight:500}}>Cancel</Text>
                          </View>
                          </TouchableOpacity>
             
             
                          <TouchableOpacity activeOpacity={0.7} onPress={Select} >
-                         <View style={styles.buttons}>
-                           <Text style={ styles.textColor1}>Select</Text>
+                         <View style={styles.buttons2}>
+                           <Text style={{color:'white', fontWeight:500}}>Select</Text>
                          </View>
                          </TouchableOpacity>
             
@@ -387,21 +414,21 @@ const SelectMechanic = ()=>{
       </View>
     
 
-</ScrollView>
+
 
 
 
 
 {/* bottom Navigation */}
 
-<View style={{marginBottom:moderateScale(4), gap:20, paddingVertical:scale(10),  flexDirection:'row',  justifyContent:'space-evenly', }}>
+<View style={{marginBottom:scale(50), gap:20, paddingVertical:scale(10),  flexDirection:'row',  justifyContent:'space-evenly', }}>
 
 
       
 <TouchableOpacity activeOpacity={0.7} onPress={()=>navigation.navigate('CarOwnerDashbaord')}>
-<View style={{justifyContent:'center', alignItems:'center', paddingVertical:moderateScale(2),  }} >
-<Icon name="home" size={scale(20)} color="gray"/>
-<Text style={{fontSize:moderateScale(11), fontWeight:600, color:'gray'}} >Home</Text>
+<View style={{justifyContent:'center', alignItems:'center', paddingVertical:scale(2),  }} >
+<Icon name="home" size={scale(15)} color="gray"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}} >Home</Text>
 
 </View>
 </TouchableOpacity>
@@ -410,8 +437,8 @@ const SelectMechanic = ()=>{
 
 <TouchableOpacity activeOpacity={0.7}>
 <View style={{justifyContent:'center', alignItems:'center'}} onPress={() => setIsPressed(true)}>
-<Icon2 name="home-repair-service" size={scale(20)}   color="#f17a28"/>
-<Text style={{fontSize:moderateScale(11), fontWeight:600, color:'#f17a28'}}>Services</Text>
+<Icon2 name="home-repair-service" size={scale(15)}   color="#f17a28"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'#f17a28'}}>Services</Text>
 
 </View>
 </TouchableOpacity>
@@ -421,8 +448,8 @@ const SelectMechanic = ()=>{
 
 <TouchableOpacity activeOpacity={0.7}>
 <View style={{justifyContent:'center', alignItems:'center'}}>
-<Icon2 name="chat" size={scale(20)}  color="gray"/>
-<Text style={{fontSize:moderateScale(11), fontWeight:600, color:'gray'}}>Chat</Text>
+<Icon2 name="chat" size={scale(15)}  color="gray"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Chat</Text>
 
 </View>
 </TouchableOpacity>
@@ -433,8 +460,8 @@ const SelectMechanic = ()=>{
 
 <TouchableOpacity activeOpacity={0.7}>
 <View style={{justifyContent:'center', alignItems:'center'}}>
-<Icon2 name="person" size={scale(20)}  color="gray"/>
-<Text style={{fontSize:moderateScale(11), fontWeight:600, color:'gray'}}>Profile</Text>
+<Icon2 name="person" size={scale(15)}  color="gray"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Profile</Text>
 
 </View>
 </TouchableOpacity>
@@ -559,10 +586,10 @@ const styles = StyleSheet.create({
 
   
   input2: {
-    height: moderateScale(48),
-   marginTop:moderateScale(10),
+    height: scale(48),
+   marginTop:scale(10),
     padding: 10,
-    width:moderateScale(340),
+    width:scale(340),
     borderRadius:10,
     borderWidth: 0.2,
     backgroundColor:'white',
@@ -576,9 +603,9 @@ const styles = StyleSheet.create({
 
   
   input: {
-    height: moderateScale(78),
+    height: scale(78),
   
-    width:moderateScale(340),
+    width:scale(340),
     borderRadius:10,
     paddingLeft:10,
     borderColor:'gray',
@@ -593,23 +620,23 @@ const styles = StyleSheet.create({
 
 
   placeholderWorkImage:{
-    width:moderateScale(20),
-    height:moderateScale(20)
+    width:scale(20),
+    height:scale(20)
 
 },
 
 
 
     workImage:{
-        width:moderateScale(60),
-         height:moderateScale(60), 
+        width:scale(60),
+         height:scale(60), 
          resizeMode:'cover',
         
 
     },
 
   dropdownButtonStyle: {
-    width: moderateScale(330),
+    width: scale(330),
     justifyContent:'center',
     textAlign:'center',
     height: 50,
@@ -617,8 +644,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: moderateScale(12),
-    marginTop:moderateScale(-4),
+    paddingHorizontal: scale(12),
+    marginTop:scale(-4),
     borderWidth: 0.2,
     backgroundColor:'white',
     elevation:5,
@@ -664,7 +691,7 @@ const styles = StyleSheet.create({
 
 
   textColor1:{
-    fontSize:moderateScale(17),
+    fontSize:scale(17),
     fontWeight:700,
      color:'#f17a28'
 
@@ -672,7 +699,7 @@ const styles = StyleSheet.create({
 },
 
 textColor2:{
-    fontSize:moderateScale(17),
+    fontSize:scale(17),
     fontWeight:700,
      color:'white'
 
@@ -688,10 +715,10 @@ textColor2:{
 
 
   btn:{
-    height:moderateScale(50),
-    width:moderateScale(340),
+    height:scale(50),
+    width:scale(340),
     backgroundColor:'transparent',
-    marginTop:moderateScale(25),
+    marginTop:scale(25),
     borderRadius:10,
     justifyContent:'center',
     alignItems:'center',
@@ -704,11 +731,11 @@ textColor2:{
 
 
 btn2:{
-    height:moderateScale(50),
+    height:scale(50),
     color:'white',
-    width:moderateScale(340),
+    width:scale(340),
     backgroundColor:'#f17a28',
-    marginTop:moderateScale(25),
+    marginTop:scale(25),
     borderRadius:10,
     justifyContent:'center',
     alignItems:'center'
@@ -723,10 +750,10 @@ btn2:{
 
 
 buttons:{
-  height:moderateScale(40),
-  width:moderateScale(150),
+  height:scale(40),
+  width:scale(150),
   backgroundColor:'transparent',
-  marginTop:moderateScale(25),
+  marginTop:scale(25),
   borderRadius:10,
   justifyContent:'center',
   alignItems:'center',
@@ -739,11 +766,11 @@ buttons:{
 
 
 buttons2:{
-  height:moderateScale(40),
+  height:scale(40),
   color:'white',
-  width:moderateScale(150),
+  width:scale(150),
   backgroundColor:'#f17a28',
-  marginTop:moderateScale(25),
+  marginTop:scale(25),
   borderRadius:10,
   justifyContent:'center',
   alignItems:'center'

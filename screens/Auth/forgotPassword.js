@@ -216,7 +216,7 @@ const ForgotPassword = ()=>{
        
                <TouchableOpacity activeOpacity={0.9} onPress={HandleSubmit}>
             <View style={styles.btn}>
-                <Text style={{fontSize:scale(20), fontWeight:500, color:'white'}}>{ loading ? <ActivityIndicator size="large" color="white" /> : 'Send'}</Text>
+                <Text style={{fontSize:scale(17), fontWeight:500, color:'white'}}>{ loading ? <ActivityIndicator size="small" color="white" /> : 'Send'}</Text>
               </View>
               </TouchableOpacity>
               </View>
@@ -256,14 +256,14 @@ const styles = StyleSheet.create({
     
   btn:{
     height:scale(45),
-    width:scale(310),
+    width:scale(300),
     backgroundColor:'#f17a28',
     marginTop:scale(40),
-    borderRadius:10,
+    borderRadius:50,
     display:'flex',
     justifyContent:'center',
     alignItems:'center',
-   elevation:5
+ //  elevation:5
     
 
 },
@@ -314,15 +314,14 @@ const styles = StyleSheet.create({
     
   },
   modalView: {
+    margin:scale( 20),
     position:'absolute',
-    bottom:-50,
-    margin: 20,
-  //  marginTop:670,
-    width:440,
-    height:250,
+    bottom:scale(-40),
+    width:scale(370),
+    height:scale(220),
     backgroundColor: '#182c25',
     borderRadius: 50,
-    padding: 35,
+    padding: scale( 35),
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {

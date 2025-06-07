@@ -7,8 +7,9 @@ import {React, useState, useRef, useEffect, useCallback, useMemo} from 'react'
 
 import { useNavigation} from '@react-navigation/native';
 
-import {View, Animated, TouchableWithoutFeedback, Pressable, Platform, Alert,  Button, ImageBackground,  Modal, ActivityIndicator, Text,  Image, TouchableOpacity, TextInput,  Dimensions, ScrollView, SafeAreaView, StyleSheet} from "react-native"
+import {View, Animated, TouchableWithoutFeedback,   Keyboard,   KeyboardAvoidingView, Pressable, Platform, Alert,  Button, ImageBackground,  Modal, ActivityIndicator, Text,  Image, TouchableOpacity, TextInput,  Dimensions, ScrollView, SafeAreaView, StyleSheet} from "react-native"
 
+import { ALERT_TYPE, Dialog, AlertNotificationRoot, Toast } from 'react-native-alert-notification';
 
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import Icon2 from 'react-native-vector-icons/MaterialIcons'
@@ -19,12 +20,13 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { StatusBar } from 'expo-status-bar';
 
-
-import { Stoploading, ClearMessage, ClearError, LoginUser} from "../../slice/SignUpSlice"
+import {  ClearMessage, ClearError, loading, GetUserVehicles, RegisterInstantService} from "../../slice/ServiceRequestSlice"
 import { useSelector, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import placeholderImage from "../../images/profile.png"
 import placeholderWorkImage from "../../images/gallery-import.png"
+
+import * as Location from 'expo-location';
 
 
 import { jwtDecode } from "jwt-decode";
@@ -32,7 +34,7 @@ import { jwtDecode } from "jwt-decode";
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
 
-import MapView from 'react-native-maps';
+import MapView, {Marker} from 'react-native-maps';
 
 import { scale, verticalScale,  } from 'react-native-size-matters'
 
@@ -54,10 +56,33 @@ const CarOwnerDashbaord = ()=>{
 
     const navigation = useNavigation();
       const internetState  = useNetInfo();
+      const dispatch = useDispatch()
+       const mapRef = useRef(null);
+        const sheetRef = useRef(null);
 
-      const loggedInUser = AsyncStorage.getItem('role')
 
-      const [modalVisible, setModalVisible] = useState(false);
+
+
+        useEffect(()=>{
+          dispatch(GetUserVehicles())
+        },[])
+
+
+
+
+      const vehicles = useSelector((state)=>state?.instant?.vehicles)
+      const loading= useSelector((state)=>state?.instant?.loading)
+      const error= useSelector((state)=>state?.instant?.error)
+      const message= useSelector((state)=>state?.instant?.message)
+
+
+
+
+  
+
+
+      
+     const [modalVisible, setModalVisible] = useState(true);
       const linePosition = useRef(new Animated.Value(-1)).current; 
     const [screenWidth, setScreenWidth]  = useState(Dimensions.get('window').width)
      const [value, onChangeText] =useState('');
@@ -72,81 +97,22 @@ const CarOwnerDashbaord = ()=>{
             const [active2, setActive2] = useState(false)
             const [clicked, setClicked] = useState(false)
             const [clicked2, setClicked2] = useState(false)
-
             const [services, setServices] = useState('')
-            const [car, setCar] = useState({})
-            const [date, setDate] = useState(new Date())
-            const [scheduleDate, setScheduleDate] = useState('')
-            const [showPicker, setShowPicker] = useState(false)
+         
+      const [location, setLocation] = useState({})
+     const [status, requestPermission] = Location.useBackgroundPermissions();
+           const [vehicleId, setVehicleId] = useState('')
 
-            const [time, setTimeState] = useState(new Date());
-            const [isTimePickerVisible, setTimePickerVisibility] = useState(false);
-            const [scheduleTime, setScheduleTime] = useState('')
-
+           const [serviceType, setServiceType] = useState('')
+             const [requiredError, setRequiredError] = useState('')
 
 
-                AsyncStorage.getItem('lat')
-                .then((value) => {
-              const lat = JSON.parse(value);
-              console.log(lat, 'lat');
-               });
-            
-            
-            
-               
-                AsyncStorage.getItem('long')
-                .then((value) => {
-              const long = JSON.parse(value);
-              console.log(long, 'long');
-               });
-            
-
-
-
-
-            // useEffect(() => {
-            //   Animated.loop(
-            //     Animated.timing(linePosition, {
-            //       toValue: 1, // Move to the end of the container
-            //       duration: 1200,
-            //       useNativeDriver: false, // Required for non-view properties
-            //     }),
-            //   ).start();
-            // }, [linePosition]);
-          
-    
-
-     const [isPressed, setIsPressed] = useState(false);
-    const sheetRef = useRef(null);
-
-
-    const WorkImageSource1 = workImages1 ? { uri: workImages1 } : placeholderWorkImage;
+      const WorkImageSource1 = workImages1 ? { uri: workImages1 } : placeholderWorkImage;
       const WorkImageSource2 = workImages2 ? { uri: workImages2 } : placeholderWorkImage;
       const WorkImageSource3 = workImages3 ? { uri: workImages3 } : placeholderWorkImage;
       const WorkImageSource4 = workImages4 ? { uri: workImages4 } : placeholderWorkImage;
       const WorkImageSource5 = workImages5 ? { uri: workImages5 } : placeholderWorkImage;
 
-
-
-
-  
-
-
-    
-  
-  const carList = [
-    { name: 'Acura', id: 1},
-    { name: 'Ford', id: 2},
-    { name: 'Honda', id: 3},
-    { name: 'Hyundia', id: 4},
-    { name: 'KIA', id: 5},
-    { name: 'Nissan', id: 6},
-    { name: 'Lexus', id: 7},
-    { name: 'Suzuki', id: 8},
-    { name: 'Toyota', id: 9},
-    { name: 'Volkswagen', id: 10},
-
-  ];
 
 
 
@@ -173,6 +139,162 @@ const CarOwnerDashbaord = ()=>{
 
 
 
+  const RequestInstantService = async  ()=>{
+
+    // if(value === '' || vehicleId === ''){
+    //   setRequiredError('error occured')
+    // }
+
+       const userId = await AsyncStorage.getItem('userID')
+
+   const data = {
+  vehicleId:  vehicleId,
+  serviceType: serviceType,
+  description: value,
+  userId:userId,
+  photos: [
+     WorkImageSource1?.uri ? WorkImageSource1.uri : "" ,
+     WorkImageSource2?.uri ?  WorkImageSource2?.uri : "",
+     WorkImageSource3?.uri ?  WorkImageSource3?.uri : "",
+      WorkImageSource4?.uri ?  WorkImageSource4?.uri : "",
+       WorkImageSource5?.uri ? WorkImageSource5?.uri : ""
+      ],
+
+      
+  requestLocation: {
+    type: "Point",
+    coordinates: [location?.coords?.latitude, location?.coords?.longitude]
+  }
+}
+
+
+console.log(data)
+dispatch(RegisterInstantService(data))
+
+ 
+
+  }
+
+
+
+  const Proceed = ()=>{
+          dispatch(ClearMessage())
+          dispatch(ClearError())
+          navigation.navigate('Mechanics')
+          
+    
+  }
+
+     
+
+       
+
+
+
+
+
+
+
+
+         
+     async function RequestIOSPermission() {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+       let location = await Location.getCurrentPositionAsync({});
+        setLocation(location);
+        
+        return true;
+      } else {
+        Alert.alert(
+                    "Location permission denied!",
+                    "This app requires Location  permission.",
+                    [{ text: "Okay" }
+                      
+                    ]
+                  );
+        return false;
+      }
+    }
+
+
+
+
+      const RequestAndroidPermission = async () => {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+      
+     
+        if (status !== 'granted') {
+          Alert.alert(
+            "Location permission denied!",
+            "This app requires Location  permission.",
+            [{ text: "Okay" }
+              
+            ]
+          );
+       
+          return;
+        }
+         let location = await Location.getCurrentPositionAsync({});
+          setLocation(location);
+        return true;
+      }
+
+
+
+
+      useEffect(()=>{
+      //  setModalVisible(false)
+             RequestAndroidPermission();
+              RequestIOSPermission();
+
+                    // if (Platform.OS === 'android') {
+                    //   RequestAndroidPermission();
+                    //     } else if (Platform.OS === 'ios') {
+                    //       RequestIOSPermission();
+                    //     }
+
+      },[])
+
+
+            useEffect(()=>{
+                AsyncStorage.getItem('lat')
+                .then((value) => {
+              const lat = JSON.parse(value);
+              setLat(lat)
+               });
+
+
+
+           AsyncStorage.getItem('long')
+            .then((value) => {
+              const long = JSON.parse(value);
+              setLong(long)
+               });
+
+
+
+  },[])
+
+
+
+
+
+            
+            
+            
+            
+               
+      
+    
+
+
+  
+
+
+
+
+
+
   
     const PickWorkeAsync1 = async () => {
       let result = await ImagePicker.launchImageLibraryAsync({
@@ -183,10 +305,10 @@ const CarOwnerDashbaord = ()=>{
   
       if (!result.canceled) {
           setWorkImages1(result.assets[0].uri);
-        console.log(result)
+      
        
       } else {
-        alert('You did not select any image.');
+        console.log('You did not select any image.');
       }
     };
   
@@ -201,10 +323,10 @@ const CarOwnerDashbaord = ()=>{
   
       if (!result.canceled) {
           setWorkImages2(result.assets[0].uri);
-        console.log(result)
+     
        
       } else {
-        alert('You did not select any image.');
+        console.log('You did not select any image.');
       }
     };
   
@@ -220,10 +342,9 @@ const CarOwnerDashbaord = ()=>{
   
       if (!result.canceled) {
           setWorkImages3(result.assets[0].uri);
-        console.log(result)
        
       } else {
-        alert('You did not select any image.');
+        console.log('You did not select any image.');
       }
     };
   
@@ -240,7 +361,7 @@ const CarOwnerDashbaord = ()=>{
         console.log(result)
        
       } else {
-        alert('You did not select any image.');
+        console.log('You did not select any image.');
       }
     };
   
@@ -256,10 +377,9 @@ const CarOwnerDashbaord = ()=>{
   
       if (!result.canceled) {
           setWorkImages5(result.assets[0].uri);
-        console.log(result)
        
       } else {
-        alert('You did not select any image.');
+        console.log('You did not select any image.');
       }
     };
   
@@ -303,15 +423,25 @@ const CarOwnerDashbaord = ()=>{
       
           
         //   },[])
+
+
+
+        const CancelRequest = ()=>{
+           
+          dispatch(ClearMessage())
+          dispatch(ClearError())
+       
+        }
+
+
+
+        
     
 
 
 
 
-    const Activebtn = async ()=>{
-            setActive(true)
-            setActive2(false)
-
+    const GoToInstantService = async ()=>{
             setServices('instant')
 
         }
@@ -319,9 +449,7 @@ const CarOwnerDashbaord = ()=>{
 
     
 
-        const Activebtn2 =  async  ()=>{
-            setActive(false)
-            setActive2(true)
+        const GoToScheduleServices =  async  ()=>{
             setServices('scheduled')  
             navigation.navigate('ScheduleServices') 
           
@@ -331,9 +459,8 @@ const CarOwnerDashbaord = ()=>{
 
 
 
-        const ActiveClick = async ()=>{
-          setClicked(true)
-          setClicked2(false)
+        const Cancel= async ()=>{
+       
           setServices('')
 
 
@@ -344,20 +471,46 @@ const CarOwnerDashbaord = ()=>{
  
   
 
-      const ActiveClick2 =  async  ()=>{
-        setClicked(false)
-        setClicked2(true)
-         setModalVisible(true)
+      // const RequestInstantService =  async  ()=>{
+  
+      //  //  setModalVisible(true)
 
-         Animated.loop(
+      //  //  RequestInstantService()
+
+      //   //  Animated.loop(
+      //   //   Animated.timing(linePosition, {
+      //   //     toValue: 1, // Move to the end of the container
+      //   //     duration: 1200,
+      //   //     useNativeDriver: false, // Required for non-view properties
+      //   //   }),
+      //   // ).start();
+      // }
+
+
+
+
+      useEffect(()=>{
+
+
+        if(requiredError){
+             Animated.loop(
           Animated.timing(linePosition, {
             toValue: 1, // Move to the end of the container
             duration: 1200,
             useNativeDriver: false, // Required for non-view properties
           }),
         ).start();
-      }
 
+        }
+      
+
+      },[requiredError])
+
+
+
+
+
+   
 
 
       
@@ -396,6 +549,10 @@ const CarOwnerDashbaord = ()=>{
 
 
 
+ 
+
+
+
 
 
    const drawerContent = () => {
@@ -420,7 +577,7 @@ const CarOwnerDashbaord = ()=>{
 
              <View >
              <Text style={{color:'black', fontSize:scale(15), fontWeight:scale(900)}}>Mike Posner Chadwick</Text>
-             <Text style={{color:'black', fontSize:scale(13), color:'#f17a28', paddingVertical:scale(3), fontWeight:scale(600)}}>Mechanic</Text>
+             <Text style={{color:'black', fontSize:scale(13), color:'#f17a28', paddingVertical:scale(3), fontWeight:scale(600)}}>Car Owner</Text>
          
              {/* <Text  style={{fontWeight:600}}><Icon name="star" size={scale(18)}  color='#f17a28' /> 4.0</Text> */}
 
@@ -457,8 +614,8 @@ const CarOwnerDashbaord = ()=>{
 
              <View style={{width:scale(360), position:'absolute', right:scale(0), top:scale(300), height:scale(4), backgroundColor:'black'}}></View>
 
-             <TouchableOpacity activeOpacity={0.5} onPress={Logout} >
-             <View style={{ position:'absolute', top:scale(300), flexDirection:'row', alignItems:'center', gap:20}} onPress={Logout}>
+            <TouchableOpacity activeOpacity={0.5} onPress={Logout}>
+             <View style={{ position:'absolute', top:scale(300), flexDirection:'row', alignItems:'center', gap:scale(10)}} onPress={Logout}>
              <Icon3 name="logout" size={20}  color='black' onPress={Logout}  />
              <Text style={{fontWeight:scale(500), fontSize:scale(17), color:'black'}} onPress={Logout}>Logout</Text>
              </View>
@@ -486,14 +643,7 @@ const CarOwnerDashbaord = ()=>{
 
       <View style={{flex:1}}>
 
-
-
-
-    
-
-  
-
- <StatusBar style='dark'   />
+ <StatusBar style='dark'/>
 
 
  
@@ -508,7 +658,7 @@ const CarOwnerDashbaord = ()=>{
           open={openDrawer}
           position={'left'}
           drawerContent={drawerContent()}
-          drawerPercentage={scale(75)}
+          drawerPercentage={scale(65)}
           animationTime={250}
           overlay={true}
           opacity={0.1}
@@ -532,10 +682,38 @@ const CarOwnerDashbaord = ()=>{
                       
         <View style={styles.container}  >
         
-      <MapView style={styles.map}   />
+       <MapView
+        zoomEnabled={true}
+        showsUserLocation={true}
+         followUserLocation={true}
+         showsTraffic={true}
+         cameraZoomRange ={10}
+         loadingEnabled={true}
+        ref={mapRef}
+        style={styles.map}
+        initialRegion={{
+          latitude: 4.987656,
+          longitude: 7.1199548 ,
+          latitudeDelta: 0.0922,
+          longitudeDelta: 0.0421,
+        }}
+      >
+       <Marker coordinate = {{latitude: location?.coords?.latitude || 37.78825 , longitude: location?.coords?.longitude ||  -122.4324}}
+         pinColor = {"#f17a28"} 
+         title={"My Location"}
+         description={"my current Location"}/>
+      </MapView>
        </View>
        </TouchableWithoutFeedback>
 
+
+
+
+
+
+       
+
+     
 
 
 
@@ -555,7 +733,87 @@ const CarOwnerDashbaord = ()=>{
 
 
 
+           <Modal
+          animationType="slide"
+          transparent={true}
+        visible={ error || message  ? modalVisible : !modalVisible}>
+          <View style={styles.centeredView}>
 
+       
+
+            
+            <View style={styles.modalView}>
+
+      {error &&
+      <View style={{justifyContent:'center', alignItems:'center'}}>
+                     <Icon2 name='error-outline'  size={scale(20)} style={{ color:'red'}} />
+              <Text style={{fontWeight:700, alignItems:'center', marginTop:scale(10)}}> Instant Service Request Failed</Text>
+              <Text style={{fontWeight:600, fontSize:scale(12), color:'red',  alignItems:'center', marginTop:scale(15)}}>{error}</Text>
+      </View>}
+
+
+
+        {message &&
+      <View style={{justifyContent:'center', alignItems:'center'}}>
+                      <Icon name='check-circle'  size={scale(25)} style={{ color:'#f17a28'}} />
+              <Text style={{fontWeight:700, alignItems:'center', marginTop:scale(10)}}>Congratulations!</Text>
+              <Text style={{fontWeight:600, fontSize:scale(12), color:'black',  alignItems:'center', marginTop:scale(15)}}>{message}</Text>
+      </View>}
+
+             
+
+              <View style={{display:'flex', marginTop:scale(5), justifyContent:'center', flexDirection:'row', gap:10, alignItems:'center', alignSelf:'center'}}>
+
+      {message &&
+     <TouchableOpacity activeOpacity={0.7}  onPress={CancelRequest}>
+       <View style={{ height:scale(40),width:scale(110), backgroundColor:'transparent', marginTop:scale(15),borderRadius:10,justifyContent:'center',alignItems:'center',borderColor:'#f17a28',borderWidth:1,}}>
+        <Text style={{color:'#f17a28'}}>Cancel Request</Text>
+      </View>
+      </TouchableOpacity>}
+       
+       {message &&
+           <TouchableOpacity activeOpacity={0.7}  onPress={Proceed}>
+       <View style={{ height:scale(40),width:scale(160), backgroundColor:'#f17a28', marginTop:scale(15),borderRadius:10,justifyContent:'center',alignItems:'center',borderColor:'#f17a28',borderWidth:1,}}>
+        <Text style={{color:'white', fontSize:scale(9), fontWeight:600}}>Proceed To See available Mechanics</Text>
+      </View>
+      </TouchableOpacity>}
+
+
+
+
+
+
+{error &&
+      <TouchableOpacity activeOpacity={0.7} onPress={CancelRequest} >
+      <View style={{ height:scale(35),width:scale(200), backgroundColor:'transparent', marginTop:scale(15),borderRadius:10,justifyContent:'center',alignItems:'center',borderColor:'#f17a28',borderWidth:1,}}>
+        <Text style={{color:'#f17a28'}}>Dismiss</Text>
+      </View>
+      </TouchableOpacity>}
+
+      </View>
+            </View>
+          </View>
+        </Modal>
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{/*         
 
         <Modal
           animationType="slide"
@@ -607,9 +865,10 @@ const CarOwnerDashbaord = ()=>{
       </View>
             </View>
           </View>
-        </Modal>
+        </Modal> */}
 
-       
+
+
 
 
 
@@ -628,16 +887,16 @@ const CarOwnerDashbaord = ()=>{
        
        
                
-               <TouchableOpacity activeOpacity={0.7}  onPress={Activebtn}>
-                   <View style={active ? styles.btn2 : styles.btn}>
-                       <Text style={active ? styles.textColor2 : styles.textColor1}>Instant Services</Text>
+               <TouchableOpacity activeOpacity={0.7}  onPress={GoToInstantService}>
+                   <View style={styles.btn2 }>
+                       <Text style={{color:'white', fontWeight:500}}>Instant Services</Text>
                      </View>
                      </TouchableOpacity>
        
        
-                     <TouchableOpacity activeOpacity={0.7}  onPress={Activebtn2}>
-                     <View style={active2 ? styles.btn2 : styles.btn}>
-                       <Text style={active2 ? styles.textColor2 : styles.textColor1}>Schedule Services</Text>
+                     <TouchableOpacity activeOpacity={0.7}  onPress={GoToScheduleServices}>
+                     <View style={styles.btn}>
+                       <Text style={{color:'#f17a28'}}>Schedule Services</Text>
                      </View>
                      </TouchableOpacity>
        
@@ -654,30 +913,34 @@ const CarOwnerDashbaord = ()=>{
 {/* instant services start */}
 
 
+
+
+
        {services === 'instant' &&
 
-       <ScrollView showsHorizontalScrollIndicator={false} >
+       <View >
 
    
 
        <View style={{ paddingHorizontal:5}}>
-          <Text style={{fontSize:scale(16), fontWeight:500, marginTop:scale(30)}}>Instant Services</Text>
+          <Text style={{fontSize:scale(16), fontWeight:500, marginTop:scale(5)}}>Instant Services</Text>
           
-          <Text style={{fontSize:scale(13), fontWeight:400, marginTop:scale(15)}}>Provide the necessary information to get instant assistance.</Text>
+          <Text style={{fontSize:scale(11), fontWeight:400, marginTop:scale(15)}}>Provide the necessary information to get instant assistance.</Text>
 
 <View style={{marginTop:scale(10)}}>
   <Text style={{marginLeft:scale(5), paddingVertical:scale(10), fontWeight:scale(300), fontSize:scale(12), }}>Which car requires a service</Text>
 
           <SelectDropdown
-    data={carList}
+    data={vehicles}
     onSelect={(selectedItem, index) => {
-      console.log(selectedItem, index);
+      console.log(selectedItem._id, index);
+      setVehicleId(selectedItem._id)
     }}
     renderButton={(selectedItem, isOpened) => {
       return (
         <View style={styles.dropdownButtonStyle}>
           <Text style={styles.dropdownButtonTxtStyle}>
-            {(selectedItem && selectedItem.name) || 'Select Car'}
+            {(selectedItem && selectedItem.type) || 'Select Car'}
           </Text>
           <Icon name={isOpened ? 'chevron-up' : 'chevron-down'} style={styles.dropdownButtonArrowStyle} />
         </View>
@@ -686,7 +949,7 @@ const CarOwnerDashbaord = ()=>{
     renderItem={(item, index, isSelected) => {
       return (
         <View style={{...styles.dropdownItemStyle, ...(isSelected && {backgroundColor: '#D2D9DF'})}}>
-          <Text style={styles.dropdownItemTxtStyle}>{item.name}</Text>
+          <Text style={styles.dropdownItemTxtStyle}>{item.type}</Text>
         </View>
       );
     }}
@@ -708,7 +971,9 @@ const CarOwnerDashbaord = ()=>{
           <SelectDropdown
     data={items}
     onSelect={(selectedItem, index) => {
-      console.log(selectedItem, index);
+      console.log(selectedItem.name, index);
+      setServiceType(selectedItem.name)
+
     }}
     renderButton={(selectedItem, isOpened) => {
       return (
@@ -735,8 +1000,27 @@ const CarOwnerDashbaord = ()=>{
 
 
 
+
+<Text style={{ paddingHorizontal:scale(5), fontWeight:400, fontSize:scale(12), marginTop:scale(15)}}>Description</Text>
+<View>
+<TextInput
+          editable
+          multiline
+          numberOfLines={4}
+          maxLength={100}
+          onChangeText={text => onChangeText(text)}
+          value={value}
+          style={styles.input}
+         placeholder='Describe your car issue.....'
+         
+
+        />
+</View>
+
+
+
 <Text style={{marginLeft:scale(7), fontWeight:400, fontSize:scale(12), marginTop:scale(20)}}>Add Photos (Optional)</Text>
-<View style={{flexDirection:'row', alignItems:'center', justifyContent:'center',gap:10, paddingHorizontal:20, marginTop:10, }}>
+<View style={{flexDirection:'row', alignItems:'center', justifyContent:'center',gap:10, paddingHorizontal:scale(20), marginTop:scale(10), }}>
 
 
 <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync1}>
@@ -823,39 +1107,28 @@ const CarOwnerDashbaord = ()=>{
 
 
 
-<Text style={{marginLeft:scale(7), fontWeight:400, fontSize:scale(12), marginTop:scale(20)}}>Description</Text>
-<View>
-<TextInput
-          editable
-          multiline
-          numberOfLines={4}
-          maxLength={40}
-          onChangeText={text => onChangeText(text)}
-          value={value}
-          style={styles.input}
-          placeholder='Describe your car issue.....'
-        />
-</View>
 
 
 
-<View style={{display:'flex', justifyContent:'center', flexDirection:'row', gap:15, alignItems:'center', alignSelf:'center'}}>
+
+<View style={{display:'flex', marginTop:scale(20), justifyContent:'center', flexDirection:'row', gap:15, alignItems:'center', alignSelf:'center'}}>
 
 
-       <TouchableOpacity activeOpacity={0.7}  onPress={ActiveClick}>
-           <View style={clicked ? styles.buttons2 : styles.buttons}>
-               <Text style={clicked ? styles.textColor2 : styles.textColor1}>Cancel</Text>
+       <TouchableOpacity activeOpacity={0.7}  onPress={Cancel}>
+           <View style={ styles.buttons}>
+               <Text style={{color:'#f17a28'}}>Cancel</Text>
              </View>
              </TouchableOpacity>
 
 
-             <TouchableOpacity activeOpacity={0.7}  onPress={ActiveClick2}>
-             <View style={clicked2 ? styles.buttons2 : styles.buttons}>
-               <Text style={clicked2 ? styles.textColor2 : styles.textColor1}>Submit</Text>
+             <TouchableOpacity activeOpacity={0.7}  onPress={RequestInstantService}>
+             <View style={ styles.buttons2 }>
+               <Text style={{color:'white'}}>{ loading ? <ActivityIndicator size="small" color="white" /> : 'Submit'}</Text>
              </View>
              </TouchableOpacity>
 
              </View>
+
 
 
 
@@ -868,7 +1141,7 @@ const CarOwnerDashbaord = ()=>{
 
 
 
-       </ScrollView>
+       </View>
        
        
        }
@@ -894,11 +1167,15 @@ const CarOwnerDashbaord = ()=>{
 
 
 
+
+ 
    
         </MenuDrawer> 
 
 
-  
+
+                    
+      
 
 
 
@@ -913,14 +1190,14 @@ const CarOwnerDashbaord = ()=>{
 
   
 
-    <View style={{marginBottom:scale(50), gap:20, flexDirection:'row', justifyContent:'space-evenly', }}>
+    <View style={{marginBottom:scale(60), gap:20, flexDirection:'row', justifyContent:'space-evenly', }}>
 
 
       
 
       <View style={{justifyContent:'center', alignItems:'center', paddingVertical:scale(5),  }} >
-      <Icon name="home" size={scale(20)} color="#f17a28"/>
-      <Text style={{fontSize:scale(11), fontWeight:600, color:'#f17a28'}} >Home</Text>
+      <Icon name="home" size={scale(15)} color="#f17a28"/>
+      <Text style={{fontSize:scale(10), fontWeight:600, color:'#f17a28'}} >Home</Text>
 
       </View>
 
@@ -928,8 +1205,8 @@ const CarOwnerDashbaord = ()=>{
 
   <TouchableOpacity onPress={()=>navigation.navigate('Services')}>
       <View style={{justifyContent:'center', alignItems:'center', marginTop:scale(5)}} >
-      <Icon2 name="home-repair-service" size={scale(20)}   color="gray"/>
-      <Text style={{fontSize:scale(11), fontWeight:600, color:'gray'}}>Services</Text>
+      <Icon2 name="home-repair-service" size={scale(15)}   color="gray"/>
+      <Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Services</Text>
 
       </View>
       </TouchableOpacity>
@@ -939,16 +1216,16 @@ const CarOwnerDashbaord = ()=>{
 
 
       <View style={{justifyContent:'center', alignItems:'center'}}>
-      <Icon2 name="chat" size={scale(20)}  color="gray"/>
-      <Text style={{fontSize:scale(11), fontWeight:600, color:'gray'}}>Chat</Text>
+      <Icon2 name="chat" size={scale(15)}  color="gray"/>
+      <Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Chat</Text>
 
       </View>
 
 
 
       <View style={{justifyContent:'center', alignItems:'center'}}>
-      <Icon2 name="person" size={scale(20)}  color="gray"/>
-      <Text style={{fontSize:scale(11), fontWeight:600, color:'gray'}}>Profile</Text>
+      <Icon2 name="person" size={scale(15)}  color="gray"/>
+      <Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Profile</Text>
 
       </View>
 
@@ -1007,19 +1284,23 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-     backgroundColor:'rgba(0,0,0,0.4)'
+     backgroundColor:'rgba(0,0,0,0.2)'
   },
 
 
 
+
   modalView: {
-    margin: 20,
+   // margin: 20,
     backgroundColor: 'white',
     borderRadius: 20,
     padding: 35,
     width:scale(320),
-    height:scale(170),
-  //  marginTop:scale(400),
+    height:scale(190),
+   // marginTop:scale(50),
+
+    justifyContent:'center',
+   
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {
@@ -1060,14 +1341,14 @@ const styles = StyleSheet.create({
 
   
   input: {
-    height: scale(78),
-  
-    width:scale(315),
+    height: scale(58),
+    width:scale(300),
     borderRadius:10,
     paddingLeft:10,
     borderColor:'gray',
-    marginTop:8,
+    marginTop:scale(8),
     borderWidth:1,
+  
 
     
  
@@ -1148,7 +1429,7 @@ const styles = StyleSheet.create({
 
 
   textColor1:{
-    fontSize:scale(17),
+    fontSize:scale(14),
     fontWeight:700,
      color:'#f17a28'
 
@@ -1156,7 +1437,7 @@ const styles = StyleSheet.create({
 },
 
 textColor2:{
-    fontSize:scale(17),
+    fontSize:scale(14),
     fontWeight:700,
      color:'white'
 
@@ -1172,8 +1453,8 @@ textColor2:{
 
 
   btn:{
-    height:scale(50),
-    width:scale(300),
+    height:scale(40),
+    width:scale(230),
     backgroundColor:'transparent',
     marginTop:scale(25),
     borderRadius:10,
@@ -1188,11 +1469,11 @@ textColor2:{
 
 
 btn2:{
-    height:scale(50),
+    height:scale(40),
     color:'white',
-    width:scale(300),
+    width:scale(230),
     backgroundColor:'#f17a28',
-    marginTop:scale(25),
+    marginTop:scale(40),
     borderRadius:10,
     justifyContent:'center',
     alignItems:'center'

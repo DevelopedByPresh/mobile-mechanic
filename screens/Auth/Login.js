@@ -22,6 +22,8 @@ import { jwtDecode } from "jwt-decode";
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 
+import * as Location from 'expo-location';
+
 
 
 // import SystemNavigationBar from 'react-native-system-navigation-bar';
@@ -57,36 +59,10 @@ const Login = ()=>{
    const [requiredError, setRequiredError] = useState('')
    const [role, setRole] = useState('')
 
-  // console.log('role', role)
 
-  //  useEffect(() => {
-  //   const onBackPress = () => {
-  //     Alert.alert(
-  //       'Exit App',
-  //       'Do you want to exit?',
-  //       [
-  //         {
-  //           text: 'Cancel',
-  //           onPress: () => {
-  //             // Do nothing
-  //           },
-  //           style: 'cancel',
-  //         },
-  //         { text: 'YES', onPress: () => BackHandler.exitApp() },
-  //       ],
-  //       { cancelable: false }
-  //     );
-  
-  //     return true;
-  //   };
-  
-  //   const backHandler = BackHandler.addEventListener(
-  //     'hardwareBackPress',
-  //     onBackPress
-  //   );
-  
-  //   return () => backHandler.remove();
-  // }, []);
+
+
+
 
 
   
@@ -396,26 +372,26 @@ isChecked={isSelected}
 
  
 
-{/* 
+
  <View style={{display:'flex', justifyContent:'center', alignItems:'center'}}>
 
         <TouchableOpacity activeOpacity={0.8} onPress={HandleSubmit}>
             <View style={styles.btn}>
-                <Text style={{fontSize:scale(20), fontWeight:700, color:'white'}}>{ loading ? <ActivityIndicator size="large" color="white" /> : 'Login'}</Text>
+                <Text style={{fontSize:scale(17), fontWeight:700, color:'white'}}>{ loading ? <ActivityIndicator size="small" color="white" /> : 'Login'}</Text>
               </View>
               </TouchableOpacity> 
 
-              </View>       */}
+              </View>        
 
 
 
-        
+{/*         
 
-  <TouchableOpacity activeOpacity={0.7}   onPress={() => navigation.navigate('MechanicDashboard')}>
+  <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('CarOwnerDashbaord')}>
             <View style={styles.btn}>
                 <Text style={{fontSize:22, fontWeight:400, color:'white'}}>{ loading ? <ActivityIndicator size="large" color="white" /> : 'Login'}</Text>
               </View>
-              </TouchableOpacity>      
+              </TouchableOpacity>       */}
 
 
               <View style={{marginTop:scale(50), display:'flex', justifyContent:'center', alignItems:'center', flexDirection:'row', gap:20}}>
@@ -491,10 +467,10 @@ const styles = StyleSheet.create({
     
     btn:{
         height:scale(45),
-        width:scale(310),
+        width:scale(300),
         backgroundColor:'#f17a28',
         marginTop:40,
-        borderRadius:10,
+        borderRadius:50,
         display:'flex',
         justifyContent:'center',
         alignItems:'center',
@@ -565,14 +541,14 @@ const styles = StyleSheet.create({
     
   },
   modalView: {
-    margin: 20,
+    margin:scale( 20),
     position:'absolute',
-    bottom:-50,
-    width:440,
-    height:250,
+    bottom:scale(-40),
+    width:scale(370),
+    height:scale(220),
     backgroundColor: '#182c25',
     borderRadius: 50,
-    padding: 35,
+    padding: scale( 35),
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {

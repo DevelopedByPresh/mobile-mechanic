@@ -19,8 +19,9 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { StatusBar } from 'expo-status-bar';
 
+import {  ClearMessage, ClearError, loading,  RegisterScheduleService} from "../../slice/scheduleServiceSlice"
 
-import { Stoploading, ClearMessage, ClearError, LoginUser} from "../../slice/SignUpSlice"
+import { GetUserVehicles, } from "../../slice/ServiceRequestSlice"
 import { useSelector, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import placeholderImage from "../../images/profile.png"
@@ -42,6 +43,10 @@ import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
 import DateTimePicker from '@react-native-community/datetimepicker';
 
+import Svg, { Path } from 'react-native-svg';
+
+import * as Location from 'expo-location';
+
 
 
 
@@ -54,11 +59,34 @@ const ScheduleServices = ()=>{
 
     const navigation = useNavigation();
       const internetState  = useNetInfo();
-
+      const dispatch = useDispatch()
       const loggedInUser = AsyncStorage.getItem('role')
+     const sheetRef = useRef(null);
 
-      const [modalVisible, setModalVisible] = useState(false);
-      const [modalVisible2, setModalVisible2] = useState(false);
+
+
+
+
+      
+              useEffect(()=>{
+                dispatch(GetUserVehicles())
+              },[])
+      
+      
+      
+      
+            const vehicles = useSelector((state)=>state?.instant?.vehicles)
+            const loading= useSelector((state)=>state?.schedule?.loading)
+            const error= useSelector((state)=>state?.schedule?.error)
+            const message= useSelector((state)=>state?.schedule?.message)
+
+
+
+
+
+
+
+      const [modalVisible2, setModalVisible2] = useState(true);
       const linePosition = useRef(new Animated.Value(-1)).current; 
     const [screenWidth, setScreenWidth]  = useState(Dimensions.get('window').width)
      const [value, onChangeText] =useState('');
@@ -67,33 +95,185 @@ const ScheduleServices = ()=>{
        const [workImages3, setWorkImages3] = useState('');
        const [workImages4, setWorkImages4] = useState('');
        const [workImages5, setWorkImages5] = useState('');
+       const [date, setDate] = useState(new Date())
+       const [scheduleDate, setScheduleDate] = useState('')
+
      
-    const [openDrawer, setDrawerOpen] = useState(false)
-         const [active, setActive] = useState(false)
-            const [clicked, setClicked] = useState(false)
-            const [clicked2, setClicked2] = useState(false)
-
-            const [services, setServices] = useState('')
-            const [car, setCar] = useState({})
-            const [date, setDate] = useState(new Date())
-            const [scheduleDate, setScheduleDate] = useState('')
-            const [showPicker, setShowPicker] = useState(false)
-
-            const [time, setTimeState] = useState(new Date());
-            const [isTimePickerVisible, setTimePickerVisibility] = useState(false);
-            const [scheduleTime, setScheduleTime] = useState('')
-            const sheetRef = useRef(null);
-
-            const [show, setShow] = useState(false)
 
 
 
+
+
+
+
+       const [showPicker, setShowPicker] = useState(false)
+       const [time, setTimeState] = useState(new Date());
+       const [isTimePickerVisible, setTimePickerVisibility] = useState(false);
+       const [scheduleTime, setScheduleTime] = useState('')
+      const [location, setLocation] = useState({})
+      const [status, requestPermission] = Location.useBackgroundPermissions();
+      const [vehicleId, setVehicleId] = useState('')
+     const [serviceType, setServiceType] = useState('')
+    const [show, setShow] = useState(false)
 
     const WorkImageSource1 = workImages1 ? { uri: workImages1 } : placeholderWorkImage;
       const WorkImageSource2 = workImages2 ? { uri: workImages2 } : placeholderWorkImage;
       const WorkImageSource3 = workImages3 ? { uri: workImages3 } : placeholderWorkImage;
       const WorkImageSource4 = workImages4 ? { uri: workImages4 } : placeholderWorkImage;
       const WorkImageSource5 = workImages5 ? { uri: workImages5 } : placeholderWorkImage;
+
+
+
+
+
+
+      
+      
+               
+           async function RequestIOSPermission() {
+            const { status } = await Location.requestForegroundPermissionsAsync();
+            if (status === 'granted') {
+             let location = await Location.getCurrentPositionAsync({});
+              setLocation(location);
+              
+              return true;
+            } else {
+              Alert.alert(
+                          "Location permission denied!",
+                          "This app requires Location  permission.",
+                          [{ text: "Okay" }
+                            
+                          ]
+                        );
+              return false;
+            }
+          }
+      
+      
+      
+      
+            const RequestAndroidPermission = async () => {
+              const { status } = await Location.requestForegroundPermissionsAsync();
+            
+           
+              if (status !== 'granted') {
+                Alert.alert(
+                  "Location permission denied!",
+                  "This app requires Location  permission.",
+                  [{ text: "Okay" }
+                    
+                  ]
+                );
+             
+                return;
+              }
+               let location = await Location.getCurrentPositionAsync({});
+                setLocation(location);
+              return true;
+            }
+      
+      
+      
+      
+            useEffect(()=>{
+            //  setModalVisible(!modalVisible)
+                   RequestAndroidPermission();
+                    RequestIOSPermission();
+      
+                          // if (Platform.OS === 'android') {
+                          //   RequestAndroidPermission();
+                          //     } else if (Platform.OS === 'ios') {
+                          //       RequestIOSPermission();
+                          //     }
+      
+            },[])
+      
+      
+                  useEffect(()=>{
+                      AsyncStorage.getItem('lat')
+                      .then((value) => {
+                    const lat = JSON.parse(value);
+                    setLat(lat)
+                     });
+      
+      
+      
+                 AsyncStorage.getItem('long')
+                  .then((value) => {
+                    const long = JSON.parse(value);
+                    setLong(long)
+                     });
+      
+      
+      
+        },[])
+
+
+
+
+
+                const CancelRequest = ()=>{
+                   
+                  dispatch(ClearMessage())
+                  dispatch(ClearError())
+               
+                }
+        
+
+
+                  const Proceed = ()=>{
+                          dispatch(ClearMessage())
+                          dispatch(ClearError())
+                         navigation.navigate('SelectMechanic')
+                          
+                  }
+      
+
+
+
+
+
+
+
+
+
+  const RequestScheduleService = async  ()=>{
+
+       const userId = await AsyncStorage.getItem('userID')
+
+   const data = {
+  vehicleId:  vehicleId,
+  serviceType: serviceType,
+  description: value,
+  userId:userId,
+  date:scheduleDate.toString(), 
+  time:time.toLocaleTimeString(),
+  photos: [
+     WorkImageSource1?.uri ? WorkImageSource1.uri : "" ,
+     WorkImageSource2?.uri ?  WorkImageSource2?.uri : "",
+     WorkImageSource3?.uri ?  WorkImageSource3?.uri : "",
+      WorkImageSource4?.uri ?  WorkImageSource4?.uri : "",
+       WorkImageSource5?.uri ? WorkImageSource5?.uri : ""
+      ],
+
+      
+  requestLocation: {
+    type: "Point",
+    coordinates: [location?.coords?.latitude, location?.coords?.longitude]
+  }
+}
+
+
+dispatch(RegisterScheduleService(data))
+
+
+  }
+
+
+
+
+
+
 
 
 
@@ -146,21 +326,7 @@ const ScheduleServices = ()=>{
 
 
 
-    
   
-  const carList = [
-    { name: 'Acura', id: 1},
-    { name: 'Ford', id: 2},
-    { name: 'Honda', id: 3},
-    { name: 'Hyundia', id: 4},
-    { name: 'KIA', id: 5},
-    { name: 'Nissan', id: 6},
-    { name: 'Lexus', id: 7},
-    { name: 'Suzuki', id: 8},
-    { name: 'Toyota', id: 9},
-    { name: 'Volkswagen', id: 10},
-
-  ];
 
 
 
@@ -334,9 +500,10 @@ const ScheduleServices = ()=>{
         
       }
 
+
       const Continue = ()=>{
         setShow(false)
-        navigation.navigate('SelectMechanic')
+      //  navigation.navigate('SelectMechanic')
       
        
        
@@ -367,40 +534,128 @@ const ScheduleServices = ()=>{
 
       <View style={{flex:1, }}>
 
- <StatusBar translucent backgroundColor="white"   />
+      <StatusBar style='dark' />
 
 
- <ScrollView>
+         <Modal
+          animationType="slide"
+          transparent={true}
+        visible={ error || message ? modalVisible2 : !modalVisible2}>
+          <View style={styles.centeredView}>
 
- 
+       
+
+            <View style={styles.modalView}>
+
+      {error &&
+      <View style={{justifyContent:'center', alignItems:'center'}}>
+                     <Icon2 name='error-outline'  size={scale(20)} style={{ color:'red'}} />
+              <Text style={{fontWeight:700, alignItems:'center', marginTop:scale(10)}}> Schedule Service Request Failed</Text>
+              <Text style={{fontWeight:600, fontSize:scale(12), color:'red',  alignItems:'center', marginTop:scale(15)}}>{error}</Text>
+      </View>}
+
+
+
+        {message &&
+      <View style={{justifyContent:'center', alignItems:'center'}}>
+                      <Icon name='check-circle'  size={scale(25)} style={{ color:'#f17a28'}} />
+              <Text style={{fontWeight:700, alignItems:'center', marginTop:scale(10)}}>Congratulations!</Text>
+              <Text style={{fontWeight:600, fontSize:scale(12), color:'black',  alignItems:'center', marginTop:scale(15)}}>{message}</Text>
+      </View>}
+
+             
+
+              <View style={{display:'flex', marginTop:scale(5), justifyContent:'center', flexDirection:'row', gap:15, alignItems:'center', alignSelf:'center'}}>
+
+      {message &&
+     <TouchableOpacity activeOpacity={0.7}  onPress={CancelRequest}>
+       <View style={{ height:scale(40),width:scale(120), backgroundColor:'transparent', marginTop:scale(15),borderRadius:10,justifyContent:'center',alignItems:'center',borderColor:'#f17a28',borderWidth:1,}}>
+        <Text style={{color:'#f17a28'}}>Cancel Request</Text>
+      </View>
+      </TouchableOpacity>}
+       
+       {message &&
+           <TouchableOpacity activeOpacity={0.7}  onPress={Proceed}>
+       <View style={{ height:scale(40),width:scale(120), backgroundColor:'#f17a28', marginTop:scale(15),borderRadius:10,justifyContent:'center',alignItems:'center',borderColor:'#f17a28',borderWidth:1,}}>
+        <Text style={{color:'white'}}>Proceed</Text>
+      </View>
+      </TouchableOpacity>}
+
+{error &&
+      <TouchableOpacity activeOpacity={0.7} onPress={CancelRequest} >
+      <View style={{ height:scale(35),width:scale(200), backgroundColor:'transparent', marginTop:scale(15),borderRadius:10,justifyContent:'center',alignItems:'center',borderColor:'#f17a28',borderWidth:1,}}>
+        <Text style={{color:'#f17a28'}}>Dismiss</Text>
+      </View>
+      </TouchableOpacity>}
+
+      </View>
+            </View>
+          </View>
+        </Modal> 
+
+
+
+
+
 
 
         <View style={styles.container} >
 
 
 
-            <ScrollView >
+    <View style={{ backgroundColor: 'white', height:scale(110) }}>
+          
+          <View style={{paddingHorizontal:scale(20),   marginTop:scale(50)}}>
+           <Text style={{fontSize:scale(13),  fontWeight:500,  }}>Schedule Services</Text>
+   
+         <Text style={{fontSize:scale(9), fontWeight:400, marginTop:scale(5)}}>Provide the necessary information to Schedule an assistance.</Text>
+
+          </View>
+        
+       
+        
+                <Svg
+                  height="40%"
+                  width="100%"
+                  viewBox="0 0 1402 220"
+                  style={{ position: 'absolute', top: -100,  }}
+                >
+                  <Path
+                    fill="white"
+                    d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,208C1248,224,1344,192,1392,176L1440,160L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"
+                  />
+        
+                 
+                </Svg>
+              </View>
+
+
+
+
+
+
+
+
+            <ScrollView style={{flex:1}} >
 
    
 
-<View style={{justifyContent:'center', paddingHorizontal:scale(20), marginTop:scale(40)}}>
-   <Text style={{fontSize:scale(13), fontWeight:500, marginTop:scale(10)}}>Schedule Services</Text>
+<View style={{justifyContent:'center', paddingHorizontal:scale(20), marginTop:scale(5)}}>
    
-   <Text style={{fontSize:scale(9), fontWeight:400, marginTop:scale(10)}}>Provide the necessary information to Schedule an assistance.</Text>
 
-<View style={{marginTop:scale(10)}}>
+<View style={{marginTop:scale(-5)}}>
 <Text style={{marginLeft:scale(5), paddingVertical:scale(10), fontWeight:scale(300), fontSize:scale(10), marginTop:scale(5)}}>Which car requires a service</Text>
 
    <SelectDropdown
-data={carList}
+data={vehicles}
 onSelect={(selectedItem, index) => {
-console.log(selectedItem, index);
+setVehicleId(selectedItem._id)
 }}
 renderButton={(selectedItem, isOpened) => {
 return (
  <View style={styles.dropdownButtonStyle}>
    <Text style={styles.dropdownButtonTxtStyle}>
-     {(selectedItem && selectedItem.name) || 'Select Car'}
+     {(selectedItem && selectedItem.type) || 'Select Car'}
    </Text>
    <Icon name={isOpened ? 'chevron-up' : 'chevron-down'} style={styles.dropdownButtonArrowStyle} />
  </View>
@@ -409,7 +664,7 @@ return (
 renderItem={(item, index, isSelected) => {
 return (
  <View style={{...styles.dropdownItemStyle, ...(isSelected && {backgroundColor: '#D2D9DF'})}}>
-   <Text style={styles.dropdownItemTxtStyle}>{item.name}</Text>
+   <Text style={styles.dropdownItemTxtStyle}>{item.type}</Text>
  </View>
 );
 }}
@@ -424,14 +679,13 @@ dropdownStyle={styles.dropdownMenuStyle}
 
 
 
-
 <View style={{marginTop:scale(5)}}>
 <Text style={{marginLeft:scale(5), paddingVertical:scale(10), fontWeight:scale(300), fontSize:scale(10), marginTop:scale(5)}}>Type of service Required</Text>
 
    <SelectDropdown
 data={items}
 onSelect={(selectedItem, index) => {
-console.log(selectedItem, index);
+ setServiceType(selectedItem.name)
 }}
 renderButton={(selectedItem, isOpened) => {
 return (
@@ -552,7 +806,7 @@ dropdownStyle={styles.dropdownMenuStyle}
    editable
    multiline
    numberOfLines={4}
-   maxLength={40}
+   maxLength={100}
    onChangeText={text => onChangeText(text)}
    value={value}
    style={styles.input}
@@ -564,6 +818,44 @@ dropdownStyle={styles.dropdownMenuStyle}
 
 
 <View>
+
+
+
+
+
+ {isTimePickerVisible && (
+                    <DateTimePicker
+                        value={time}
+                        mode="time"
+                        onChange={onChangeTime}
+                        is24Hour={Platform.OS === 'android' ? true : false}
+                    />
+                )}
+
+
+
+
+<Text style={{marginLeft:scale(7), fontWeight:400, fontSize:scale(10), marginTop:scale(15)}}>Time</Text>
+
+{!isTimePickerVisible &&
+
+<Pressable onPress={showTimePicker}>
+
+  <TextInput
+          placeholder='00.00 PM'
+         // type="text"
+          style={ styles.input2}
+            value={scheduleTime}
+            editable={false}
+            onPressIn={showTimePicker}
+          />
+
+</Pressable>
+
+ 
+          }
+
+
 
 
 <Text style={{marginLeft:scale(7), fontWeight:400, fontSize:scale(10), marginTop:scale(15)}}>Date</Text>
@@ -615,38 +907,6 @@ dropdownStyle={styles.dropdownMenuStyle}
 
 
 
-
- {isTimePickerVisible && (
-                    <DateTimePicker
-                        value={time}
-                        mode="time"
-                        onChange={onChangeTime}
-                        is24Hour={Platform.OS === 'android' ? true : false}
-                    />
-                )}
-
-
-
-
-<Text style={{marginLeft:scale(7), fontWeight:400, fontSize:scale(10), marginTop:scale(15)}}>Time</Text>
-
-{!isTimePickerVisible &&
-
-<Pressable onPress={showTimePicker}>
-
-  <TextInput
-          placeholder='00.00 PM'
-         // type="text"
-          style={ styles.input2}
-            value={scheduleTime}
-            editable={false}
-            onPressIn={showTimePicker}
-          />
-
-</Pressable>
-
- 
-          }
          
 </View>
 
@@ -661,14 +921,12 @@ dropdownStyle={styles.dropdownMenuStyle}
       </TouchableOpacity>
 
 
-      <TouchableOpacity activeOpacity={0.7}  onPress={Submit}>
-      <View style={ styles.buttons}>
-        <Text style={ styles.textColor1}>Submit</Text>
+      <TouchableOpacity activeOpacity={0.7}  onPress={RequestScheduleService}>
+      <View style={ styles.buttons2}>
+        <Text style={{color:'white'}}>{ loading ? <ActivityIndicator size="small" color="white" /> : 'Submit'}</Text>
       </View>
       </TouchableOpacity>
-
       </View>
-
 
 
 
@@ -677,16 +935,13 @@ dropdownStyle={styles.dropdownMenuStyle}
 </View>
 
 
-
-
-
             </ScrollView>
 
 
 
 
 
-      {show &&
+      {show  &&
     
       <BottomSheet
         ref={sheetRef}
@@ -703,7 +958,7 @@ dropdownStyle={styles.dropdownMenuStyle}
 
 
 
-
+{/* 
 
         <View style={styles.LoadingContainer}>
       <Animated.View
@@ -717,7 +972,7 @@ dropdownStyle={styles.dropdownMenuStyle}
           },
         ]}
       />
-    </View>
+    </View> */}
               <Text style={{fontWeight:700, paddingHorizontal:scale(20),  marginTop:scale(20)}}>Finding Mechanic</Text>
               <Text style={{fontWeight:300, paddingHorizontal:scale(20), fontSize:scale(9), marginTop:scale(5)}}>let's match you with the Mechanic that fits your Schedule!</Text>
 
@@ -777,20 +1032,19 @@ dropdownStyle={styles.dropdownMenuStyle}
       </View>
     
 
-</ScrollView>
 
 
 
 
 
-<View style={{marginBottom:scale(14), gap:20, flexDirection:'row',  justifyContent:'space-evenly', }}>
+<View style={{marginBottom:scale(60), gap:20, flexDirection:'row',   justifyContent:'space-evenly', }}>
 
 
       
 <TouchableOpacity activeOpacity={0.7} onPress={()=>navigation.navigate('CarOwnerDashbaord')}>
 <View style={{justifyContent:'center', alignItems:'center', paddingVertical:scale(1),  }} >
-<Icon name="home" size={scale(20)} color="gray"/>
-<Text style={{fontSize:scale(11), fontWeight:600, color:'gray'}} >Home</Text>
+<Icon name="home" size={scale(15)} color="gray"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}} >Home</Text>
 
 </View>
 </TouchableOpacity>
@@ -799,8 +1053,8 @@ dropdownStyle={styles.dropdownMenuStyle}
 
 <TouchableOpacity activeOpacity={0.7}>
 <View style={{justifyContent:'center', alignItems:'center'}} onPress={() => setIsPressed(true)}>
-<Icon2 name="home-repair-service" size={scale(20)}   color="#f17a28"/>
-<Text style={{fontSize:scale(11), fontWeight:600, color:'#f17a28'}}>Services</Text>
+<Icon2 name="home-repair-service" size={scale(15)}   color="#f17a28"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'#f17a28'}}>Services</Text>
 
 </View>
 </TouchableOpacity>
@@ -810,8 +1064,8 @@ dropdownStyle={styles.dropdownMenuStyle}
 
 <TouchableOpacity activeOpacity={0.7}>
 <View style={{justifyContent:'center', alignItems:'center'}}>
-<Icon2 name="chat" size={scale(20)}  color="gray"/>
-<Text style={{fontSize:scale(11), fontWeight:600, color:'gray'}}>Chat</Text>
+<Icon2 name="chat" size={scale(15)}  color="gray"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Chat</Text>
 
 </View>
 </TouchableOpacity>
@@ -822,8 +1076,8 @@ dropdownStyle={styles.dropdownMenuStyle}
 
 <TouchableOpacity activeOpacity={0.7}>
 <View style={{justifyContent:'center', alignItems:'center'}}>
-<Icon2 name="person" size={scale(20)}  color="gray"/>
-<Text style={{fontSize:scale(11), fontWeight:600, color:'gray'}}>Profile</Text>
+<Icon2 name="person" size={scale(15)}  color="gray"/>
+<Text style={{fontSize:scale(10), fontWeight:600, color:'gray'}}>Profile</Text>
 
 </View>
 </TouchableOpacity>
@@ -852,6 +1106,73 @@ dropdownStyle={styles.dropdownMenuStyle}
 
 
 const styles = StyleSheet.create({
+
+
+
+
+
+
+
+
+
+
+
+  
+    centeredView: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+       backgroundColor:'rgba(0,0,0,0.2)'
+    },
+  
+  
+  modalView: {
+   // margin: 20,
+    backgroundColor: 'white',
+    position:'absolute',
+    borderRadius: 20,
+    padding: 35,
+    width:scale(320),
+    height:scale(190),
+   // marginTop:scale(50),
+
+    justifyContent:'center',
+   
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+    button: {
+      borderRadius: 20,
+      padding: 10,
+      elevation: 2,
+    },
+    buttonOpen: {
+      backgroundColor: '#F194FF',
+    },
+    buttonClose: {
+      backgroundColor: '#2196F3',
+    },
+    textStyle: {
+      color: 'white',
+      fontWeight: 'bold',
+      textAlign: 'center',
+    },
+    modalText: {
+      marginBottom: 15,
+     // textAlign: 'center',
+    },
+  
+  
+  
+  
+  
 
 
 
@@ -893,19 +1214,16 @@ const styles = StyleSheet.create({
 
 
   
-  input: {
-    height: scale(78),
+
   
-    width:scale(310),
+  input: {
+    height: scale(58),
+    width:scale(300),
     borderRadius:10,
     paddingLeft:10,
     borderColor:'gray',
-    marginTop:8,
+    marginTop:scale(8),
     borderWidth:1,
-
-    
- 
-
   },
 
 
@@ -1041,7 +1359,7 @@ btn2:{
 
 
 buttons:{
-  height:scale(40),
+  height:scale(35),
   width:scale(150),
   backgroundColor:'transparent',
   marginTop:scale(25),
@@ -1057,7 +1375,7 @@ buttons:{
 
 
 buttons2:{
-  height:scale(40),
+  height:scale(35),
   color:'white',
   width:scale(150),
   backgroundColor:'#f17a28',

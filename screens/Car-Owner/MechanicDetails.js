@@ -123,7 +123,7 @@ const MechanicDetails = ()=>{
 
 
       <View style={{flex:1,}}>
- <StatusBar translucent backgroundColor="white"   />
+ <StatusBar style="light"  />
 
 
           <View style={{ position:'absolute', zIndex:999,  }}>
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
         color:'white',
         width:scale(200),
         backgroundColor:'#f17a28',
-        marginTop:scale(25),
+        marginTop:scale(10),
         borderRadius:10,
         justifyContent:'center',
         alignItems:'center'

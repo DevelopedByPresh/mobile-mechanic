@@ -1,5 +1,5 @@
 
-import {View, Alert,   Modal,  StyleSheet, Text, ImageBackground, Image, SafeAreaView}from 'react-native';
+import {View, Alert,  Platform,  Modal,  StyleSheet, Text, ImageBackground, Image, SafeAreaView}from 'react-native';
 
 import { useNavigation} from '@react-navigation/native';
 
@@ -24,6 +24,10 @@ const HAS_LAUNCHED = 'HAS_LAUNCHED'
 
 
 const Onboarding = ()=>{
+
+
+
+
 
     
     const internetState  = useNetInfo();

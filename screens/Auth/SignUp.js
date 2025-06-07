@@ -283,7 +283,7 @@ const SignUp = ()=>{
 
         <TouchableOpacity activeOpacity={0.9} onPress={HandleSubmit}>
             <View style={styles.btn}>
-                <Text style={{fontSize:scale(20), fontWeight:700, color:'white'}}>{ loading ? <ActivityIndicator size="large" color="white" /> : 'Sign up'}</Text>
+                <Text style={{fontSize:scale(17), fontWeight:700, color:'white'}}>{ loading ? <ActivityIndicator size="small" color="white" /> : 'Sign up'}</Text>
               </View>
               </TouchableOpacity> 
 
@@ -367,13 +367,13 @@ const styles = StyleSheet.create({
         height:scale(47),
         alignSelf:'center',
       
-        width:scale(310),
+        width:scale(300),
         backgroundColor:'#f17a28',
         marginTop:scale(30),
-        borderRadius:10,
+        borderRadius:50,
         justifyContent:'center',
         alignItems:'center',
-        elevation:3
+       // elevation:3
         
 
     },
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff'
   },
   headerContainer: {
-    marginTop: 70,
+    marginTop: scale( 70),
     marginHorizontal: 10,
 
    
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
- backgroundColor:'rgba(0,0,0,0.4)'
+ backgroundColor:'rgba(0,0,0,0.2)'
     
   },
 
@@ -436,18 +436,18 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
- backgroundColor:'rgba(0,0,0,0.4)'
+ backgroundColor:'rgba(0,0,0,0.3)'
     
   },
-  modalView: {
-    margin: 20,
+   modalView: {
+    margin:scale( 20),
     position:'absolute',
-    bottom:-50,
-    width:440,
-    height:250,
+    bottom:scale(-38),
+    width:scale(370),
+    height:scale(220),
     backgroundColor: '#182c25',
     borderRadius: 50,
-    padding: 35,
+    padding: scale( 35),
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {

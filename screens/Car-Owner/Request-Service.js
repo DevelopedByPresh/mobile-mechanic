@@ -19,6 +19,8 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { StatusBar } from 'expo-status-bar';
 
+import StepIndicator from 'react-native-step-indicator';
+
 
 import { Stoploading, ClearMessage, ClearError, LoginUser} from "../../slice/SignUpSlice"
 import { useSelector, useDispatch } from 'react-redux';
@@ -45,6 +47,30 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 
 
 
+const stepIndicatorStyles = {
+  stepIndicatorSize: 30,
+  currentStepIndicatorSize: 40,
+  separatorStrokeWidth: 3,
+  currentStepStrokeWidth: 10,
+  stepStrokeCurrentColor: '#fe7013',
+  separatorFinishedColor: '#fe7013',
+  separatorUnFinishedColor: '#aaaaaa',
+  stepIndicatorFinishedColor: '#fe7013',
+  stepIndicatorUnFinishedColor: '#aaaaaa',
+  stepIndicatorCurrentColor: '#fe7013',
+  stepIndicatorLabelFontSize: 15,
+  currentStepIndicatorLabelFontSize: 15,
+  stepIndicatorLabelCurrentColor: '#000000',
+  stepIndicatorLabelFinishedColor: '#ffffff',
+  stepIndicatorLabelUnFinishedColor: 'rgba(255,255,255,0.5)',
+  labelColor: '#666666',
+  labelSize: 12,
+  currentStepLabelColor: '#fe7013',
+};
+
+
+
+
 
 
 
@@ -65,28 +91,18 @@ const RequestService = ()=>{
     const [openDrawer, setDrawerOpen] = useState(false)
          const [active, setActive] = useState(false)
             const [active2, setActive2] = useState(false)
-         
 
-
-
-
-            // useEffect(() => {
-            //   Animated.loop(
-            //     Animated.timing(linePosition, {
-            //       toValue: 1, // Move to the end of the container
-            //       duration: 1200,
-            //       useNativeDriver: false, // Required for non-view properties
-            //     }),
-            //   ).start();
-            // }, [linePosition]);
-          
-    
-
+  
      const [isPressed, setIsPressed] = useState(false);
     const sheetRef = useRef(null);
 
+      const [currentPage, setCurrentPage] = useState(0);
 
 
+
+
+
+    const  datas = ['Request Accepted', 'Mechanic in Motion', 'Mechanic has Arrived']
  
  
 
@@ -113,7 +129,7 @@ const RequestService = ()=>{
         .map((_, index) => `index-${index}`),
     []
   );
-  const snapPoints = useMemo(() => ["47%", "47%", "47%"], []);
+  const snapPoints = useMemo(() => ["75%", "75%", "75%"], []);
 
   // callbacks
   const handleSheetChange = useCallback((index) => {
@@ -235,7 +251,7 @@ const RequestService = ()=>{
 
       <View style={{flex:1}}>
 
- <StatusBar translucent backgroundColor="white"   />
+ <StatusBar style="dark"  />
 
 
 
@@ -405,16 +421,40 @@ style={{
 
  
  </TouchableOpacity>
+
+
+
        
        
-                     <TouchableOpacity activeOpacity={0.7}  onPress={Activebtn2}>
-                     <View style={active2 ? styles.btn2 : styles.btn}>
-                       <Text style={active2 ? styles.textColor2 : styles.textColor1}>Cancel Request</Text>
-                     </View>
-                     </TouchableOpacity>
        
                      </View>
                      </View> 
+
+
+
+   <StepIndicator
+          customStyles={stepIndicatorStyles}
+          stepCount={3}
+          direction="vertical"
+          currentPosition={currentPage}
+          labels={datas.map((item) => item)}
+        />
+
+
+
+                     
+       
+
+                  <View style={{justifyContent:'center', alignItems:'center', marginBottom:scale(70)}}>
+
+               
+                     <TouchableOpacity activeOpacity={0.7}  onPress={Activebtn2}>
+                     <View style={ styles.btn}>
+                       <Text style={{color:'#f17a28'}}>Cancel Request</Text>
+                     </View>
+                     </TouchableOpacity>
+                        </View>
+     
 
 
                      
@@ -576,106 +616,14 @@ const styles = StyleSheet.create({
 
 
 
-  placeholderWorkImage:{
-    width:scale(20),
-    height:scale(20)
-
-},
-
-
-
-    workImage:{
-        width:scale(60),
-         height:scale(60), 
-         resizeMode:'cover',
-        
-
-    },
-
-  dropdownButtonStyle: {
-    width: scale(330),
-    justifyContent:'center',
-    textAlign:'center',
-    height: 50,
-    borderRadius: 10,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: scale(12),
-    marginTop:scale(-4),
-    borderWidth: 0.2,
-    backgroundColor:'white',
-    elevation:5,
-    borderColor:'gray'
-  },
-  dropdownButtonTxtStyle: {
-    flex: 1,
-    fontSize: scale(10),
-    fontWeight: '400',
-    color: 'black',
-  },
-  dropdownButtonArrowStyle: {
-    fontSize: scale(20),
-  },
-  dropdownButtonIconStyle: {
-    fontSize: scale(20),
-    marginRight: 8,
-  },
-  dropdownMenuStyle: {
-    backgroundColor: '#E9ECEF',
-    borderRadius: 8,
-  },
-  dropdownItemStyle: {
-    width: '100%',
-    flexDirection: 'row',
-    paddingHorizontal: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  dropdownItemTxtStyle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '500',
-    color: '#151E26',
-  },
-  dropdownItemIconStyle: {
-    fontSize: 28,
-    marginRight: 8,
-  },
-
-
-
-
-  textColor1:{
-    fontSize:scale(17),
-    fontWeight:700,
-     color:'#f17a28'
-
-
-},
-
-textColor2:{
-    fontSize:scale(17),
-    fontWeight:700,
-     color:'white'
-
-
-
-},
-
-
-
-
 
 
 
 
   btn:{
-    height:scale(50),
-    width:scale(310),
+    height:scale(40),
+    width:scale(250),
     backgroundColor:'transparent',
-    marginTop:scale(25),
     borderRadius:10,
     justifyContent:'center',
     alignItems:'center',
@@ -685,18 +633,6 @@ textColor2:{
 },
 
 
-btn2:{
-    height:scale(50),
-    color:'white',
-    width:scale(310),
-    backgroundColor:'#f17a28',
-    marginTop:scale(25),
-    borderRadius:10,
-    justifyContent:'center',
-    alignItems:'center'
-    
-
-},
 
 
 

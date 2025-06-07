@@ -147,7 +147,7 @@ const Cancellation = ()=>{
 
 
       <View style={{flex:1}}>
- <StatusBar translucent backgroundColor="white"   />
+ <StatusBar style="dark"  />
 
 
 
