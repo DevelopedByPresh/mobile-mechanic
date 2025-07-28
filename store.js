@@ -5,13 +5,25 @@ import ForgotPasswordSlice from './slice/forgotPasswordSlice';
 import ProfileSlice from './slice/ProfileSlice';
 import InstantServiceSlice from "./slice/ServiceRequestSlice"
 import ScheduleServiceSlice from "./slice/scheduleServiceSlice"
-
+import LoginSlice from "./slice/loginSlice"
+import VerifyEmailSlice from "./slice/verifyEmailSlice"
+import SendEmailSlice from "./slice/sendEmailSlice"
+import ResendOTPSlice from "./slice/resendOTPSlice"
+import RegisterMechanicSlice from "./slice/RegisterMechanicSlice"
+import RegisterCarOwnerSlice from "./slice/RegisterCarOwnerSlice"
 
 
 
 
 const store = configureStore({
     reducer:{
+
+        registerCarOwner:RegisterCarOwnerSlice,
+        registerMechanic:RegisterMechanicSlice,
+        resendOTP:ResendOTPSlice,
+        sendEmail:SendEmailSlice,
+        verify:VerifyEmailSlice,
+        login:LoginSlice,
         signUp:SignUpSlice,
         forgotPassword: ForgotPasswordSlice,
         profile:ProfileSlice,

@@ -10,7 +10,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import Icon2 from 'react-native-vector-icons/MaterialIcons'
 import CheckBox from 'react-native-check-box'
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Stoploading, ClearMessage, ClearError, ResetPassword} from "../../slice/forgotPasswordSlice"
+import {  ClearMessage, ClearError, ResetPassword} from "../../slice/forgotPasswordSlice"
 import { useSelector, useDispatch } from 'react-redux';
 import { OtpInput } from "react-native-otp-entry";
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
@@ -18,6 +18,8 @@ import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 
 import { StatusBar } from 'expo-status-bar';
+
+import Toast from 'react-native-toast-message';
 
 
 
@@ -41,47 +43,85 @@ const CreateNewPassword = ()=>{
     const [otp, onChangeOtp] = useState('');
     const [visible, setVisible] = useState(true)
     const [email, setEmail] = useState('');
-    const [modalVisible, setModalVisible] = useState(true);
-    const [modalVisible2, setModalVisible2] = useState(true);
-    const [inputError, setInputError] = useState('');
+ 
+
     const [confirmError, setConfirmError] = useState('')
     const [OtpError, setOtpError] = useState('')
+    const [inputError, setInputError] = useState('')
 
 
 
-      // useEffect(() => {
-      //     if (internetState.isConnected === false) {
-      //       Alert.alert(
-      //         "No Internet Connection!",
-      //         "Please check your Internet Connection.",
-      //         [{ text: "Okay" }]
-      //       );
-      //     }
-      //   }, [internetState.isConnected]);
-        
 
-
-
+       const RemoveError = ()=>{
+          dispatch(ClearError())
+          setConfirmError('')
+          setOtpError('')
+          setInputError('')
+        }
     
+    
+       
+         const showErrorToast = () => {
+           Toast.show({
+             type: 'error',
+             text1: '🚫   error',
+             text2: error || confirmError|| OtpError || inputError,
+             position:'top',
+             topOffset:scale(10),
+             onHide:()=>RemoveError(),
+           });
+         }
+       
+       
+         useEffect(()=>{
+          showErrorToast() 
+         },[error,  confirmError, OtpError, inputError])
 
 
-    const handleClick =()=>{
-      dispatch(ClearError())
-      setInputError('')
-      setConfirmError('')
-      setOtpError('')
+       
+       
+const Success = ()=>{
 
-   }
+  if(message){
+        dispatch(ClearMessage())
+      navigation.navigate('Login')
 
-   const handleClick2 =()=>{
-     dispatch(ClearMessage())
-     onChangePassword('')
-     onChangeConfirmPassword('')
-     onChangeOtp('')
-     navigation.navigate('Login')
-  
+  }
+
  
+
 }
+
+
+
+
+         
+         const showSuccessToast = () => {
+           Toast.show({
+             type: 'success',
+             text1: '✅  Successful',
+             text2: message,
+             position:'top',
+             topOffset:10,
+             onHide:()=>Success(),
+           });
+         }
+
+         
+       
+         useEffect(()=>{
+        
+              showSuccessToast() 
+           
+        
+        
+         },[message])
+
+
+ 
+
+
+  
 
 
 
@@ -101,9 +141,9 @@ const CreateNewPassword = ()=>{
       const data = {email, otp, password}
 
       if( password === '' && confirmPassword === ''){
-        setInputError('All fields are required!')
+        setInputError('Please enter new Password!')
       }else if(password !== confirmPassword){
-        setConfirmError(" Passwords don't match!")
+        setConfirmError("Passwords don't match!")
       } else if(otp === ''){
         setOtpError('please enter O.T.P')
       } else if (internetState.isConnected === false) {
@@ -124,68 +164,31 @@ const CreateNewPassword = ()=>{
 
 
 
+
     return(
         <View style={styles.container}>
           <StatusBar style='dark'  />
+
+
+            {error || confirmError || OtpError || inputError ? <Toast /> : ""  }
+
+
+             {message ? <Toast /> : ""  }
      
 
-<Modal
-                    animationType="slide"
-                    transparent={true}
-                    visible={ message ? modalVisible2 : !modalVisible2}
-                   >
-                    <View style={styles.centeredView2}>
-                      <View style={styles.modalView}>
-          
-                      <Icon name='check-circle'  size={scale(20)} style={{ color:'green'}} />
-                        <Text style={{fontSize:scale(15), fontWeight:'bold', color:'white', marginTop:5}}>Successful!</Text>
-                        <Text style={styles.modalText}> {message }</Text>
-          
-                        <TouchableOpacity activeOpacity={0.7}  onPress={handleClick2}>
-                      <View style={styles.btn2}>
-                          <Text style={{fontSize:scale(15), fontWeight:400, color:'white'}}>Dismiss</Text>
-                        </View>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </Modal>
 
-
-          
-          <Modal
-                    animationType="slide"
-                    transparent={true}
-                    visible={ error || inputError || confirmError || OtpError  ? modalVisible : !modalVisible}
-                   >
-                    <View style={styles.centeredView}>
-                      <View style={styles.modalView}>
-          
-                      <Icon2 name='error-outline'  size={scale(20)} style={{ color:'red'}} />
-                        <Text style={{fontSize:scale(15), fontWeight:'bold', color:'white', marginTop:5}}>Failed!</Text>
-                        <Text style={styles.modalText}> { inputError || confirmError || OtpError || error}</Text>
-                      
-                
-          
-                        <TouchableOpacity activeOpacity={0.7}  onPress={handleClick}>
-                      <View style={styles.btn2}>
-                          <Text style={{fontSize:scale(15), fontWeight:400, color:'white'}}>Dismiss</Text>
-                        </View>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </Modal>
 
 
 <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
 
 
-            <View style={{display:'flex', justifyContent:'center', alignItems:'center', width:screenWidth -40, alignSelf:'center'}}>
+            <View style={{display:'flex', justifyContent:'center', marginTop:scale(80), alignItems:'center', width:screenWidth -40, alignSelf:'center'}}>
 
                 
   <Image source={require('../../images/ForgotPassword.png')} style={{width:scale(50), height:scale(50)}}/>
-                 <Text style={{fontWeight:'bold', fontSize:scale(15), marginTop:scale(25)}}>Create New Password</Text>
-                 <Text style={{ fontWeight:210, fontSize:scale(11),  marginTop:scale(20)}}> Your New Password must be different from   </Text>
-                 <Text style={{ fontWeight:210, fontSize:scale(11), }}> your previously used password. </Text>
+                 <Text style={{fontWeight:'bold', fontSize:scale(15), marginTop:scale(15)}}>Create New Password</Text>
+                 <Text style={{ fontWeight:210, fontSize:scale(10),  marginTop:scale(10)}}> Your New Password must be different from   </Text>
+                 <Text style={{ fontWeight:210, fontSize:scale(10), }}> your previously used password. </Text>
 
 
 
@@ -193,7 +196,7 @@ const CreateNewPassword = ()=>{
 
     
 
-<View style={{marginTop:scale(20), width:screenWidth -40, alignSelf:'center'}}>
+<View style={{marginTop:scale(5), width:screenWidth -40, alignSelf:'center'}}>
 
   
 
@@ -225,7 +228,7 @@ const CreateNewPassword = ()=>{
 
 
 
-        <View style={{marginTop:scale(40)}}>
+        <View style={{marginTop:scale(20)}}>
             <Text style={{marginLeft:scale(16), fontWeight:400, fontSize:scale(9)}}> New Password</Text>
         <TextInput
         type="password"
@@ -238,13 +241,13 @@ const CreateNewPassword = ()=>{
           onChangeText={onChangePassword}
           value={password}
         />
-        <Icon name={visible ? 'eye-off' : 'eye-outline'} style={{position:'absolute', right:23, top:43}} size={scale(16)} onPress={()=>setVisible(!visible)}/>
+        <Icon name={visible ? 'eye-off' : 'eye-outline'} style={{position:'absolute', right:scale(23), top:scale(33)}} size={scale(16)} onPress={()=>setVisible(!visible)}/>
         <Text style={{marginLeft:20, marginTop:-5, color:'gray', fontSize:10}}>Min of 8 characters, uppercase, lowercase and numbers...</Text>
 
         </View>
 
       
-              <View style={{marginTop:scale(30)}}>
+              <View style={{marginTop:scale(20)}}>
                   <Text style={{marginLeft:scale(13), fontWeight:400, fontSize:scale(9)}}> Confirm New Paswword</Text>
               <TextInput
               type="password"
@@ -256,7 +259,7 @@ const CreateNewPassword = ()=>{
                 onChangeText={onChangeConfirmPassword}
                 value={ confirmPassword }
               />
-              <Icon name={confirmVisible ? 'eye-off' : 'eye-outline'} style={{position:'absolute', right:23, top:43}} size={scale(16)} onPress={()=>setConfirmVisible(!confirmVisible)}/>
+              <Icon name={confirmVisible ? 'eye-off' : 'eye-outline'} style={{position:'absolute', right:scale(23), top:scale(33)}} size={scale(16)} onPress={()=>setConfirmVisible(!confirmVisible)}/>
       
               </View>
 
@@ -339,7 +342,7 @@ fontSize:20
         height:scale(45),
         width:scale(300),
         backgroundColor:'#f17a28',
-        marginTop:scale(15),
+        marginTop:scale(50),
         borderRadius:50,
         justifyContent:'center',
         alignItems:'center',
@@ -373,7 +376,7 @@ fontSize:20
 
         borderWidth: 0.2,
         backgroundColor:'#F2F3F5',
-        elevation:8,
+        elevation:3,
         borderColor:'gray'
       },
 
@@ -385,72 +388,11 @@ fontSize:20
     flex: 1,
     // backgroundColor:'rgba(255, 0, 0, 0.2)',
   //   backgroundColor:'yellow',
-      marginTop:scale(80),
+      marginTop:scale(50),
          alignItems:'center'
   
 
   
-  },
-
-
-  
-  centeredView2: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
- backgroundColor:'rgba(0,0,0,0.4)'
-    
-  },
-
-
-
-  centeredView: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
- backgroundColor:'rgba(0,0,0,0.4)'
-    
-  },
-  modalView: {
-    margin:scale( 20),
-    position:'absolute',
-    bottom:scale(-40),
-    width:scale(370),
-    height:scale(220),
-    backgroundColor: '#182c25',
-    borderRadius: 50,
-    padding: scale( 35),
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  button: {
-    borderRadius: 20,
-    padding: 10,
-    elevation: 2,
-  },
-  buttonOpen: {
-    backgroundColor: '#F194FF',
-  },
-  buttonClose: {
-    backgroundColor: '#2196F3',
-  },
-  textStyle: {
-    color: 'white',
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  modalText: {
-    marginTop: 10,
-    textAlign: 'center',
-    color:'white',
-    
   },
 
      

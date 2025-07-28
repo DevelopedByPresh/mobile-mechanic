@@ -17,6 +17,9 @@ import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 
 
+import Toast from 'react-native-toast-message';
+
+
 
 
 const SignUp = ()=>{
@@ -41,45 +44,77 @@ const SignUp = ()=>{
     const [visible, setVisible] = useState(true)
     const [confirmVisible, setConfirmVisible] = useState(true)
     const [confirmError, setConfirmError] = useState('')
-    const [inputError, setInputError] = useState('')
-
-   const [modalVisible, setModalVisible] = useState(true);
-   const [modalVisible2, setModalVisible2] = useState(true);
 
 
 
 
-      
-
-       
-
-
-
-    const handleClick =()=>{
-       dispatch(ClearError())
-       setConfirmError('')
-       setInputError('')
+    const RemoveError = ()=>{
+      dispatch(ClearError())
+      setConfirmError('')
     }
 
-    const handleClick2 =()=>{
+   
+
+
+    const Success = ()=>{
     
-        dispatch(ClearMessage())
-        AsyncStorage.setItem('email', email)
-        onChangePassword('')
-        onChangeConfirmPassword('')
+      if(message){
+            dispatch(ClearMessage())
+          AsyncStorage.setItem('email', email)
         navigation.navigate('VerifyEmail')
-        onChangeEmail('')
+    
+      }
+    
+    }
 
+
+           
+             const showSuccessToast = () => {
+               Toast.show({
+                 type: 'success',
+                 text1: '✅  Successful',
+                 text2: message,
+                 position:'top',
+                 topOffset:60,
+                 onHide:()=>Success(),
+               });
+             }
+    
+             
+           
+             useEffect(()=>{
+            
+                  showSuccessToast() 
+            
+            
+             },[message])
     
     
-  
-}
-
-
-
 
 
    
+     const showErrorToast = () => {
+       Toast.show({
+         type: 'error',
+         text1: '🚫   error',
+         text2: error || confirmError,
+         position:'top',
+         topOffset:60,
+         onHide:()=>RemoveError(),
+       });
+     }
+   
+   
+     useEffect(()=>{
+      showErrorToast() 
+     },[error,  confirmError])
+   
+   
+
+  
+
+       
+
 
 
     const HandleSubmit = (e)=>{
@@ -87,9 +122,7 @@ const SignUp = ()=>{
 
       const data = {email, password}
 
-      if(email === '' && password === ''){
-        setInputError('All fields are Required!')
-      }else if(password !==confirmPassword){
+     if(password !== confirmPassword){
             setConfirmError("Passwords don't match!")
      }else if(internetState.isConnected === false){
       Alert.alert(
@@ -128,59 +161,6 @@ const SignUp = ()=>{
     return(
         <View style={styles.container}>
 
-
-
-          
-          
-<Modal
-                    animationType="slide"
-                    transparent={true}
-                    visible={ message ? modalVisible2 : !modalVisible2}
-                   >
-                    <View style={styles.centeredView2}>
-                      <View style={styles.modalView}>
-          
-                      <Icon name='check-circle'  size={scale(20)} style={{ color:'green'}} />
-                        <Text style={{fontSize:17, fontWeight:'bold', color:'white', marginTop:5}}>Sign Up Successful!</Text>
-                        <Text style={styles.modalText}> {message}</Text>
-          
-                        <TouchableOpacity activeOpacity={0.7}  onPress={handleClick2}>
-                      <View style={styles.btn2}>
-                          <Text style={{fontSize:scale(15), fontWeight:400, color:'white'}}>Dismiss</Text>
-                        </View>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </Modal>
-
-
-          
-          <Modal
-                    animationType="slide"
-                    transparent={true}
-                    visible={ error || confirmError || inputError ? modalVisible : !modalVisible}
-                   >
-                    <View style={styles.centeredView}>
-                      <View style={styles.modalView}>
-          
-                      <Icon2 name='error-outline'  size={scale(20)} style={{ color:'red'}} />
-                        <Text style={{fontSize:17, fontWeight:'bold', color:'white', marginTop:scale(5)}}>Sign Up Failed!</Text>
-                        <Text style={styles.modalText}> { confirmError || inputError ||  error }</Text>
-                        {/* <Text style={styles.modalText}> {error === 'U' ? 'User with this email already exist' : "" }</Text> */}
-                
-          
-                        <TouchableOpacity activeOpacity={0.7}  onPress={handleClick}>
-                      <View style={styles.btn2}>
-                          <Text style={{fontSize:scale(15), fontWeight:400, color:'white'}}>Dismiss</Text>
-                        </View>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </Modal>
-
-       
-            
-
 <View style={{ backgroundColor: '#f17a28', height:scale( 200) }}>
   
   <View style={{display:'flex', justifyContent:'center', alignItems:'center', marginTop:scale(25)}}>
@@ -189,6 +169,12 @@ const SignUp = ()=>{
            <Text style={{color:'white', paddingVertical:scale(5), fontSize:scale(11)  }}>Create your account</Text>
 
   </View>
+
+
+
+        {error || confirmError ? <Toast /> : ""  }
+
+                   {message ? <Toast /> : ""  }
 
         <Svg
           height="80%"
@@ -416,7 +402,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff'
   },
   headerContainer: {
-    marginTop: scale( 70),
+    marginTop: scale( 50),
     marginHorizontal: 10,
 
    

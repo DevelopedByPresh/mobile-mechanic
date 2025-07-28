@@ -12,7 +12,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import Icon2 from 'react-native-vector-icons/MaterialIcons'
 
 
-import { Stoploading, ClearMessage, ClearError, LoginUser} from "../../slice/SignUpSlice"
+import {  ClearMessage, ClearError, LoginUser} from "../../slice/loginSlice"
 import { useSelector, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -25,6 +25,8 @@ import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 import * as Location from 'expo-location';
 
 
+import Toast from 'react-native-toast-message';
+
 
 // import SystemNavigationBar from 'react-native-system-navigation-bar';
 
@@ -34,18 +36,13 @@ import * as Location from 'expo-location';
 const Login = ()=>{
         const navigation = useNavigation()
         const dispatch = useDispatch()
-
-        // SystemNavigationBar.setFitsSystemWindows();
-
-
-        // SystemNavigationBar.setBarMode('dark');
-        // SystemNavigationBar.setBarMode('dark', 'navigation');
+     
     
             const internetState  = useNetInfo();
 
-        const error = useSelector((state)=>state.signUp?.error)
-        const message = useSelector((state)=>state.signUp?.message)
-        const loading = useSelector((state)=>state.signUp?.loading)
+        const error = useSelector((state)=>state.login?.error)
+        const message = useSelector((state)=>state.login?.message)
+        const loading = useSelector((state)=>state.login?.loading)
         
     const [screenWidth, setScreenWidth]  = useState(Dimensions.get('window').width)
 
@@ -54,15 +51,30 @@ const Login = ()=>{
     const [visible, setVisible] = useState(true)
     const [isSelected, setSelection] = useState(false);
 
-   const [modalVisible, setModalVisible] = useState(true);
-   const [modalVisible2, setModalVisible2] = useState(true);
-   const [requiredError, setRequiredError] = useState('')
    const [role, setRole] = useState('')
 
 
 
+  
 
 
+
+
+  const showToast = () => {
+    Toast.show({
+      type: 'error',
+      text1: '🚫  error',
+      text2: error,
+      position:'top',
+      topOffset:60,
+      onHide:()=>dispatch(ClearError())
+    });
+  }
+
+
+  useEffect(()=>{
+   showToast() 
+  },[error])
 
 
   
@@ -88,58 +100,42 @@ const Login = ()=>{
 
 
 
+  useEffect(()=>{
 
-
-
-       
-
-
-
-    const handleClick =()=>{
-       dispatch(ClearError())
-       setRequiredError('')
-
-    }
-
-
-  
-
-    const handleClick2 =()=>{
-       dispatch(ClearMessage())
-       onChangeEmail('')
-       onChangePassword('')
 
     
-
-
-      //  navigation.navigate('SelectUser')
-
-  
-
-
-       AsyncStorage.getItem('registered').then((value)=>{
-        if( role === 'Car Owner'){
+      
+        if(message && role  === 'Car Owner'){
+          dispatch(ClearMessage())
                 navigation.navigate('CarOwnerDashbaord')
                 AsyncStorage.setItem('LoginEmail', email)
             
-        } else if(role === 'Mechanic'){
+        } else if(message && role === 'Mechanic'){
+            dispatch(ClearMessage())
           navigation.navigate('MechanicDashboard')
           AsyncStorage.setItem('LoginEmail', email)
       
-  }else{
+  }else if(message && role === " Ungrouped"){
+      dispatch(ClearMessage())
                 navigation.navigate('SelectUser')
                 AsyncStorage.setItem('LoginEmail', email)
          
     
 
         }
-   })
 
 
-    
-   
-  
-}
+
+  },[message])
+
+
+
+
+
+
+       
+
+
 
 
    
@@ -148,12 +144,9 @@ const Login = ()=>{
     const HandleSubmit = (e)=>{
       e.preventDefault()
 
+  
       const data = {email, password}
-
-
-      if(email === '' && password === ''){
-        setRequiredError('All fields are Required')
-      }else if(internetState.isConnected === false){
+     if(internetState.isConnected === false){
         Alert.alert(
           "No Internet Connection!",
           " Please check your Internet Connection.",
@@ -176,7 +169,7 @@ const Login = ()=>{
   
 
 
- 
+
 
 
 
@@ -189,72 +182,14 @@ const Login = ()=>{
 
     
         <View style={styles.container}>
-           <StatusBar translucent  />
+           <StatusBar style='light'  />
 
 
-          
-
-        
-
-
-
-             
-
-
-
-          
-          
-<Modal
-                    animationType="slide"
-                    transparent={true}
-                    visible={ message ? modalVisible2 : !modalVisible2}
-                   >
-                    <View style={styles.centeredView2}>
-                      <View style={styles.modalView}>
-          
-                      <Icon name='check-circle'  size={scale(20)} style={{ color:'green'}} />
-                        <Text style={{fontSize:17, fontWeight:'bold', color:'white', marginTop:5}}>Successful!</Text>
-                        <Text style={styles.modalText}> {message}</Text>
-          
-                        <TouchableOpacity activeOpacity={0.7}  onPress={handleClick2}>
-                      <View style={styles.btn2}>
-                          <Text style={{fontSize:scale(15), fontWeight:400, color:'white'}}>Dismiss</Text>
-                        </View>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </Modal>
-
-
-          
-          <Modal
-                    animationType="slide"
-                    transparent={true}
-                    visible={ error || requiredError  ? modalVisible : !modalVisible}
-                   >
-                    <View style={styles.centeredView}>
-                      <View style={styles.modalView}>
-          
-                      <Icon2 name='error-outline'  size={scale(20)} style={{ color:'red'}} />
-                        <Text style={{fontSize:scale(15), fontWeight:'bold', color:'white', marginTop:5}}>Login Failed!</Text>
-                        <Text style={styles.modalText}> { error || requiredError}</Text>
-                       
-                      
-                
-          
-                        <TouchableOpacity activeOpacity={0.7}  onPress={handleClick}>
-                      <View style={styles.btn2}>
-                          <Text style={{fontSize:20, fontWeight:400, color:'white'}}>Dismiss</Text>
-                        </View>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </Modal>
-
-       
             
 
 <View style={{ backgroundColor: '#f17a28', height:scale(200) }}>
+
+     
   
   <View style={{display:'flex', justifyContent:'center', alignItems:'center', marginTop:scale(25)}}>
            <Image source={require('../../images/logo.png')} style={{width:scale(100), height:scale(100), }}/>
@@ -262,6 +197,8 @@ const Login = ()=>{
            <Text style={{color:'white', paddingVertical:scale(2), fontSize:scale(12) }}>Log in to your account</Text>
 
   </View>
+
+      {error && <Toast />  }
 
         <Svg
           height="80%"
@@ -370,10 +307,10 @@ isChecked={isSelected}
 
 
 
- 
 
 
- <View style={{display:'flex', justifyContent:'center', alignItems:'center'}}>
+
+  <View style={{display:'flex', justifyContent:'center', alignItems:'center'}}>
 
         <TouchableOpacity activeOpacity={0.8} onPress={HandleSubmit}>
             <View style={styles.btn}>
@@ -381,17 +318,17 @@ isChecked={isSelected}
               </View>
               </TouchableOpacity> 
 
-              </View>        
+              </View>          
 
 
 
-{/*         
-
+        
+{/*  
   <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('CarOwnerDashbaord')}>
             <View style={styles.btn}>
                 <Text style={{fontSize:22, fontWeight:400, color:'white'}}>{ loading ? <ActivityIndicator size="large" color="white" /> : 'Login'}</Text>
               </View>
-              </TouchableOpacity>       */}
+              </TouchableOpacity>        */}
 
 
               <View style={{marginTop:scale(50), display:'flex', justifyContent:'center', alignItems:'center', flexDirection:'row', gap:20}}>
@@ -428,9 +365,11 @@ isChecked={isSelected}
 
              
 
-    
+  
     
         </ScrollView>
+
+
 
 
 
@@ -524,63 +463,6 @@ const styles = StyleSheet.create({
   },
 
 
-  centeredView2: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
- backgroundColor:'rgba(27, 27, 27, 0.5)'
-  },
-    
-
-
-  centeredView: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
- backgroundColor:'rgba(0,0,0,0.4)'
-    
-  },
-  modalView: {
-    margin:scale( 20),
-    position:'absolute',
-    bottom:scale(-40),
-    width:scale(370),
-    height:scale(220),
-    backgroundColor: '#182c25',
-    borderRadius: 50,
-    padding: scale( 35),
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  button: {
-    borderRadius: 20,
-    padding: 10,
-    elevation: 2,
-  },
-  buttonOpen: {
-    backgroundColor: '#F194FF',
-  },
-  buttonClose: {
-    backgroundColor: '#2196F3',
-  },
-  textStyle: {
-    color: 'white',
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  modalText: {
-    marginTop: 10,
-    textAlign: 'center',
-    color:'white',
-    
-  },
 
 
 

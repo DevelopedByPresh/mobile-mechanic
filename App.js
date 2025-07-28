@@ -24,7 +24,6 @@ import ForgotPassword from "./screens/Auth/forgotPassword"
 import VerifyEmail from './screens/Auth/verifyEmail';
 import CreateNewPassword from "./screens/Auth/createNewPassword"
 import SelectUser from './screens/selectUser';
-import VerifyForgotPasswordEmail from "./screens/Auth/forgotPasswordVerify"
 import CreateProfile from "./screens/create-profile"
 
 // Car Owner
@@ -37,12 +36,17 @@ import Cancellation from "./screens/Car-Owner/CancellationReason"
 import ScheduleServices from './screens/Car-Owner/ScheduleServices';
 import SelectMechanic from './screens/Car-Owner/Select-Mechanic';
 import Services from "./screens/Car-Owner/Services"
+import CarOwnerProfileStep1 from './screens/Car-Owner/CarOwnerProfileStep1';
+import CarOwnerProfileStep2 from './screens/Car-Owner/CarOwnerProfileStep2';
+import InstantServices from './screens/Car-Owner/instantServices';
 
 
 // Mechanic
 
 import MechanicDashboard from "./screens/Mechanic/Mechanic-Dashboard"
 import MechanicNotification from "./screens/Mechanic/Mechanic-Notification"
+import MechanicProfileStep1 from './screens/Mechanic/MechanicProfileStep1';
+import MechanicProfileStep2 from './screens/Mechanic/MechanicProfileStep2';
 
 
 
@@ -78,84 +82,6 @@ const Stack = createStackNavigator();
 
 export default  function App() {
 
-
-//       const [location, setLocation] = useState({})
-// const [status, requestPermission] = Location.useBackgroundPermissions();
-
-//         AsyncStorage.setItem('lat', JSON.stringify(location?.coords?.latitude))
-//         AsyncStorage.setItem('long', JSON.stringify(location?.coords?.longitude))
-
-//         console.log(location, 'alu')
-
-
-
-
-         
-//      async function RequestIOSPermission() {
-//       const { status } = await Location.requestForegroundPermissionsAsync();
-    
-
-//       if (status === 'granted') {
-//        // navigation.navigate('CreateProfile')
-
-  
-//        let location = await Location.getCurrentPositionAsync({});
-//         setLocation(location);
-        
-//         return true;
-//       } else {
-//         Alert.alert(
-//                     "Location permission denied!",
-//                     "This app requires Location  permission.",
-//                     [{ text: "Okay" }
-                      
-//                     ]
-//                   );
-//         return false;
-//       }
-//     }
-
-
-
-
-//       const RequestAndroidPermission = async () => {
-    
-        
-//         const { status } = await Location.requestForegroundPermissionsAsync();
-//          console.log(status, 'stat')
-      
-     
-//         if (status !== 'granted') {
-//           Alert.alert(
-//             "Location permission denied!",
-//             "This app requires Location  permission.",
-//             [{ text: "Okay" }
-              
-//             ]
-//           );
-       
-//           return;
-//         }
-//          let location = await Location.getCurrentPositionAsync({});
-//           setLocation(location);
-//       //  navigation.navigate('CreateProfile')
-//         return true;
-//       }
-
-
-
-
-//       useEffect(()=>{
-//    RequestAndroidPermission();
-//    RequestIOSPermission();
-
-//                     if (Platform.OS === 'android') {
-//                       RequestAndroidPermission();
-//                         } else if (Platform.OS === 'ios') {
-//                           RequestIOSPermission();
-//                         }
-
-//       },[])
 
 
 
@@ -251,13 +177,14 @@ export default  function App() {
       <Stack.Screen name="VerifyEmail" component={VerifyEmail} />
       <Stack.Screen name="CreateNewPassword" component={CreateNewPassword} />
       <Stack.Screen name="SelectUser" component={SelectUser} />
-      <Stack.Screen name="VerifyForgotPasswordEmail" component={VerifyForgotPasswordEmail} />
       <Stack.Screen name="CreateProfile" component={CreateProfile} />
 
 
          {/* Car-Owner */}
         <Stack.Screen name="CarOwnerDashbaord" component={CarOwnerDashbaord}  />  
         <Stack.Screen name="CarOwnerNotification" component={CarOwnerNotification}  />  
+        <Stack.Screen name="CarOwnerProfileStep1" component={CarOwnerProfileStep1}  />  
+        <Stack.Screen name="CarOwnerProfileStep2" component={CarOwnerProfileStep2}  />  
         <Stack.Screen name="Mechanics" component={Mechanics}  />  
         <Stack.Screen name="MechanicDetails" component={MechanicDetails}  />  
         <Stack.Screen name="RequestService" component={RequestService}  />  
@@ -265,11 +192,14 @@ export default  function App() {
         <Stack.Screen name="ScheduleServices" component={ScheduleServices}  />  
         <Stack.Screen name="SelectMechanic" component={SelectMechanic}  />  
         <Stack.Screen name="Services" component={Services}  /> 
+        <Stack.Screen name="InstantServices" component={InstantServices}  /> 
 
 
         {/* Mechanic */}
         <Stack.Screen name="MechanicDashboard" component={MechanicDashboard}  />  
         <Stack.Screen name="MechanicNotification" component={MechanicNotification}  />  
+        <Stack.Screen name="MechanicProfileStep1" component={MechanicProfileStep1}  />  
+        <Stack.Screen name="MechanicProfileStep2" component={MechanicProfileStep2}  />  
 
         
        

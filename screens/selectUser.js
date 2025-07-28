@@ -17,6 +17,8 @@ import { StatusBar } from 'expo-status-bar';
 
 import * as Location from 'expo-location';
 
+import Icon2 from 'react-native-vector-icons/MaterialIcons'
+
 
 
 
@@ -24,10 +26,7 @@ const SelectUser = ()=>{
         const navigation = useNavigation()
          const internetState  = useNetInfo();
         const [screenWidth, setScreenWidth]  = useState(Dimensions.get('window').width)
-        const [active, setActive] = useState(false)
-        const [active2, setActive2] = useState(false)
-        const [mounted, setMouted] = useState(true)
-        const [user, setUser] = useState('')
+    
 
         const [location, setLocation] = useState({})
 
@@ -36,50 +35,13 @@ const SelectUser = ()=>{
         AsyncStorage.setItem('long', JSON.stringify(location?.coords?.longitude))
 
 
-  //   AsyncStorage.getItem('lat')
-  //   .then((value) => {
-  // const lat = JSON.parse(value);
-  // console.log(lat, 'lat');
-  //  });
-
-
-
-   
-  //   AsyncStorage.getItem('long')
-  //   .then((value) => {
-  // const long = JSON.parse(value);
-  // console.log(long, 'long');
-  //  });
-
-
-
-
+    
         
-
-      // useEffect(()=>{
-      //   RequestAndroidPermission()
-      //   RequestIOSPermission()
-
-      // },[])
-
-        AsyncStorage.setItem('user', user)
-
-      
-
-
-
-
-      
-
-
-
-
-
-        
-   async function RequestIOSPermission() {
+   async function RequestPermissionCarOwner() {
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status === 'granted') {
-      navigation.navigate('CreateProfile')
+    
+      navigation.navigate('CarOwnerProfileStep1')
 
      let location = await Location.getCurrentPositionAsync({});
       setLocation(location);
@@ -102,17 +64,17 @@ const SelectUser = ()=>{
 
 
 
-  // const RequestAndroidPermission = async () => {
 
-  // try {
-  //   const granted = await PermissionsAndroid.request(
-  //     PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
-  //   )
-  //   if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-  //       navigation.navigate('CreateProfile')
-  //      // console.log(granted)
+
+
+  // const RequestAndroidPermissionCarOwner = async () => {
+
     
-  //   } else {
+    
+  //   const { status } = await Location.requestForegroundPermissionsAsync();
+  
+ 
+  //   if (status !== 'granted') {
   //     Alert.alert(
   //       "Location permission denied!",
   //       "This app requires Location  permission.",
@@ -120,37 +82,73 @@ const SelectUser = ()=>{
           
   //       ]
   //     );
-  //   }
-  // } catch (err) {
-  //  // console.warn(err)
-  // }
-  // }
-
-
-
-  const RequestAndroidPermission = async () => {
-
-    
-    
-    const { status } = await Location.requestForegroundPermissionsAsync();
-  
- 
-    if (status !== 'granted') {
-      Alert.alert(
-        "Location permission denied!",
-        "This app requires Location  permission.",
-        [{ text: "Okay" }
-          
-        ]
-      );
    
-      return;
-    }
+  //     return;
+  //   }
+  //    let location = await Location.getCurrentPositionAsync({});
+  //     setLocation(location);
+  //   navigation.navigate('CreateProfile')
+  //   return true;
+  // };
+
+
+
+
+
+        
+   async function RequestPermissionMechanic() {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    if (status === 'granted') {
+      navigation.navigate('MechanicProfileStep1')
+
      let location = await Location.getCurrentPositionAsync({});
       setLocation(location);
-    navigation.navigate('CreateProfile')
-    return true;
-  };
+      
+      return true;
+    } else {
+      Alert.alert(
+                  "Location permission denied!",
+                  "This app requires Location  permission.",
+                  [{ text: "Okay" }
+                    
+                  ]
+                );
+      return false;
+    }
+  }
+
+
+
+
+
+
+
+
+
+  // const RequestAndroidPermissionMechanic = async () => {
+
+    
+    
+  //   const { status } = await Location.requestForegroundPermissionsAsync();
+  
+ 
+  //   if (status !== 'granted') {
+  //     Alert.alert(
+  //       "Location permission denied!",
+  //       "This app requires Location  permission.",
+  //       [{ text: "Okay" }
+          
+  //       ]
+  //     );
+   
+  //     return;
+  //   }
+  //    let location = await Location.getCurrentPositionAsync({});
+  //     setLocation(location);
+  //   navigation.navigate('CreateProfile')
+  //   return true;
+  // };
+
 
 
 
@@ -160,45 +158,18 @@ const SelectUser = ()=>{
 
 
 
-    const Activebtn = async ()=>{
-            setActive(true)
-            setActive2(false)
-
-            setUser('Car-owner')
-
-         
-
-
-            if (Platform.OS === 'android') {
-              RequestAndroidPermission();
-                } else if (Platform.OS === 'ios') {
-                  RequestIOSPermission();
-                }
-
-
-
-       
-        
-
+    const CarOwnerButton = async ()=>{
+     
+        RequestPermissionCarOwner();
+                
         }
 
 
     
 
-        const Activebtn2 =  async  ()=>{
-            setActive(false)
-            setActive2(true)
-            setUser('Mechanic')
-            
-
-            // if (Platform.OS === 'android') {
-            //   RequestAndroidPermission();
-            //     } else if (Platform.OS === 'ios') {
-            //       RequestIOSPermission();
-            //     }
-
-            
-          
+        const MechanicButton =  async  ()=>{
+        RequestPermissionMechanic();
+              
         }
 
         
@@ -216,8 +187,22 @@ const SelectUser = ()=>{
         <View style={styles.container}>
                  <StatusBar style="dark" />
 
-                 <Image source={require('../images/logo2.png')} style={{width:scale(50), height:scale(50), resizeMode:'contain' }}/>
+
+                  
+                 <View  style={{marginTop:scale(15)}} >
+                     <TouchableOpacity activeOpacity={0.7}>
+                                 <Icon2 name="arrow-back" size={scale(25)} style={{paddingHorizontal:scale(20), }} onPress={()=>navigation.navigate('Login')}/>
+                 
+                 
+                                      </TouchableOpacity>
+                 
+                 </View>
+
+                 <View style={{display:'flex', marginTop:scale(90), justifyContent:'center', alignItems:'center', width: screenWidth-40, alignSelf:'center'}}>
+                  <Image source={require('../images/logo2.png')} style={{width:scale(50), height:scale(50), resizeMode:'contain' }}/>
                  <Text style={{fontWeight:'bold', fontSize:scale(16), marginTop:scale(25)}}>Welcome Onboard!</Text>
+                 </View>
+
                 
                 <View style={{display:'flex', justifyContent:'center', alignItems:'center', width: screenWidth-40, alignSelf:'center'}}>
                  <Text style={{fontWeight:scale(300), fontSize:scale(12), marginTop:scale(30)}}> Choose <Text style={{fontWeight:'bold', fontSize:scale(12)}}> "Car Owner"</Text>  to find Reliable Mechanics  </Text>
@@ -235,17 +220,17 @@ const SelectUser = ()=>{
 
 
 
-        <TouchableOpacity activeOpacity={0.7}  onPress={Activebtn}>
-            <View style={active ? styles.btn2 : styles.btn}>
-                <Text style={active ? styles.textColor2 : styles.textColor1}>I'm a Car Owner</Text>
+        <TouchableOpacity activeOpacity={0.7}  onPress={CarOwnerButton}>
+            <View style={styles.btn2}>
+                <Text style={ styles.textColor2}>I'm a Car Owner</Text>
               </View>
               </TouchableOpacity>
 
 
 
-              <TouchableOpacity activeOpacity={0.7}  onPress={Activebtn2}>
-              <View style={active2 ? styles.btn2 : styles.btn}>
-                <Text style={active2 ? styles.textColor2 : styles.textColor1}>I'm a Mechanic</Text>
+              <TouchableOpacity activeOpacity={0.7}  onPress={MechanicButton}>
+              <View style={ styles.btn}>
+                <Text style={ styles.textColor1}>I'm a Mechanic</Text>
               </View>
               </TouchableOpacity>
 
@@ -290,7 +275,7 @@ const styles = StyleSheet.create({
         width:scale(270),
         backgroundColor:'transparent',
         marginTop:scale(40),
-        borderRadius:10,
+        borderRadius:50,
         justifyContent:'center',
         alignItems:'center',
         borderColor:'#f17a28',
@@ -307,7 +292,7 @@ const styles = StyleSheet.create({
         width:scale(270),
         backgroundColor:'#f17a28',
         marginTop:scale(40),
-        borderRadius:10,
+        borderRadius:50,
         justifyContent:'center',
         alignItems:'center'
         
@@ -321,8 +306,8 @@ const styles = StyleSheet.create({
  container: {
     flex: 1,
    // backgroundColor: '#fff',
-    marginTop:scale(160),
-    alignItems:'center'
+    marginTop:scale(30),
+   // alignItems:'center'
   },
 
 

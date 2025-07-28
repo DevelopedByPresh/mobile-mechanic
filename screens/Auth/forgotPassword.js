@@ -11,13 +11,17 @@ import Icon2 from 'react-native-vector-icons/MaterialIcons'
 import CheckBox from 'react-native-check-box'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { Stoploading, ClearMessage, ClearError, SendEmail} from "../../slice/forgotPasswordSlice"
+import {  ClearMessage, ClearError, SendEmail} from "../../slice/sendEmailSlice"
 import { useSelector, useDispatch } from 'react-redux';
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 
 
 import { StatusBar } from 'expo-status-bar';
+
+
+import Toast from 'react-native-toast-message';
+
 
 
 
@@ -29,31 +33,45 @@ const ForgotPassword = ()=>{
 
         const dispatch = useDispatch()
 
-        const error = useSelector((state)=>state.forgotPassword?.error)
-        const message = useSelector((state)=>state.forgotPassword?.message)
-        const loading = useSelector((state)=>state.forgotPassword?.loading)
+        const error = useSelector((state)=>state.sendEmail?.error)
+        const message = useSelector((state)=>state.sendEmail?.message)
+        const loading = useSelector((state)=>state.sendEmail?.loading)
    
          const [screenWidth, setScreenWidth]  = useState(Dimensions.get('window').width)
     const [email, onChangeEmail] = useState('');
-    const [modalVisible, setModalVisible] = useState(true);
-    const [modalVisible2, setModalVisible2] = useState(true);
+ 
     const [emailError, setEmailError] = useState('');
 
 
 
-    
-          // useEffect(() => {
-          //     if (internetState.isConnected === false) {
-          //       Alert.alert(
-          //         "No Internet Connection!",
-          //         "Please check your Internet Connection.",
-          //         [{ text: "Okay" }]
-          //       );
-          //     }
-          //   }, [internetState.isConnected]);
-            
-    
 
+
+
+       const RemoveError = ()=>{
+          dispatch(ClearError())
+          setEmailError('')
+        }
+    
+    
+       
+         const showErrorToast = () => {
+           Toast.show({
+             type: 'error',
+             text1: '🚫   error',
+             text2: error || emailError,
+             position:'top',
+             topOffset:60,
+             onHide:()=>RemoveError(),
+           });
+         }
+       
+       
+         useEffect(()=>{
+          showErrorToast() 
+         },[error,  emailError])
+       
+    
+       
 
 
 
@@ -79,77 +97,46 @@ const ForgotPassword = ()=>{
 
 
 
+      useEffect(()=>{
+        if(message){
+            
+         dispatch(ClearMessage())
+         onChangeEmail('')
+         navigation.navigate('CreateNewPassword')
+        }
 
-    const handleClick =()=>{
-      dispatch(ClearError())
-      setEmailError('')
+      },[message])
 
-   }
+       
 
-   const handleClick2 =()=>{
-     dispatch(ClearMessage())
-     onChangeEmail('')
-     navigation.navigate('CreateNewPassword')
-  
- 
-}
+
+
+
+
 
 
 
 
 
     return(
-        <View style={styles.container}>
+        <View style={{flex:1}}>
+          
                 <StatusBar style='dark'  />
 
+                  {error || emailError ? <Toast /> : ""  }
 
 
 
-                 <Modal
-                    animationType="slide"
-                    transparent={true}
-                    visible={ message ? modalVisible2 : !modalVisible2}
-                   >
-                    <View style={styles.centeredView2}>
-                      <View style={styles.modalView}>
-          
-                      <Icon name='check-circle'  size={scale(20)} style={{ color:'green'}} />
-                        <Text style={{fontSize:scale(15), fontWeight:'bold', color:'white', marginTop:5}}>Successful!</Text>
-                        <Text style={styles.modalText}> {message }</Text>
-          
-                        <TouchableOpacity activeOpacity={0.7}  onPress={handleClick2}>
-                      <View style={styles.btn2}>
-                          <Text style={{fontSize:scale(15), fontWeight:400, color:'white'}}>Dismiss</Text>
+                  
+                        <View style={{zIndex:999}}>
+                      {error || emailError ? <Toast /> : ""  }
+                  
                         </View>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </Modal>
 
 
-          
-          <Modal
-                    animationType="slide"
-                    transparent={true}
-                    visible={ error || emailError  ? modalVisible : !modalVisible}
-                   >
-                    <View style={styles.centeredView}>
-                      <View style={styles.modalView}>
-          
-                      <Icon2 name='error-outline'  size={scale(20)} style={{ color:'red'}} />
-                        <Text style={{fontSize:scale(15), fontWeight:'bold', color:'white', marginTop:5}}>Failed!</Text>
-                        <Text style={styles.modalText}> { emailError || error}</Text>
-                      
-                
-          
-                        <TouchableOpacity activeOpacity={0.7}  onPress={handleClick}>
-                      <View style={styles.btn2}>
-                          <Text style={{fontSize:scale(15), fontWeight:400, color:'white'}}>Dismiss</Text>
-                        </View>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </Modal>
+
+
+           
 
 
 
@@ -157,9 +144,11 @@ const ForgotPassword = ()=>{
 
 <ScrollView  showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
 
+  
+
 
   
-<View  >
+<View  style={{marginTop:scale(50)}} >
     <TouchableOpacity activeOpacity={0.7}>
                 <Icon2 name="arrow-back" size={scale(25)} style={{paddingHorizontal:scale(20), }} onPress={()=>navigation.navigate('Login')}/>
 
@@ -171,7 +160,9 @@ const ForgotPassword = ()=>{
        
 
 
-<View style={{display:'flex', justifyContent:'center', alignItems:'center', width:screenWidth -40, alignSelf:'center'}}>
+<View style={{display:'flex', justifyContent:'center', marginTop:scale(80), alignItems:'center', width:screenWidth -40, alignSelf:'center'}}>
+
+  
 
 <Image source={require('../../images/ForgotPassword.png')} style={{width:scale(60), height:scale(60)}}/>
                  <Text style={{fontWeight:'bold', fontSize:scale(15), marginTop:scale(25)}}>Forgot Passoword</Text>
@@ -286,7 +277,7 @@ const styles = StyleSheet.create({
  container: {
     flex: 1,
    // backgroundColor: '#fff',
-    marginTop:scale(130),
+    marginTop:scale(50),
     alignItems:'center',
     paddingHorizontal:scale(10)
   },

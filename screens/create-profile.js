@@ -1,4 +1,4 @@
-import {View,  Alert, Modal, ActivityIndicator, Text, StatusBar, Image, TouchableOpacity, TextInput,  Dimensions, ScrollView, SafeAreaView, StyleSheet} from "react-native"
+import {View,  Alert, Modal, ActivityIndicator, Text,  Image, TouchableOpacity, TextInput,  Dimensions, ScrollView, SafeAreaView, StyleSheet} from "react-native"
 
 
 import React, {useState, useEffect, useRef} from "react"
@@ -12,7 +12,9 @@ import placeholderImage from "../images/profile.png"
 import placeholderWorkImage from "../images/gallery-import.png"
 import SelectDropdown from 'react-native-select-dropdown'
 
-import { Stoploading, ClearMessage, ClearError, RegisterCarOwner, RegisterMechanic, UpdateProfile, GetID} from "../slice/ProfileSlice"
+import {  ClearMessage, ClearError,  UpdateProfile, } from "../slice/ProfileSlice"
+import {  ClearCarOwnerMessage, ClearCarOwnerError, RegisterCarOwner,  } from "../slice/RegisterCarOwnerSlice"
+import {  ClearMechanicMessage, ClearMechanicError,  RegisterMechanic,  } from "../slice/RegisterMechanicSlice"
 import { useSelector, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { jwtDecode } from "jwt-decode";
@@ -20,6 +22,11 @@ import SectionedMultiSelect from 'react-native-sectioned-multi-select';
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
  import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
+
+ import { StatusBar } from 'expo-status-bar';
+
+
+ import Toast from 'react-native-toast-message';
 
 
 
@@ -37,6 +44,18 @@ const CreateProfile = ()=>{
             const error = useSelector((state)=>state.profile?.error)
             const message = useSelector((state)=>state.profile?.message)
             const loading = useSelector((state)=>state.profile?.loading)
+
+
+
+             const MechanicError = useSelector((state)=>state.registerMechanic?.MechanicError)
+            const MechanicMessage = useSelector((state)=>state.registerMechanic?.MechanicMessage)
+
+
+
+
+            
+             const CarOwnerError = useSelector((state)=>state.registerCarOwner?.CarOwnerError)
+            const CarOwnerMessage = useSelector((state)=>state.registerCarOwner?.CarOwnerMessage)
 
 
          
@@ -91,14 +110,104 @@ const CreateProfile = ()=>{
   const [user, setUser] = useState('')
 
 
+
+
+
+
+     const RemoveError = ()=>{
+      dispatch(ClearError())
+      dispatch(ClearCarOwnerError)
+      dispatch(ClearMechanicError())
+
+    }
+
+   
+
+
+    const Success = ()=>{
+    
+      if(message){
+            dispatch(ClearMessage())
+         setStep(prevStep => Math.min(prevStep + 1, totalSteps));
+    
+      }
+    
+    }
+
+
+           
+             const showSuccessToast = () => {
+               Toast.show({
+                 type: 'success',
+                 text1: '✅  Successful',
+                 text2: message,
+                 position:'top',
+                 topOffset:60,
+                 onHide:()=>Success(),
+               });
+             }
+    
+             
+           
+             useEffect(()=>{
+            
+                  showSuccessToast() 
+            
+            
+             },[message])
+    
+    
+
+
+   
+     const showErrorToast = () => {
+       Toast.show({
+         type: 'error',
+         text1: '🚫   error',
+         text2: error || MechanicError || CarOwnerError,
+         position:'top',
+         topOffset:60,
+         onHide:()=>RemoveError(),
+       });
+     }
+   
+   
+     useEffect(()=>{
+      showErrorToast() 
+     },[error,  MechanicError, CarOwnerError ])
+   
+   
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
   async function GetRole(){
     const value = await  AsyncStorage.getItem('accessToken')
        const decoded = jwtDecode(value);
        const Role = decoded?.role
        AsyncStorage.setItem('role', Role)
+
+       console.log(Role)
      
      
   }
+
+
+  useEffect(()=>{
+    GetRole()
+
+  },[])
 
 
 
@@ -658,29 +767,38 @@ const handleClickStep2 =()=>{
 
     return(
         <View style={{flex:1, justifyContent:'center'}}>
-             <StatusBar translucent/>
+             <StatusBar style='light'/>
 
-            
-            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} style={{flex:1, marginTop:scale(60), }}>
-
-                     <TouchableOpacity activeOpacity={0.7}>
-                <Icon2 name="arrow-back" size={scale(25)} style={{paddingHorizontal:scale(20), }} onPress={()=>navigation.navigate('SelectUser')}/>
+             <View  style={{height:scale(90)}}>
+                   <TouchableOpacity activeOpacity={0.7}>
+                <Icon2 name="arrow-back" size={scale(25)} style={{paddingHorizontal:scale(20), marginTop:scale(20) }} onPress={()=>navigation.navigate('SelectUser')}/>
 
 
                      </TouchableOpacity>
 
+                     <View style={{marginTop:scale(10)}}>
+                       <Text style={{color:'black', textAlign:'center', fontWeight:'bold', fontSize:scale(14)}}>Create Your Profile</Text>
+                    <Text style={{color:'gray', textAlign:'center', fontSize:scale(11), marginTop:scale(12)}}>Let's get you started with your Profile</Text>
 
+                         {renderStepIndicator()}
+
+
+                     </View>
+                   
+
+             </View>
+
+            
+            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} style={{flex:1, marginTop:scale(60), }}>
+
+                
+
+{/* 
                 <View style={{display:'flex', justifyContent:'center', alignItems:'center', width:screenWidth -40, alignSelf:'center'}}>
-
-           
-
-                    <Text style={{color:'black', fontWeight:'bold', fontSize:scale(14)}}>Create Your Profile</Text>
-                    <Text style={{color:'gray', fontSize:scale(11), marginTop:scale(12)}}>Let's get you started with your Profile</Text>
-
 
 
                     {renderStepIndicator()}
-                    </View>
+                    </View> */}
 
 
 {step ===1 ?
@@ -930,7 +1048,7 @@ style={ styles.input}
 
 <TouchableOpacity onPress={RegisterCarOwnerStep1} activeOpacity={0.6} >
      <View style={styles.btn}>
-                    <Text style={{fontSize:scale(17), fontWeight:scale(700), color:'white'}}>  { loading ? <ActivityIndicator size="large" color="white" /> : 'Save & Continue'} </Text>
+                    <Text style={{fontSize:scale(17), fontWeight:scale(700), color:'white'}}>  { loading ? <ActivityIndicator size="small" color="white" /> : 'Save & Continue'} </Text>
                   </View>
        </TouchableOpacity>
               </View>: ""}
@@ -942,7 +1060,7 @@ style={ styles.input}
 
 <TouchableOpacity onPress={RegisterMechanicStep1} activeOpacity={0.6}  >
      <View style={styles.btn}>
-     <Text style={{fontSize:scale(17), fontWeight:scale(400), color:'white'}}>  { loading ? <ActivityIndicator size="large" color="white" /> : 'Save & Continue'} </Text>
+     <Text style={{fontSize:scale(17), fontWeight:scale(400), color:'white'}}>  { loading ? <ActivityIndicator size="small" color="white" /> : 'Save & Continue'} </Text>
                   </View>
        </TouchableOpacity>
               </View>: ""}
@@ -1147,7 +1265,7 @@ onChangeText={(value, ) => {
 
 <TouchableOpacity onPress={RegisterCarOwnerStep2}  activeOpacity={0.6} >
      <View style={styles.btn}>
-                    <Text style={{fontSize:scale(17), fontWeight:400, color:'white'}}> { loading ? <ActivityIndicator size="large" color="white" /> : 'Save & Continue'} </Text>
+                    <Text style={{fontSize:scale(17), fontWeight:400, color:'white'}}> { loading ? <ActivityIndicator size="small" color="white" /> : 'Save & Continue'} </Text>
                   </View>
        </TouchableOpacity>
 
@@ -1493,7 +1611,7 @@ onChangeText={text => setCompanyAddress(text)}
 
  <TouchableOpacity   onPress={RegisterMechanicStep2} activeOpacity={0.6} >
      <View style={styles.btn}>
-                    <Text style={{fontSize:scale(17), fontWeight:400, color:'white'}}> { loading ? <ActivityIndicator size="large" color="white" /> : 'Save & Continue'}</Text>
+                    <Text style={{fontSize:scale(17), fontWeight:400, color:'white'}}> { loading ? <ActivityIndicator size="small" color="white" /> : 'Save & Continue'}</Text>
                   </View>
        </TouchableOpacity> 
 
@@ -1584,7 +1702,7 @@ onChangeText={text => setCompanyAddress(text)}
 export default CreateProfile
 
 
-
+ 
 const styles = StyleSheet.create({
 
     chipIcon:{
@@ -1779,7 +1897,7 @@ const styles = StyleSheet.create({
         width:scale(280),
         backgroundColor:'#f17a28',
         marginTop:scale(35),
-        borderRadius:10,
+        borderRadius:50,
         justifyContent:'center',
         alignItems:'center',
         elevation:20
@@ -1794,6 +1912,7 @@ const styles = StyleSheet.create({
   stepContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal:scale(10)
   },
   stepIndicator: {
     width: scale(20),
