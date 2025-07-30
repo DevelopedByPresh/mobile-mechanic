@@ -39,6 +39,7 @@ import Services from "./screens/Car-Owner/Services"
 import CarOwnerProfileStep1 from './screens/Car-Owner/CarOwnerProfileStep1';
 import CarOwnerProfileStep2 from './screens/Car-Owner/CarOwnerProfileStep2';
 import InstantServices from './screens/Car-Owner/instantServices';
+import ServicesDetails from './screens/Car-Owner/servicesDetails';
 
 
 // Mechanic
@@ -193,6 +194,7 @@ export default  function App() {
         <Stack.Screen name="SelectMechanic" component={SelectMechanic}  />  
         <Stack.Screen name="Services" component={Services}  /> 
         <Stack.Screen name="InstantServices" component={InstantServices}  /> 
+        <Stack.Screen name="ServicesDetails" component={ServicesDetails}  /> 
 
 
         {/* Mechanic */}

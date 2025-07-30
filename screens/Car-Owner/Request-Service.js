@@ -33,8 +33,7 @@ import { jwtDecode } from "jwt-decode";
 
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
-
-import MapView from 'react-native-maps';
+import MapView, { Marker } from 'react-native-maps';
 
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 
@@ -76,7 +75,13 @@ const stepIndicatorStyles = {
 
 
 
-const RequestService = ()=>{
+const RequestService = ({route})=>{
+
+  const item = route.params
+
+    console.log(item, 'it')
+
+      const mapRef = useRef(null);
 
     const navigation = useNavigation();
       const internetState  = useNetInfo();
@@ -129,7 +134,7 @@ const RequestService = ()=>{
         .map((_, index) => `index-${index}`),
     []
   );
-  const snapPoints = useMemo(() => ["75%", "75%", "75%"], []);
+  const snapPoints = useMemo(() => ["55%", "70%", "75%"], []);
 
   // callbacks
   const handleSheetChange = useCallback((index) => {
@@ -260,8 +265,42 @@ const RequestService = ()=>{
 
            
         <View style={styles.container}  >
+
+           <View style={{ position:'absolute', zIndex:999,  }}>
+
+            <TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate('MechanicDetails')}>
+            <View style={{ flexDirection:'row', gap:scale(250), justifyContent:'space-between', paddingHorizontal:scale(20),  marginTop:scale(35)}}>
+            <Icon4 name="arrow-left-long" size={scale(25)}  style={{borderRadius:50, color:'#f17a28', padding:scale(5)}}/>
+
+            </View>
+                      
+            </TouchableOpacity>
+         
+          </View>
         
-      <MapView style={styles.map}   />
+      <MapView
+                  zoomEnabled={true}
+                  showsUserLocation={true}
+                  followUserLocation={true}
+                  showsTraffic={true}
+                  cameraZoomRange={10}
+                  loadingEnabled={true}
+                  ref={mapRef}
+                  style={styles.map}
+                  initialRegion={{
+                    latitude: 6.987656,
+                    longitude: 7.1199548,
+                    latitudeDelta: 0.0922,
+                    longitudeDelta: 0.0421,
+                  }}
+                >
+                  {/* <Marker coordinate={{ latitude: item?.location?.coordinates[0] || 37.78825, longitude: item?.location?.coordinate[1] || -122.4324 }} */}
+                  <Marker coordinate={{ latitude:  37.78825, longitude:  -122.4324 }}
+                    pinColor={"#f17a28"}
+                    title={"My Location"}
+                    description={"Mechanic's Location"} />
+                </MapView>
+           
        </View>
      
 
@@ -276,7 +315,7 @@ const RequestService = ()=>{
         ref={sheetRef}
         index={1}
         snapPoints={snapPoints}
-        enableDynamicSizing={false}
+          enableDynamicSizing
         onChange={handleSheetChange}    
       >
 
@@ -365,7 +404,7 @@ style={{
     elevation:8,
     paddingHorizontal:scale(5),
      marginTop:scale(20),
-     width:scale(325),
+     width:scale(310),
       backgroundColor:'white',
        height:scale(130),
         borderColor:'#f17a28',
@@ -381,7 +420,7 @@ style={{
 
                 <View style={{ flexDirection:'row',   alignItems:'center', gap:scale(10)}} onPress={() => handleCheck(option)}>
                 <Icon2 name= 'radio-button-checked' color="#f17a28"  size={scale(20)} />
-                <Image source={require('../../images/image1.png')} style={{width:scale(80), height:scale(80)}} />
+                <Image source={{uri:item?.profilePictureUri}} style={{width:scale(60), height:scale(60), borderRadius:10}} />
 
 
 
@@ -445,12 +484,12 @@ style={{
                      
        
 
-                  <View style={{justifyContent:'center', alignItems:'center', marginBottom:scale(70)}}>
+                  <View style={{justifyContent:'center', alignItems:'center', }}>
 
                
                      <TouchableOpacity activeOpacity={0.7}  onPress={Activebtn2}>
                      <View style={ styles.btn}>
-                       <Text style={{color:'#f17a28'}}>Cancel Request</Text>
+                       <Text style={{color:'white', fontWeight:500, fontSize:scale(13)}}>Cancel Request</Text>
                      </View>
                      </TouchableOpacity>
                         </View>
@@ -461,12 +500,14 @@ style={{
   
 
 
-
+     
 
 
 
        
         </BottomSheetScrollView>
+
+       
     
 
 
@@ -477,7 +518,7 @@ style={{
 
 
 
-
+  <View style={{height:scale(40), backgroundColor:'whitesmoke' }}></View>
    
     
     
@@ -623,12 +664,13 @@ const styles = StyleSheet.create({
   btn:{
     height:scale(40),
     width:scale(250),
-    backgroundColor:'transparent',
-    borderRadius:10,
+    backgroundColor:'#f17a28',
+    borderRadius:50,
     justifyContent:'center',
     alignItems:'center',
     borderColor:'#f17a28',
     borderWidth:1,
+    marginBottom:scale(60)
 
 },
 

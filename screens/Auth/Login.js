@@ -312,7 +312,7 @@ isChecked={isSelected}
 
 
 
-   <View style={{display:'flex', justifyContent:'center', alignItems:'center'}}>
+    <View style={{display:'flex', justifyContent:'center', alignItems:'center'}}>
 
         <TouchableOpacity activeOpacity={0.8} onPress={HandleSubmit}>
             <View style={styles.btn}>
@@ -320,17 +320,17 @@ isChecked={isSelected}
               </View>
               </TouchableOpacity> 
 
-              </View>           
+              </View>            
 
 
 
-        
-{/*  
+{/*         
+ 
   <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('CarOwnerDashbaord')}>
             <View style={styles.btn}>
                 <Text style={{fontSize:22, fontWeight:400, color:'white'}}>{ loading ? <ActivityIndicator size="large" color="white" /> : 'Login'}</Text>
               </View>
-              </TouchableOpacity>        */}
+              </TouchableOpacity>         */}
 
 
               <View style={{marginTop:scale(50), display:'flex', justifyContent:'center', alignItems:'center', flexDirection:'row', gap:20}}>

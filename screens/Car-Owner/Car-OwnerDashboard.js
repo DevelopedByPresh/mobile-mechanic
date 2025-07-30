@@ -83,9 +83,59 @@ const CarOwnerDashbaord = () => {
   const [openDrawer, setDrawerOpen] = useState(false)
 
 
-  const [location, setLocation] = useState({})
+  const [location, setLocation] = useState([])
   const [status, requestPermission] = Location.useBackgroundPermissions();
 
+    const [markers, setMarkers] = useState([]);
+
+    console.log(location)
+
+  
+    useEffect(() => {
+      // Simulate fetching marker data
+      const fetchMarkers = async () => {
+        // Replace this with your actual data fetching logic
+        await new Promise(resolve => setTimeout(resolve, 1000));  
+
+
+
+                setMarkers([
+           { id:"1", coordinate: { latitude: location?.coords?.latitude || 4.987656,    longitude: location?.coords?.longitude || 7.1199548,  } },
+        ]); 
+
+
+       
+
+         
+
+  
+
+           
+     
+      
+  
+  
+  
+     
+      
+      };
+  
+      fetchMarkers();
+    }, []);
+  
+    useEffect(() => {
+      if (markers.length > 0 && mapRef.current) {
+        mapRef.current.fitToSuppliedMarkers(
+          markers.map(marker => marker.id),
+          {
+            animated: true,
+            edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
+          }
+        );
+      }
+    }, [markers]);
+  
+  
 
 
 
@@ -99,12 +149,7 @@ const CarOwnerDashbaord = () => {
 
 
 
-
-
-
-
-
-  async function RequestIOSPermission() {
+  async function RequestPermission() {
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status === 'granted') {
       let location = await Location.getCurrentPositionAsync({});
@@ -126,33 +171,13 @@ const CarOwnerDashbaord = () => {
 
 
 
-  const RequestAndroidPermission = async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-
-
-    if (status !== 'granted') {
-      Alert.alert(
-        "Location permission denied!",
-        "This app requires Location  permission.",
-        [{ text: "Okay" }
-
-        ]
-      );
-
-      return;
-    }
-    let location = await Location.getCurrentPositionAsync({});
-    setLocation(location);
-    return true;
-  }
 
 
 
 
   useEffect(() => {
 
-    RequestAndroidPermission();
-    RequestIOSPermission();
+    RequestPermission();
 
 
 
@@ -193,50 +218,6 @@ const CarOwnerDashbaord = () => {
 
 
 
-
-
-
-
-
-
-
-
-
-
-  // const RequestInstantService =  async  ()=>{
-
-  //  //  setModalVisible(true)
-
-  //  //  RequestInstantService()
-
-  //   //  Animated.loop(
-  //   //   Animated.timing(linePosition, {
-  //   //     toValue: 1, // Move to the end of the container
-  //   //     duration: 1200,
-  //   //     useNativeDriver: false, // Required for non-view properties
-  //   //   }),
-  //   // ).start();
-  // }
-
-
-
-
-  // useEffect(()=>{
-
-
-  //   if(requiredError){
-  //        Animated.loop(
-  //     Animated.timing(linePosition, {
-  //       toValue: 1, // Move to the end of the container
-  //       duration: 1200,
-  //       useNativeDriver: false, // Required for non-view properties
-  //     }),
-  //   ).start();
-
-  //   }
-
-
-  // },[requiredError])
 
 
 
@@ -414,9 +395,38 @@ const CarOwnerDashbaord = () => {
 
 
 
-              <View style={styles.container}  >
+         <View style={styles.container}  >
+              
+          <MapView
+            ref={mapRef}
+            style={styles.map}
+                zoomEnabled={true}
+                  showsUserLocation={true}
+                  followUserLocation={true}
+                  showsTraffic={true}
+                  cameraZoomRange={10}
+                  loadingEnabled={true}
+                  initialRegion={{
+                    latitude: 4.987656,
+                    longitude: 7.1199548,
+                    latitudeDelta: 0.0922,
+                    longitudeDelta: 0.0421,
+            }}
+          >
+            {markers && markers.map(marker => (
+              <Marker
+                key={marker.id}
+                identifier={marker.id}
+                coordinate={marker.coordinate}
+              />
+            ))}
+          </MapView>
 
-                <MapView
+
+
+            
+
+                {/* <MapView
                   zoomEnabled={true}
                   showsUserLocation={true}
                   followUserLocation={true}
@@ -436,7 +446,10 @@ const CarOwnerDashbaord = () => {
                     pinColor={"#f17a28"}
                     title={"My Location"}
                     description={"my current Location"} />
-                </MapView>
+                </MapView> */}
+
+
+
               </View>
             </TouchableWithoutFeedback>
 

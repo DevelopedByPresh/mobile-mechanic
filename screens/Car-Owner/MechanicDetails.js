@@ -1,8 +1,4 @@
 
-
-
-
-
 import {React, useState, useRef, useEffect, useCallback, useMemo} from 'react'
 
 import { useNavigation} from '@react-navigation/native';
@@ -21,24 +17,19 @@ import * as ImagePicker from 'expo-image-picker';
 import { StatusBar } from 'expo-status-bar';
 
 
-import { Stoploading, ClearMessage, ClearError, LoginUser} from "../../slice/SignUpSlice"
 import { useSelector, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 
-import { jwtDecode } from "jwt-decode";
 
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
 
-import MapView, { Marker } from 'react-native-maps';
 
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 
 
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
 
 
@@ -49,7 +40,13 @@ import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
 
 
-const MechanicDetails = ()=>{
+
+const MechanicDetails = ({route})=>{
+
+  const item = route.params
+
+
+     
 
      const navigation = useNavigation();
       const internetState  = useNetInfo();
@@ -168,13 +165,14 @@ const MechanicDetails = ()=>{
 
 
         <View style={{width:screenWidth - 40, alignSelf:'center', marginTop:scale(20), flexDirection:'row', justifyContent:'space-between'}}>
-       <Text style={{fontSize:scale(12), fontWeight:900}}>Jam Auto Repairs</Text>
+       <Text style={{fontSize:scale(12), fontWeight:900}}>{item?.firstName + " " + item?.lastName}</Text>
           <Text style={{fontWeight:700, fontSize:scale(10)  }}> <Icon2 name="star" color='#f17a28' size={scale(10)}/> 4.0</Text>
       </View>
 
 
       <View style={{width:screenWidth - 40, alignSelf:'center', marginTop:scale(5)}}>
-      <Text style={{fontSize:scale(10), fontWeight:300}}>Balogun B/Stop, Ikeja, Lagos</Text>
+      <Text style={{fontSize:scale(10), fontWeight:300}}>{ item?.streetAddress + " " + item?.city + " "  + "," + " " + item?.state}</Text>
+      <Text style={{fontSize:scale(10), fontWeight:300, marginTop:scale(5)}}>{ item?.email}</Text>
 
       </View>
 
@@ -212,7 +210,7 @@ const MechanicDetails = ()=>{
 <View style={{marginTop:scale(8), flexDirection:'row', alignItems:'center', gap:scale(10), justifyContent:'space-between'}}>
 
         <View style={{marginTop:scale(15), flexDirection:'row', alignItems:'center', gap:scale(10)}}>
-            <Image source={require('../../images/pw4.jpg')} style={{width:scale(30), height:scale(30), borderRadius:50}}/>
+            <Image source={{uri:item?.profilePictureUri}} style={{width:scale(30), height:scale(30), borderRadius:50}}/>
             <Text style={{fontWeight:700, fontSize:scale(11), }}>Mike James</Text>
         </View>
 
@@ -232,16 +230,15 @@ const MechanicDetails = ()=>{
 
         </View>
 
-<View style={{ justifyContent:'center',  alignItems:'center', alignSelf:'center', marginBottom:scale(10)}}>
+<View style={{ justifyContent:'center',  alignItems:'center', alignSelf:'center', marginBottom:scale(5)}}>
         
-        <TouchableOpacity activeOpacity={0.7}  onPress={()=>navigation.navigate('RequestService')} >
+        <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('RequestService', item)}>
                    <View style={ styles.buttons2 }>
                        <Text style={{color:'white'}}>Request Service</Text>
                      </View>
                      </TouchableOpacity>
 
                      </View>
-
 
 
 
@@ -268,6 +265,8 @@ const MechanicDetails = ()=>{
 
 {part === 'review' &&
 
+
+ <ScrollView>
 
 
 
@@ -359,23 +358,154 @@ const MechanicDetails = ()=>{
 
 
 
+
+        <View style={{ height:scale(110),marginTop:scale(10), borderWidth:0.2, elevation:3}}>
+            <Text style={{ fontWeight:600,  marginTop:scale(15), paddingHorizontal:scale(10)}}>Michael Okon</Text>
+
+
+
+
+            <View style={{ flexDirection:'row', display:'flex', marginTop:scale(10), justifyContent:'space-between', paddingHorizontal:scale(10)}}>
+
+                <View  style={{ flexDirection:'row', }}>
+
+                    
+            <Text><Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+            <Text> <Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+            <Text> <Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+            <Text> <Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+
+
+            <Text style={{fontSize:scale(10), fontWeight:600}}> 4.0</Text>
+
+                </View>
+
+
+            <Text style={{fontWeight:600, fontSize:scale(9), paddingHorizontal:scale(10)}}>06 - 04 - 2025</Text>
+
+
+
+            </View>
+
+
+            <Text style={{paddingHorizontal:scale(15), fontSize:scale(8), marginTop:scale(15)}}>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has
+      been the industry's standard dummy text ever since the 1500s, when an unknown printer took
+      a galley of type and scrambled it to make a type specimen book. It has survived not only .</Text>
+
+
+
+
+
+
+        </View>
+
+
+
+
+        
+        <View style={{ height:scale(110),marginTop:scale(10), borderWidth:0.2, elevation:3}}>
+            <Text style={{ fontWeight:600,  marginTop:scale(15), paddingHorizontal:scale(10)}}>Michael Okon</Text>
+
+
+
+
+            <View style={{ flexDirection:'row', display:'flex', marginTop:scale(10), justifyContent:'space-between', paddingHorizontal:scale(10)}}>
+
+                <View  style={{ flexDirection:'row', }}>
+
+                    
+            <Text><Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+            <Text> <Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+            <Text> <Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+            <Text> <Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+
+
+            <Text style={{fontSize:scale(10), fontWeight:600}}> 4.0</Text>
+
+                </View>
+
+
+            <Text style={{fontWeight:600, fontSize:scale(9), paddingHorizontal:scale(10)}}>06 - 04 - 2025</Text>
+
+
+
+            </View>
+
+
+            <Text style={{paddingHorizontal:scale(15), fontSize:scale(8), marginTop:scale(15)}}>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has
+      been the industry's standard dummy text ever since the 1500s, when an unknown printer took
+      a galley of type and scrambled it to make a type specimen book. It has survived not only .</Text>
+
+
+
+
+
+
+        </View>
+
+
+
+
+        
+        <View style={{ height:scale(110),marginTop:scale(10), borderWidth:0.2, elevation:3}}>
+            <Text style={{ fontWeight:600,  marginTop:scale(15), paddingHorizontal:scale(10)}}>Michael Okon</Text>
+
+
+
+
+            <View style={{ flexDirection:'row', display:'flex', marginTop:scale(10), justifyContent:'space-between', paddingHorizontal:scale(10)}}>
+
+                <View  style={{ flexDirection:'row', }}>
+
+                    
+            <Text><Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+            <Text> <Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+            <Text> <Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+            <Text> <Icon2 name="star" color='#f17a28' size={scale(10)}/> </Text>
+
+
+            <Text style={{fontSize:scale(10), fontWeight:600}}> 4.0</Text>
+
+                </View>
+
+
+            <Text style={{fontWeight:600, fontSize:scale(9), paddingHorizontal:scale(10)}}>06 - 04 - 2025</Text>
+
+
+
+            </View>
+
+
+            <Text style={{paddingHorizontal:scale(15), fontSize:scale(8), marginTop:scale(15)}}>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has
+      been the industry's standard dummy text ever since the 1500s, when an unknown printer took
+      a galley of type and scrambled it to make a type specimen book. It has survived not only .</Text>
+
+
+
+
+
+
+        </View>
+
+
+
        
+
+
+        
+
+
+
+
 <View style={{ justifyContent:'center',  alignItems:'center', alignSelf:'center', marginBottom:scale(5)}}>
         
-        <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('RequestService')}>
+        <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('RequestService', item)}>
                    <View style={ styles.buttons2 }>
                        <Text style={{color:'white'}}>Request Service</Text>
                      </View>
                      </TouchableOpacity>
 
                      </View>
-
-        
-
-
-
-
-
 
 
 
@@ -387,7 +517,7 @@ const MechanicDetails = ()=>{
 
        
     </View>
-
+ </ScrollView>
 
 
 
@@ -406,11 +536,14 @@ const MechanicDetails = ()=>{
 
 
        
+
+       
   
        
 
-    
 
+
+<View style={{height:scale(40)}}></View>
  
 
   
@@ -434,14 +567,15 @@ const styles = StyleSheet.create({
 
 
     buttons2:{
-        height:scale(40),
+        height:scale(45),
         color:'white',
-        width:scale(200),
+        width:scale(250),
         backgroundColor:'#f17a28',
-        marginTop:scale(10),
-        borderRadius:10,
+        marginTop:scale(40),
+        borderRadius:50,
         justifyContent:'center',
-        alignItems:'center'
+        alignItems:'center',
+        marginBottom:scale(20)
         
       
       },
@@ -470,7 +604,7 @@ const styles = StyleSheet.create({
 
 
     backgroundImage: {
-        flex: scale(0.7),
+        height:scale(200),
       
      
         resizeMode: 'contain',

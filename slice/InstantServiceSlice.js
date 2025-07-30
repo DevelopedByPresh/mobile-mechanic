@@ -52,7 +52,7 @@ export const RegisterInstantService = createAsyncThunk('registerInstantService',
 
     const response = await axios(config).then((response)=>{
      
-        console.log(response.data.data.mechanics, 'service success2')
+       // console.log(response.data.data.mechanics, 'service success2')
      
      
          
@@ -60,6 +60,8 @@ export const RegisterInstantService = createAsyncThunk('registerInstantService',
 
  
     }).catch((error)=>{
+
+        console.log(error, 'checkmates')
      
 
     
