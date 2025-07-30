@@ -9,8 +9,6 @@ import { useNavigation } from '@react-navigation/native';
 
 import { View, Animated, TouchableWithoutFeedback, Keyboard, KeyboardAvoidingView, Pressable, Platform, Alert, Button, ImageBackground, Modal, ActivityIndicator, Text, Image, TouchableOpacity, TextInput, Dimensions, ScrollView, SafeAreaView, StyleSheet } from "react-native"
 
-import { ALERT_TYPE, Dialog, AlertNotificationRoot, Toast } from 'react-native-alert-notification';
-
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import Icon2 from 'react-native-vector-icons/MaterialIcons'
 import Icon3 from 'react-native-vector-icons/SimpleLineIcons'
@@ -20,7 +18,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { StatusBar } from 'expo-status-bar';
 
-import { ClearMessage, ClearError, loading, GetUserVehicles, RegisterInstantService } from "../../slice/ServiceRequestSlice"
+import { ClearMessage, ClearError, loading, GetUserVehicles, RegisterInstantService } from "../../slice/InstantServiceSlice"
 import { useSelector, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import placeholderImage from "../../images/profile.png"
@@ -34,18 +32,15 @@ import { jwtDecode } from "jwt-decode";
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
 
-import MapView, { Marker } from 'react-native-maps';
+
 
 import { scale, verticalScale, } from 'react-native-size-matters'
 
 
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
-
-import DateTimePicker from '@react-native-community/datetimepicker';
 
 
 
+import Toast from 'react-native-toast-message';
 
 
 
@@ -75,6 +70,9 @@ const InstantServices = () => {
     const error = useSelector((state) => state?.instant?.error)
     const message = useSelector((state) => state?.instant?.message)
 
+    const mechanics = useSelector((state)=>state?.instant?.mechanics)
+
+ 
 
 
 
@@ -82,7 +80,7 @@ const InstantServices = () => {
 
 
 
-    const [modalVisible, setModalVisible] = useState(true);
+
     const linePosition = useRef(new Animated.Value(-1)).current;
     const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width)
     const [value, onChangeText] = useState('');
@@ -99,7 +97,9 @@ const InstantServices = () => {
     const [vehicleId, setVehicleId] = useState('')
 
     const [serviceType, setServiceType] = useState('')
-    const [requiredError, setRequiredError] = useState('')
+      const [modalVisible, setModalVisible] = useState(false);
+      const [checkMec, setCheckMech] = useState('')
+
 
 
     const WorkImageSource1 = workImages1 ? { uri: workImages1 } : placeholderWorkImage;
@@ -107,6 +107,7 @@ const InstantServices = () => {
     const WorkImageSource3 = workImages3 ? { uri: workImages3 } : placeholderWorkImage;
     const WorkImageSource4 = workImages4 ? { uri: workImages4 } : placeholderWorkImage;
     const WorkImageSource5 = workImages5 ? { uri: workImages5 } : placeholderWorkImage;
+
 
 
 
@@ -136,9 +137,7 @@ const InstantServices = () => {
 
     const RequestInstantService = async () => {
 
-        // if(value === '' || vehicleId === ''){
-        //   setRequiredError('error occured')
-        // }
+
 
         const userId = await AsyncStorage.getItem('userID')
 
@@ -154,6 +153,8 @@ const InstantServices = () => {
                 WorkImageSource4?.uri ? WorkImageSource4?.uri : "",
                 WorkImageSource5?.uri ? WorkImageSource5?.uri : ""
             ],
+            requestType: "instant",
+            status: "pending",
 
 
             requestLocation: {
@@ -163,7 +164,7 @@ const InstantServices = () => {
         }
 
 
-        console.log(data)
+   
         dispatch(RegisterInstantService(data))
 
 
@@ -174,33 +175,62 @@ const InstantServices = () => {
 
 
 
+    
 
 
-    useEffect(() => {
-        AsyncStorage.getItem('lat')
-            .then((value) => {
-                const lat = JSON.parse(value);
-                setLat(lat)
-            });
+  async function RequestIOSPermission() {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    if (status === 'granted') {
+      let location = await Location.getCurrentPositionAsync({});
+      setLocation(location);
 
+      return true;
+    } else {
+      Alert.alert(
+        "Location permission denied!",
+        "This app requires Location  permission.",
+        [{ text: "Okay" }
 
-
-        AsyncStorage.getItem('long')
-            .then((value) => {
-                const long = JSON.parse(value);
-                setLong(long)
-            });
-
-
-
-    }, [])
-
-
-
+        ]
+      );
+      return false;
+    }
+  }
 
 
 
 
+  const RequestAndroidPermission = async () => {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+
+
+    if (status !== 'granted') {
+      Alert.alert(
+        "Location permission denied!",
+        "This app requires Location  permission.",
+        [{ text: "Okay" }
+
+        ]
+      );
+
+      return;
+    }
+    let location = await Location.getCurrentPositionAsync({});
+    setLocation(location);
+    return true;
+  }
+
+
+
+
+  useEffect(() => {
+
+    RequestAndroidPermission();
+    RequestIOSPermission();
+
+
+
+  }, [])
 
 
 
@@ -311,32 +341,10 @@ const InstantServices = () => {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     useEffect(() => {
 
-
-        if (requiredError) {
-            Animated.loop(
+          if(modalVisible){
+               Animated.loop(
                 Animated.timing(linePosition, {
                     toValue: 1, // Move to the end of the container
                     duration: 1200,
@@ -344,16 +352,13 @@ const InstantServices = () => {
                 }),
             ).start();
 
-        }
+          }
+         
+
+        
 
 
-    }, [requiredError])
-
-
-
-
-
-
+    }, [modalVisible])
 
 
 
@@ -361,6 +366,81 @@ const InstantServices = () => {
 
 
 
+    const RemoveError = ()=>{
+      dispatch(ClearError())
+      setCheckMech('')
+    }
+
+   
+
+
+    const Success = ()=>{
+    
+      if(message){
+            dispatch(ClearMessage())
+            setModalVisible(true)
+
+
+            setTimeout(() => {
+
+                if(mechanics?.length === 0){
+                   setCheckMech('No Mechanic Found')
+                     setModalVisible(false)
+                }else{
+                    setModalVisible(false)
+                    navigation.navigate('Mechanics')
+                    setCheckMech('')
+                }
+                
+            },5000);
+    
+      }
+    
+    }
+
+
+           
+             const showSuccessToast = () => {
+               Toast.show({
+                 type: 'success',
+                 text1: '✅  Successful',
+                 text2: 'Instant Service Created Successfully',
+                 position:'top',
+                 topOffset:80,
+                 onHide:()=>Success(),
+               });
+             }
+    
+             
+           
+             useEffect(()=>{
+            
+                  showSuccessToast() 
+            
+            
+             },[message])
+    
+    
+
+
+   
+     const showErrorToast = () => {
+       Toast.show({
+         type: 'error',
+         text1: '🚫   error',
+         text2: error  || checkMec,
+         position:'top',
+         topOffset:80,
+         onHide:()=>RemoveError(),
+       });
+     }
+   
+   
+     useEffect(()=>{
+      showErrorToast() 
+     },[error, checkMec])
+   
+   
 
 
 
@@ -370,7 +450,14 @@ const InstantServices = () => {
 
 
 
- 
+
+
+
+
+
+
+
+
 
     return (
 
@@ -382,250 +469,190 @@ const InstantServices = () => {
             <StatusBar style='dark' />
 
 
-            <View style={{height:scale(120),  backgroundColor:'whitesmoke'}}>
+
+            <View style={{ height: scale(120), backgroundColor: 'whitesmoke' }}>
 
                 
-                        <TouchableOpacity activeOpacity={0.7}>
-                          <Icon2 name="arrow-back" size={scale(25)} style={{ paddingHorizontal: scale(20), marginTop: scale(40) }} onPress={() => navigation.navigate('CarOwnerDashbaord')} />
-                
-                        </TouchableOpacity>
+                <View style={{zIndex: 999,}}>
+                      {error || checkMec ? <Toast /> : ""  }
+            
+                               {message ? <Toast /> : ""  }
 
-                <View style={{marginTop:scale(10), paddingHorizontal:scale(20)}}>
+                </View>
+                  
 
-                <Text style={{ fontSize: scale(13), fontWeight: 500,  }}>Instant Services</Text>
 
-                <Text style={{ fontSize: scale(9), fontWeight: 400, marginTop: scale(5) }}>Provide the necessary information to get instant assistance.</Text>
+                <TouchableOpacity activeOpacity={0.7}>
+                    <Icon2 name="arrow-back" size={scale(25)} style={{ paddingHorizontal: scale(20), marginTop: scale(40) }} onPress={() => navigation.navigate('CarOwnerDashbaord')} />
 
-              
+                </TouchableOpacity>
+
+                <View style={{ marginTop: scale(10), paddingHorizontal: scale(20) }}>
+
+                    <Text style={{ fontSize: scale(13), fontWeight: 500, }}>Instant Services</Text>
+
+                    <Text style={{ fontSize: scale(9), fontWeight: 400, marginTop: scale(5) }}>Provide the necessary information to get instant assistance.</Text>
+
+
 
                 </View>
 
-                
+
             </View>
 
 
 
 
 
-       <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
+
+        <Modal
+          animationType="slide"
+          transparent={true}
+          visible={modalVisible}
+          onRequestClose={() => {
+            Alert.alert('Modal has been closed.');
+            setModalVisible(!modalVisible);
+          }}>
+          <View style={styles.centeredView}>
+            <View style={styles.modalView}>
+
+                      <View style={styles.LoadingContainer}>
+                    <Animated.View
+                      style={[
+                        styles.line,
+                        {
+                          transform: [{ translateX: linePosition.interpolate({
+                            inputRange: [-1, 1],
+                            outputRange: ['-100%', '500%'],
+                          }) }],
+                        },
+                      ]}
+                    />
+                  </View>
+                   <Text style={{marginTop:scale(15), fontSize:scale(11), fontWeight:500}}>Finding Mechanic</Text>
+                   <Text style={{marginTop:scale(10), fontSize:scale(10), fontWeight:400}}>let's match you to Mechanics that fits your request.</Text>
+              
+            
+            </View>
+          </View>
+        </Modal>
+      
+   
 
 
 
-                    <View style={{marginTop:scale(10), paddingHorizontal:scale(20)}} >
 
 
 
-                        <View style={{ paddingHorizontal: 5 }}>
-                          
-                            <View style={{ marginTop: scale(10) }}>
-                                <Text style={{ marginLeft: scale(5), paddingVertical: scale(10), fontWeight: scale(300), fontSize: scale(9), }}>Which car requires a service</Text>
 
-                                <SelectDropdown
-                                    data={vehicles}
-                                    onSelect={(selectedItem, index) => {
-                                        console.log(selectedItem._id, index);
-                                        setVehicleId(selectedItem._id)
-                                    }}
-                                    renderButton={(selectedItem, isOpened) => {
-                                        return (
-                                            <View style={styles.dropdownButtonStyle}>
-                                                <Text style={styles.dropdownButtonTxtStyle}>
-                                                    {(selectedItem && selectedItem.type) || 'Select Car'}
-                                                </Text>
-                                                <Icon name={isOpened ? 'chevron-up' : 'chevron-down'} style={styles.dropdownButtonArrowStyle} />
-                                            </View>
-                                        );
-                                    }}
-                                    renderItem={(item, index, isSelected) => {
-                                        return (
-                                            <View style={{ ...styles.dropdownItemStyle, ...(isSelected && { backgroundColor: '#D2D9DF' }) }}>
-                                                <Text style={styles.dropdownItemTxtStyle}>{item.type}</Text>
-                                            </View>
-                                        );
-                                    }}
-                                    showsVerticalScrollIndicator={false}
-                                    dropdownStyle={styles.dropdownMenuStyle}
+
+
+
+
+
+
+
+
+            <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
+
+
+
+                <View style={{ marginTop: scale(10), paddingHorizontal: scale(20) }} >
+
+
+
+                    <View style={{ paddingHorizontal: 5 }}>
+
+                        <View style={{ marginTop: scale(10) }}>
+                            <Text style={{ marginLeft: scale(5), paddingVertical: scale(10), fontWeight: scale(300), fontSize: scale(9), }}>Which car requires a service</Text>
+
+                            <SelectDropdown
+                                data={vehicles}
+                                onSelect={(selectedItem, index) => {
+                     
+                                    setVehicleId(selectedItem._id)
+                                }}
+                                renderButton={(selectedItem, isOpened) => {
+                                    return (
+                                        <View style={styles.dropdownButtonStyle}>
+                                            <Text style={styles.dropdownButtonTxtStyle}>
+                                                {(selectedItem && selectedItem.type) || 'Select Car'}
+                                            </Text>
+                                            <Icon name={isOpened ? 'chevron-up' : 'chevron-down'} style={styles.dropdownButtonArrowStyle} />
+                                        </View>
+                                    );
+                                }}
+                                renderItem={(item, index, isSelected) => {
+                                    return (
+                                        <View style={{ ...styles.dropdownItemStyle, ...(isSelected && { backgroundColor: '#D2D9DF' }) }}>
+                                            <Text style={styles.dropdownItemTxtStyle}>{item.type}</Text>
+                                        </View>
+                                    );
+                                }}
+                                showsVerticalScrollIndicator={false}
+                                dropdownStyle={styles.dropdownMenuStyle}
+                            />
+
+                        </View>
+
+
+
+
+
+
+
+                        <View style={{ marginTop: scale(10) }}>
+                            <Text style={{ marginLeft: scale(5), paddingVertical: scale(10), fontWeight: scale(300), fontSize: scale(9), marginTop: scale(5) }}>Type of service Required</Text>
+
+                            <SelectDropdown
+                                data={items}
+                                onSelect={(selectedItem, index) => {
+                                  
+                                    setServiceType(selectedItem.name)
+
+                                }}
+                                renderButton={(selectedItem, isOpened) => {
+                                    return (
+                                        <View style={styles.dropdownButtonStyle}>
+                                            <Text style={styles.dropdownButtonTxtStyle}>
+                                                {(selectedItem && selectedItem.name) || 'Select Service'}
+                                            </Text>
+                                            <Icon name={isOpened ? 'chevron-up' : 'chevron-down'} style={styles.dropdownButtonArrowStyle} />
+                                        </View>
+                                    );
+                                }}
+                                renderItem={(item, index, isSelected) => {
+                                    return (
+                                        <View style={{ ...styles.dropdownItemStyle, ...(isSelected && { backgroundColor: '#D2D9DF' }) }}>
+                                            <Text style={styles.dropdownItemTxtStyle}>{item.name}</Text>
+                                        </View>
+                                    );
+                                }}
+                                showsVerticalScrollIndicator={false}
+                                dropdownStyle={styles.dropdownMenuStyle}
+                            />
+
+                        </View>
+
+
+
+
+                        <View style={{ marginTop: scale(5) }}>
+                            <Text style={{ paddingHorizontal: scale(5), fontWeight: 400, fontSize: scale(9), marginTop: scale(15) }}>Description</Text>
+
+                            <SafeAreaView style={{ marginTop: scale(5), borderBottomColor: '#000', borderColor: 'gray', width: scale(300), borderRadius: 15, height: scale(120), borderWidth: 1, }}>
+
+                                <TextInput
+                                    editable
+                                    multiline
+                                    numberOfLines={4}
+                                    maxLength={100}
+                                    onChangeText={text => onChangeText(text)}
+                                    value={value}
+                                    style={{ padding: scale(13), borderColor: 'gray' }}
+                                    placeholder='Describe your car issue.....'
                                 />
-
-                            </View>
-
-
-
-
-
-
-
-                            <View style={{ marginTop: scale(10) }}>
-                                <Text style={{ marginLeft: scale(5), paddingVertical: scale(10), fontWeight: scale(300), fontSize: scale(9), marginTop: scale(5) }}>Type of service Required</Text>
-
-                                <SelectDropdown
-                                    data={items}
-                                    onSelect={(selectedItem, index) => {
-                                        console.log(selectedItem.name, index);
-                                        setServiceType(selectedItem.name)
-
-                                    }}
-                                    renderButton={(selectedItem, isOpened) => {
-                                        return (
-                                            <View style={styles.dropdownButtonStyle}>
-                                                <Text style={styles.dropdownButtonTxtStyle}>
-                                                    {(selectedItem && selectedItem.name) || 'Select Service'}
-                                                </Text>
-                                                <Icon name={isOpened ? 'chevron-up' : 'chevron-down'} style={styles.dropdownButtonArrowStyle} />
-                                            </View>
-                                        );
-                                    }}
-                                    renderItem={(item, index, isSelected) => {
-                                        return (
-                                            <View style={{ ...styles.dropdownItemStyle, ...(isSelected && { backgroundColor: '#D2D9DF' }) }}>
-                                                <Text style={styles.dropdownItemTxtStyle}>{item.name}</Text>
-                                            </View>
-                                        );
-                                    }}
-                                    showsVerticalScrollIndicator={false}
-                                    dropdownStyle={styles.dropdownMenuStyle}
-                                />
-
-                            </View>
-
-
-
-
-                                <View style={{ marginTop: scale(5) }}>
-                                    <Text style={{ paddingHorizontal: scale(5), fontWeight: 400, fontSize: scale(9), marginTop: scale(15) }}>Description</Text>
-
-                                    <SafeAreaView style={{ marginTop:scale(5), borderBottomColor: '#000', borderColor: 'gray', width: scale(300), borderRadius: 15, height: scale(100), borderWidth: 1, }}>
-
-                                        <TextInput
-                                            editable
-                                            multiline
-                                            numberOfLines={4}
-                                            maxLength={100}
-                                            onChangeText={text => onChangeText(text)}
-                                            value={value}
-                                             style={{padding:scale(13), borderColor:'gray' }}
-                                            placeholder='Describe your car issue.....'
-                                        />
-                                    </SafeAreaView>
-
-
-                                </View>
-
-
-
-
-
-
-
-                            <Text style={{ marginLeft: scale(7), fontWeight: 400, fontSize: scale(9), marginTop: scale(25) }}>Add Photos (Optional)</Text>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: scale(20), marginTop: scale(10), }}>
-
-
-                                <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync1}>
-
-                                    <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, marginTop: scale(5), width: scale(55), height: scale(55), borderStyle: 'dashed', borderColor: 'black' }}>
-                                        <Image source={WorkImageSource1} style={workImages1 ? styles.workImage : styles.placeholderWorkImage} />
-
-                                        {workImages1 ?
-                                            <Icon2 onPress={() => setWorkImages1('')} name="cancel" size={scale(20)} style={{ position: 'absolute', top: scale(-10), left: scale(42) }} /> : ""}
-
-
-                                    </View>
-                                </TouchableOpacity>
-
-
-
-
-                                <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync2}>
-
-                                    <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, marginTop: scale(5), width: scale(55), height: scale(55), borderStyle: 'dashed', borderColor: 'black' }}>
-                                        <Image source={WorkImageSource2} style={workImages2 ? styles.workImage : styles.placeholderWorkImage} />
-
-                                        {workImages2 ?
-                                            <Icon2 onPress={() => setWorkImages2('')} name="cancel" size={scale(20)} style={{ position: 'absolute', top: scale(-10), left: scale(42) }} /> : ""}
-
-
-
-
-                                    </View>
-                                </TouchableOpacity>
-
-
-
-                                <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync3}>
-
-                                    <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, marginTop: scale(5), width: scale(55), height: scale(55), borderStyle: 'dashed', borderColor: 'black' }}>
-                                        <Image source={WorkImageSource3} style={workImages3 ? styles.workImage : styles.placeholderWorkImage} />
-                                        {workImages3 ?
-                                            <Icon2 onPress={() => setWorkImages3('')} name="cancel" size={scale(20)} style={{ position: 'absolute', top: scale(-10), left: scale(42) }} /> : ""}
-
-
-
-
-                                    </View>
-                                </TouchableOpacity>
-
-
-
-                                <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync4}>
-
-                                    <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, marginTop: scale(5), width: scale(55), height: scale(55), borderStyle: 'dashed', borderColor: 'black' }}>
-                                        <Image source={WorkImageSource4} style={workImages4 ? styles.workImage : styles.placeholderWorkImage} />
-
-                                        {workImages4 ?
-                                            <Icon2 onPress={() => setWorkImages4('')} name="cancel" size={scale(20)} style={{ position: 'absolute', top: scale(-10), left: scale(42) }} /> : ""}
-
-
-
-
-                                    </View>
-                                </TouchableOpacity>
-
-
-
-                                <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync5}>
-
-                                    <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, marginTop: scale(5), width: scale(55), height: scale(55), borderStyle: 'dashed', borderColor: 'black' }}>
-                                        <Image source={WorkImageSource5} style={workImages5 ? styles.workImage : styles.placeholderWorkImage} />
-
-                                        {workImages5 ?
-                                            <Icon2 onPress={() => setWorkImages5('')} name="cancel" size={scale(20)} style={{ position: 'absolute', top: scale(-10), left: scale(42) }} /> : ""}
-
-
-
-
-                                    </View>
-                                </TouchableOpacity>
-
-
-
-                            </View>
-                            <Text style={{ paddingHorizontal: scale(6), marginTop: scale(5), color: 'gray', fontSize: scale(9) }}>Supports JPEG, JPG & PNG</Text>
-
-
-
-
-
-
-
-
-                            <View style={{ display: 'flex', marginTop: scale(20), justifyContent: 'center', flexDirection: 'row', gap: 15, alignItems: 'center', alignSelf: 'center' }}>
-
-
-
-
-                                <TouchableOpacity activeOpacity={0.7} onPress={RequestInstantService}>
-                                    <View style={styles.buttons2}>
-                                        <Text style={{ color: 'white', fontSize:scale(13), fontWeight:500 }}>{loading ? <ActivityIndicator size="small" color="white" /> : 'Create Instant Request'}</Text>
-                                    </View>
-                                </TouchableOpacity>
-
-                            </View>
-
-
-
-
-
+                            </SafeAreaView>
 
 
                         </View>
@@ -634,10 +661,129 @@ const InstantServices = () => {
 
 
 
+
+
+                        <Text style={{ marginLeft: scale(7), fontWeight: 400, fontSize: scale(9), marginTop: scale(25) }}>Add Photos (Optional)</Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: scale(20), marginTop: scale(10), }}>
+
+
+                            <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync1}>
+
+                                <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, marginTop: scale(5), width: scale(55), height: scale(55), borderStyle: 'dashed', borderColor: 'black' }}>
+                                    <Image source={WorkImageSource1} style={workImages1 ? styles.workImage : styles.placeholderWorkImage} />
+
+                                    {workImages1 ?
+                                        <Icon2 onPress={() => setWorkImages1('')} name="cancel" size={scale(20)} style={{ position: 'absolute', top: scale(-10), left: scale(42) }} /> : ""}
+
+
+                                </View>
+                            </TouchableOpacity>
+
+
+
+
+                            <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync2}>
+
+                                <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, marginTop: scale(5), width: scale(55), height: scale(55), borderStyle: 'dashed', borderColor: 'black' }}>
+                                    <Image source={WorkImageSource2} style={workImages2 ? styles.workImage : styles.placeholderWorkImage} />
+
+                                    {workImages2 ?
+                                        <Icon2 onPress={() => setWorkImages2('')} name="cancel" size={scale(20)} style={{ position: 'absolute', top: scale(-10), left: scale(42) }} /> : ""}
+
+
+
+
+                                </View>
+                            </TouchableOpacity>
+
+
+
+                            <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync3}>
+
+                                <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, marginTop: scale(5), width: scale(55), height: scale(55), borderStyle: 'dashed', borderColor: 'black' }}>
+                                    <Image source={WorkImageSource3} style={workImages3 ? styles.workImage : styles.placeholderWorkImage} />
+                                    {workImages3 ?
+                                        <Icon2 onPress={() => setWorkImages3('')} name="cancel" size={scale(20)} style={{ position: 'absolute', top: scale(-10), left: scale(42) }} /> : ""}
+
+
+
+
+                                </View>
+                            </TouchableOpacity>
+
+
+
+                            <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync4}>
+
+                                <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, marginTop: scale(5), width: scale(55), height: scale(55), borderStyle: 'dashed', borderColor: 'black' }}>
+                                    <Image source={WorkImageSource4} style={workImages4 ? styles.workImage : styles.placeholderWorkImage} />
+
+                                    {workImages4 ?
+                                        <Icon2 onPress={() => setWorkImages4('')} name="cancel" size={scale(20)} style={{ position: 'absolute', top: scale(-10), left: scale(42) }} /> : ""}
+
+
+
+
+                                </View>
+                            </TouchableOpacity>
+
+
+
+                            <TouchableOpacity activeOpacity={0.8} onPress={PickWorkeAsync5}>
+
+                                <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, marginTop: scale(5), width: scale(55), height: scale(55), borderStyle: 'dashed', borderColor: 'black' }}>
+                                    <Image source={WorkImageSource5} style={workImages5 ? styles.workImage : styles.placeholderWorkImage} />
+
+                                    {workImages5 ?
+                                        <Icon2 onPress={() => setWorkImages5('')} name="cancel" size={scale(20)} style={{ position: 'absolute', top: scale(-10), left: scale(42) }} /> : ""}
+
+
+
+
+                                </View>
+                            </TouchableOpacity>
+
+
+
+                        </View>
+                        <Text style={{ paddingHorizontal: scale(6), marginTop: scale(5), color: 'gray', fontSize: scale(9) }}>Supports JPEG, JPG & PNG</Text>
+
+
+
+
+
+
+
+
+                        <View style={{ display: 'flex', marginTop: scale(20), justifyContent: 'center', flexDirection: 'row', gap: 15, alignItems: 'center', alignSelf: 'center' }}>
+
+
+
+
+                            <TouchableOpacity activeOpacity={0.7} onPress={RequestInstantService}>
+                                <View style={styles.buttons2}>
+                                    <Text style={{ color: 'white', fontSize: scale(13), fontWeight: 500 }}>{loading ? <ActivityIndicator size="small" color="white" /> : 'Create Instant Request'}</Text>
+                                </View>
+                            </TouchableOpacity>
+
+                        </View>
+
+
+
+
+
+
+
                     </View>
 
 
-     </ScrollView>
+
+
+
+                </View>
+
+
+            </ScrollView>
 
 
 
@@ -662,12 +808,14 @@ const InstantServices = () => {
 
 
 
+    <View style={{height:scale(40)}}></View>
 
 
 
-   
 
-        
+
+
+
 
 
         </View>
@@ -690,15 +838,62 @@ const styles = StyleSheet.create({
 
 
 
+     centeredView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor:'rgba(0,0,0,0.5)'
+  },
+  modalView: {
+    margin: 20,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 35,
+    width:scale(270),
+    height:scale(150),
+   // alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  button: {
+    borderRadius: 20,
+    padding: 10,
+    elevation: 2,
+  },
+  buttonOpen: {
+    backgroundColor: '#F194FF',
+  },
+  buttonClose: {
+    backgroundColor: '#2196F3',
+  },
+  textStyle: {
+    color: 'white',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  modalText: {
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+
+
+
+
     LoadingContainer: {
-        width: 300,
+        width: scale(230),
         height: 5,
         backgroundColor: '#eee',
         overflow: 'hidden',
     },
     line: {
         height: '100%',
-        width: 100,
+        width: scale(120),
         backgroundColor: '#f17a28',
         // position: 'absolute',
     },
@@ -707,58 +902,6 @@ const styles = StyleSheet.create({
 
 
 
-
-    centeredView: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'rgba(0,0,0,0.2)'
-    },
-
-
-
-
-    modalView: {
-        // margin: 20,
-        backgroundColor: 'white',
-        borderRadius: 20,
-        padding: 35,
-        width: scale(320),
-        height: scale(190),
-        // marginTop:scale(50),
-
-        justifyContent: 'center',
-
-        alignItems: 'center',
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.25,
-        shadowRadius: 4,
-        elevation: 5,
-    },
-    button: {
-        borderRadius: 20,
-        padding: 10,
-        elevation: 2,
-    },
-    buttonOpen: {
-        backgroundColor: '#F194FF',
-    },
-    buttonClose: {
-        backgroundColor: '#2196F3',
-    },
-    textStyle: {
-        color: 'white',
-        fontWeight: 'bold',
-        textAlign: 'center',
-    },
-    modalText: {
-        marginBottom: 15,
-        // textAlign: 'center',
-    },
 
 
 

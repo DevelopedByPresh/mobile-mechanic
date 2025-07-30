@@ -13,6 +13,7 @@ const initialState = {
     loading:false,
     message:null,
     error:null,
+    mechanics:[]
  
 }
 
@@ -39,7 +40,7 @@ export const RegisterInstantService = createAsyncThunk('registerInstantService',
     const config = {
         method:'post',
         data:data,
-        url:`${BaseUrl}/car-owner/service-request/instant`,
+        url:`${BaseUrl}/request/instant`,
         headers: { 
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + token 
@@ -50,15 +51,18 @@ export const RegisterInstantService = createAsyncThunk('registerInstantService',
 
 
     const response = await axios(config).then((response)=>{
-        console.log(response.data, 'service success')
+     
+        console.log(response.data.data.mechanics, 'service success2')
+     
      
          
-        return  response.data.message
+        return  response.data
+
  
     }).catch((error)=>{
      
 
-        console.log(error.response.data.message[0], 'service error')
+    
     
         if(error?.response?.data.statusCode === 400){
          return rejectWithValue({ message: error?.response?.data?.message[0] } )
@@ -80,55 +84,6 @@ export const RegisterInstantService = createAsyncThunk('registerInstantService',
 
 
 
-
-
-export const RegisterScheduleService = createAsyncThunk('registerScheduleService', async(data, {rejectWithValue}, ThunkAPI)=>{
-
-      const token  = await  AsyncStorage.getItem('accessToken')
-      const id = await AsyncStorage.getItem('userID')
-
-
-
-
-
-    const config = {
-        method:'post',
-        data:data,
-        url:`${BaseUrl}/car-owner/service-request/schedule`,
-        headers: { 
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + token 
-        },
-     
-      
-    }
-
-
-    const response = await axios(config).then((response)=>{
-        console.log(response.data, 'schedule success')
-     
-         
-        return  response.data.message
- 
-    }).catch((error)=>{
-     
-
-        console.log(error.response.data.message[0], 'shedule error')
-    
-        if(error?.response?.data.statusCode === 400){
-         return rejectWithValue({ message: error?.response?.data?.message[0] } )
- 
-        }
-
-        else if(error?.response?.data.statusCode === 401){
-            return rejectWithValue({ message: error?.response?.data?.message})
-
-        }
-       
-    })
-
-    return response
-})
 
 
 
@@ -225,7 +180,10 @@ const  InstantServiceSlice = createSlice({
         builders.addCase(RegisterInstantService.fulfilled, (state, action)=>{
             state.loading = false;
          
-            state.message = action.payload
+            state.message = action.payload.message
+            state.mechanics = action.payload.data.mechanics
+
+         
           
         })
 
@@ -234,35 +192,16 @@ const  InstantServiceSlice = createSlice({
             state.loading = false
             state.error =action.payload.message
            
-          
-         
-        })
-
-
-
-
-
-
-
-           builders.addCase(RegisterScheduleService.pending, (state, action)=>{
-            state.loading = true;
-        })
-
-        builders.addCase(RegisterScheduleService.fulfilled, (state, action)=>{
-            state.loading = false;
-         
-            state.message = action.payload
-          
-        })
-
-
-        builders.addCase(RegisterScheduleService.rejected, (state,action)=>{
-            state.loading = false
-            state.error =action.payload.message
            
           
          
         })
+
+
+
+
+
+
 
 
 

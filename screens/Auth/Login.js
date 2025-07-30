@@ -55,7 +55,9 @@ const Login = ()=>{
 
 
 
-  
+  const Clear = ()=>{
+    dispatch(ClearError())
+  }
 
 
 
@@ -67,7 +69,7 @@ const Login = ()=>{
       text2: error,
       position:'top',
       topOffset:60,
-      onHide:()=>dispatch(ClearError())
+      onHide:()=>Clear()
     });
   }
 
@@ -310,7 +312,7 @@ isChecked={isSelected}
 
 
 
-  <View style={{display:'flex', justifyContent:'center', alignItems:'center'}}>
+   <View style={{display:'flex', justifyContent:'center', alignItems:'center'}}>
 
         <TouchableOpacity activeOpacity={0.8} onPress={HandleSubmit}>
             <View style={styles.btn}>
@@ -318,7 +320,7 @@ isChecked={isSelected}
               </View>
               </TouchableOpacity> 
 
-              </View>          
+              </View>           
 
 
 
@@ -408,12 +410,13 @@ const styles = StyleSheet.create({
         height:scale(45),
         width:scale(300),
         backgroundColor:'#f17a28',
-        marginTop:40,
+        marginTop:scale(25),
         borderRadius:50,
         display:'flex',
         justifyContent:'center',
         alignItems:'center',
       // elevation:5
+      marginBottom:scale(20)
         
 
     },

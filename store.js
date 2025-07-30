@@ -3,7 +3,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import SignUpSlice from './slice/SignUpSlice';
 import ForgotPasswordSlice from './slice/forgotPasswordSlice';
 import ProfileSlice from './slice/ProfileSlice';
-import InstantServiceSlice from "./slice/ServiceRequestSlice"
+import InstantServiceSlice from "./slice/InstantServiceSlice"
 import ScheduleServiceSlice from "./slice/scheduleServiceSlice"
 import LoginSlice from "./slice/loginSlice"
 import VerifyEmailSlice from "./slice/verifyEmailSlice"

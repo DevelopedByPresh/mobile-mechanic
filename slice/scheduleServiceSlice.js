@@ -12,6 +12,7 @@ const initialState = {
     loading:false,
     message:null,
     error:null,
+    mechanics:[]
  
 }
 
@@ -38,7 +39,7 @@ export const RegisterScheduleService = createAsyncThunk('registerScheduleService
     const config = {
         method:'post',
         data:data,
-        url:`${BaseUrl}/car-owner/service-request/schedule`,
+        url:`${BaseUrl}/request/schedule`,
         headers: { 
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + token 
@@ -52,7 +53,7 @@ export const RegisterScheduleService = createAsyncThunk('registerScheduleService
         console.log(response.data, 'schedule success')
      
          
-        return  response.data.message
+        return  response.data
  
     }).catch((error)=>{
      
@@ -127,7 +128,9 @@ const  ScheduleServiceSlice = createSlice({
         builders.addCase(RegisterScheduleService.fulfilled, (state, action)=>{
             state.loading = false;
          
-            state.message = action.payload
+            state.message = action.payload.message
+
+            state.mechanics = action.payload.data.mechanics
           
         })
 
