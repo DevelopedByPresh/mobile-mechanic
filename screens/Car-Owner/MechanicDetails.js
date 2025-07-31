@@ -245,6 +245,8 @@ const MechanicDetails = ({route})=>{
 
 
 
+
+
       </View>}
 
 

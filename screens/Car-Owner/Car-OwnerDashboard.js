@@ -14,7 +14,7 @@ import { ALERT_TYPE, Dialog, AlertNotificationRoot, Toast } from 'react-native-a
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import Icon2 from 'react-native-vector-icons/MaterialIcons'
 import Icon3 from 'react-native-vector-icons/SimpleLineIcons'
-import Icon4 from 'react-native-vector-icons/FontAwesome6'
+import Icon4 from 'react-native-vector-icons/FontAwesome5'
 import SelectDropdown from 'react-native-select-dropdown'
 import * as ImagePicker from 'expo-image-picker';
 
@@ -23,7 +23,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GetUserVehicles, } from "../../slice/InstantServiceSlice"
 import { useSelector, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import placeholderImage from "../../images/profile.png"
+import placeholderImage from "../../images/pw1.jpg"
 import placeholderWorkImage from "../../images/gallery-import.png"
 
 import * as Location from 'expo-location';
@@ -88,8 +88,7 @@ const CarOwnerDashbaord = () => {
 
     const [markers, setMarkers] = useState([]);
 
-    console.log(location)
-
+ 
   
     useEffect(() => {
       // Simulate fetching marker data
@@ -105,19 +104,6 @@ const CarOwnerDashbaord = () => {
 
 
        
-
-         
-
-  
-
-           
-     
-      
-  
-  
-  
-     
-      
       };
   
       fetchMarkers();
@@ -276,71 +262,134 @@ const CarOwnerDashbaord = () => {
 
 
 
-        <View style={{ marginTop: scale(55), marginLeft: scale(30) }}>
+        <View style={{ marginTop: scale(50), marginLeft: scale(30), }}>
 
 
-          <View style={{ gap: 20 }}>
+          <View style={{ gap: 20, }}>
 
 
 
-            <View style={{ backgroundColor: 'white', marginTop: scale(-10), justifyContent: 'center', alignItems: 'center', borderWidth: 1, width: scale(45), height: scale(45), borderRadius: 50, borderColor: 'black' }}>
+            <View style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center', borderWidth: 1, width: scale(50), height: scale(50), borderRadius: 50, borderColor: 'black' }}>
               <Image source={placeholderImage} style={styles.placeholderImage} />
 
             </View>
 
             <View >
-              <Text style={{ color: 'black', fontSize: scale(15), fontWeight: scale(900) }}>Mike Posner Chadwick</Text>
-              <Text style={{ color: 'black', fontSize: scale(13), color: '#f17a28', paddingVertical: scale(3), fontWeight: scale(600) }}>Car Owner</Text>
+              <Text style={{ color: 'black', fontSize: scale(13), fontWeight: 600 }}>Mike Posner Chadwick</Text>
+              <Text style={{ color: 'black', fontSize: scale(11), color: '#f17a28', paddingVertical: scale(3), fontWeight: 600 }}>Car Owner</Text>
 
-              {/* <Text  style={{fontWeight:600}}><Icon name="star" size={scale(18)}  color='#f17a28' /> 4.0</Text> */}
 
             </View>
 
 
 
           </View>
-
-
-          <View style={{ width: scale(360), position: 'absolute', right: scale(0), top: scale(130), height: scale(4), backgroundColor: 'black' }}></View>
-
-
-          <View style={{ marginTop: scale(100), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon name="bookmark-box-multiple-outline" size={scale(15)} color='black' />
-            <Text style={{ fontWeight: scale(700), color: 'black', fontSize: scale(13) }}> Summary  Overview</Text>
-
-          </View>
-
-
-          <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon name="checkbook" size={scale(15)} color='black' />
-            <Text style={{ fontWeight: scale(600), color: 'black', fontSize: scale(13) }}> Earnings and Payments</Text>
-
-          </View>
-
-
-          <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon2 name="error-outline" size={scale(15)} color='black' />
-            <Text style={{ fontWeight: scale(600), color: 'black', fontSize: scale(13) }}> About</Text>
-
-          </View>
-
-
-          <View style={{ width: scale(360), position: 'absolute', right: scale(0), top: scale(300), height: scale(4), backgroundColor: 'black' }}></View>
-
-          <TouchableOpacity activeOpacity={0.5} onPress={Logout}>
-            <View style={{ position: 'absolute', top: scale(300), flexDirection: 'row', alignItems: 'center', gap: scale(10) }} onPress={Logout}>
-              <Icon3 name="logout" size={20} color='black' onPress={Logout} />
-              <Text style={{ fontWeight: scale(500), fontSize: scale(17), color: 'black' }} onPress={Logout}>Logout</Text>
-            </View>
-          </TouchableOpacity>
-
-
-
-
-
 
 
         </View>
+
+
+
+
+
+        <View style={{ backgroundColor: '#f17a28', paddingHorizontal: scale(20), height: '100%', marginTop: scale(20) }}>
+
+          <TouchableOpacity activeOpacity={0.5}>
+
+
+            <View style={{ marginTop: scale(50), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Icon name="bookmark-box-multiple-outline" size={scale(15)} color='white' />
+              <Text style={{ fontWeight: 700, color: 'white', fontSize: scale(13) }}> Summary  Overview</Text>
+
+            </View>
+
+          </TouchableOpacity>
+
+          <TouchableOpacity activeOpacity={0.5}>
+
+            <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Icon name="checkbook" size={scale(15)} color='white' />
+              <Text style={{ fontWeight: 600, color: 'white', fontSize: scale(13) }}> Earnings and Payments</Text>
+
+            </View>
+
+          </TouchableOpacity>
+
+
+               <TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate('CarOwnerProfile')}>
+
+                   <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Icon2 name="person" size={scale(15)} color='white' />
+            <Text style={{ fontWeight:600, color: 'white', fontSize: scale(13) }}>Profile</Text>
+
+          </View>
+
+               </TouchableOpacity>
+       
+
+
+            <TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate('CarOwnerSettings')}>
+
+                   <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Icon2 name="settings" size={scale(15)} color='white' />
+            <Text style={{ fontWeight: 600, color: 'white', fontSize: scale(13) }}>Settings</Text>
+
+          </View>
+
+               </TouchableOpacity>
+
+
+          <TouchableOpacity activeOpacity={0.6}>
+             <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Icon4 name="question-circle" size={scale(15)} color='white' />
+            <Text style={{ fontWeight:600, color: 'white', fontSize: scale(13) }}>FAQ</Text>
+
+          </View>
+
+          </TouchableOpacity>
+         
+
+
+               <TouchableOpacity activeOpacity={0.6}>
+                 <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Icon4 name="hands-helping" size={scale(15)} color='white' />
+            <Text style={{ fontWeight:600, color: 'white', fontSize: scale(13) }}>Help</Text>
+
+          </View>
+
+               </TouchableOpacity>
+         
+
+
+
+         <TouchableOpacity activeOpacity={0.6}>
+
+              <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Icon4 name="thumbs-up" size={scale(15)} color='white' />
+            <Text style={{ fontWeight: 600, color: 'white', fontSize: scale(13) }}>Rate Us</Text>
+
+          </View>
+
+
+         </TouchableOpacity>
+      
+
+
+
+          <TouchableOpacity activeOpacity={0.5} onPress={Logout}>
+            <View style={{ marginTop: scale(100), flexDirection: 'row', alignItems: 'center', gap: scale(10) }} >
+              <Icon3 name="logout" size={15} color='white'  />
+              <Text style={{ fontWeight: 600, fontSize: scale(13), color: 'white' }} >Logout</Text>
+            </View>
+          </TouchableOpacity>
+
+        </View>
+
+
+
+
+
+
 
 
 
@@ -365,15 +414,11 @@ const CarOwnerDashbaord = () => {
       <TouchableWithoutFeedback onPress={CloseDrawer}>
 
 
-
-        <View style={styles.container} onPress={() => setDrawerOpen(false)}>
-
-
           <MenuDrawer
             open={openDrawer}
             position={'left'}
             drawerContent={drawerContent()}
-            drawerPercentage={scale(65)}
+            drawerPercentage={scale(60)}
             animationTime={250}
             overlay={true}
             opacity={0.1}
@@ -401,7 +446,7 @@ const CarOwnerDashbaord = () => {
             ref={mapRef}
             style={styles.map}
                 zoomEnabled={true}
-                  showsUserLocation={true}
+                 // showsUserLocation={true}
                   followUserLocation={true}
                   showsTraffic={true}
                   cameraZoomRange={10}
@@ -537,17 +582,16 @@ const CarOwnerDashbaord = () => {
           </MenuDrawer>
 
 
-
-
-
-
-
-
-
-
-        </View>
-
       </TouchableWithoutFeedback>
+
+
+
+
+
+
+
+
+      
 
 
       <TouchableWithoutFeedback onPress={CloseDrawer}>
@@ -587,13 +631,18 @@ const CarOwnerDashbaord = () => {
 
             </View>
 
+   
 
-
-            <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+          <TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate('CarOwnerProfile')}>
+              <View style={{ justifyContent: 'center', alignItems: 'center' }}>
               <Icon2 name="person" size={scale(15)} color="gray" />
               <Text style={{ fontSize: scale(10), fontWeight: 600, color: 'gray' }}>Profile</Text>
 
             </View>
+
+          </TouchableOpacity>
+
+          
 
 
 
@@ -909,8 +958,9 @@ const styles = StyleSheet.create({
 
 
   placeholderImage: {
-    width: 30,
-    height: 30
+    width: scale(50),
+    height: scale(50),
+    borderRadius:50
   },
 
 
@@ -920,7 +970,7 @@ const styles = StyleSheet.create({
   animatedBox: {
 
     backgroundColor: "white",
-    height: '150%',
+   // height: '150%',
     zIndex: 0,
     //  marginTop:40
 

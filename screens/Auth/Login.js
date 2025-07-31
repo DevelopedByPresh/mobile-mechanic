@@ -95,7 +95,6 @@ const Login = ()=>{
        AsyncStorage.setItem('role', Role)
        setRole(Role)
 
-       console.log(decoded)
 
      
   }
@@ -310,7 +309,7 @@ isChecked={isSelected}
 
 
 
-
+ 
 
     <View style={{display:'flex', justifyContent:'center', alignItems:'center'}}>
 
@@ -320,17 +319,17 @@ isChecked={isSelected}
               </View>
               </TouchableOpacity> 
 
-              </View>            
+              </View>             
 
 
 
-{/*         
+         
  
-  <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('CarOwnerDashbaord')}>
+  {/* <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('MechanicDashboard')}>
             <View style={styles.btn}>
                 <Text style={{fontSize:22, fontWeight:400, color:'white'}}>{ loading ? <ActivityIndicator size="large" color="white" /> : 'Login'}</Text>
               </View>
-              </TouchableOpacity>         */}
+              </TouchableOpacity>          */}
 
 
               <View style={{marginTop:scale(50), display:'flex', justifyContent:'center', alignItems:'center', flexDirection:'row', gap:20}}>

@@ -20,6 +20,8 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { StatusBar } from 'expo-status-bar';
 
+import { useSelector, useDispatch } from 'react-redux';
+
 
 
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
@@ -50,6 +52,9 @@ const SelectMechanic = () => {
 
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+
+
+     const mechanics = useSelector((state)=>state?.schedule?.mechanics)
  
 
 
@@ -253,8 +258,8 @@ const SelectMechanic = () => {
 
 
 
-            {options.map((option) => (
-              <TouchableOpacity activeOpacity={0.9} key={option} onPress={() => handleCheck(option)} >
+            {mechanics && mechanics.map((option) => (
+              <TouchableOpacity activeOpacity={0.9} key={option?._id} onPress={() => handleCheck(option)} >
 
 
                 <View key={option}
@@ -263,7 +268,7 @@ const SelectMechanic = () => {
                     paddingHorizontal: scale(5),
                     marginTop: scale(10),
 
-                    width: scale(325),
+                    width: scale(310),
                     backgroundColor: 'white',
                     height: scale(130),
                     borderColor: selectedOption === option ? '#f17a28' : "gray",
@@ -280,7 +285,7 @@ const SelectMechanic = () => {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: scale(10) }} onPress={() => handleCheck(option)}>
                     <AgeCheckbox key={option} label={option} isChecked={selectedOption === option} onCheck={() => handleCheck(option)} />
 
-                    <Image source={require('../../images/image1.png')} style={{ width: scale(80), height: scale(80) }} />
+                    <Image source={{uri:option?.profilePictureUri}} style={{ width: scale(60), height: scale(60), borderRadius:10 }} />
 
 
 
@@ -292,7 +297,7 @@ const SelectMechanic = () => {
 
 
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: scale(20) }}>
-                      <Text style={{ fontSize: scale(11), fontWeight: 700 }}>Jam Auto Repairs</Text>
+                      <Text style={{ fontSize: scale(11), fontWeight: 700 }}>{option?.firstName + " " + option?.lastName}</Text>
                       <Icon2 name="call" size={scale(13)} style={{ backgroundColor: '#f17a28', padding: scale(6), borderRadius: 50, color: 'white' }} />
                       <Icon name="message" size={scale(13)} style={{ backgroundColor: '#f17a28', padding: scale(6), borderRadius: 50, color: 'white' }} />
 

@@ -31,8 +31,7 @@ export const LoginUser = createAsyncThunk('LoginUser', async(data, {rejectWithVa
 
     const response = await axios(config).then((response)=>{
 
-        // console.log('token', response.data.data.accessToken)
-        // console.log('token2', response.data.data.refreshToken)
+    
               
                AsyncStorage.setItem('accessToken', response?.data?.data?.accessToken)
                AsyncStorage.setItem('refreshToken', response?.data?.data?.refreshToken)
@@ -41,7 +40,7 @@ export const LoginUser = createAsyncThunk('LoginUser', async(data, {rejectWithVa
         return  response.data.message
  
     }).catch((error)=>{
-        console.log(error)
+       
         
        
  

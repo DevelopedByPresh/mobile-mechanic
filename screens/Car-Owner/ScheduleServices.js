@@ -79,9 +79,7 @@ const ScheduleServices = () => {
 
    const mechanics = useSelector((state)=>state?.schedule?.mechanics)
   
-    // const [mechanics, setMechanics] = useState([])
-  
-    //  console.log(mechanics, 'boooooom')
+
 
 
 
@@ -130,33 +128,13 @@ const ScheduleServices = () => {
 
 
 
-  const RequestAndroidPermission = async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-
-
-    if (status !== 'granted') {
-      Alert.alert(
-        "Location permission denied!",
-        "This app requires Location  permission.",
-        [{ text: "Okay" }
-
-        ]
-      );
-
-      return;
-    }
-    let location = await Location.getCurrentPositionAsync({});
-    setLocation(location);
-    return true;
-  }
-
 
 
 
     
   
   
-    async function RequestIOSPermission() {
+    async function RequestPermission() {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status === 'granted') {
         let location = await Location.getCurrentPositionAsync({});
@@ -180,10 +158,7 @@ const ScheduleServices = () => {
 
   useEffect(() => {
 
-    RequestAndroidPermission();
-    RequestIOSPermission();
-
-
+    RequestPermission();
 
   }, [])
 

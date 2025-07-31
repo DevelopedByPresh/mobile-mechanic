@@ -52,7 +52,6 @@ const Mechanics = () => {
   const loggedInUser = AsyncStorage.getItem('role')
   const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width)
   const sheetRef = useRef(null);
-  const options = ['Under 18', '35 - 44', '45 - 64', '65+',8,0,6,4];
   const [selectedOption, setSelectedOption] = useState(null);
 
 

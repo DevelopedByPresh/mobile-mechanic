@@ -40,6 +40,9 @@ import CarOwnerProfileStep1 from './screens/Car-Owner/CarOwnerProfileStep1';
 import CarOwnerProfileStep2 from './screens/Car-Owner/CarOwnerProfileStep2';
 import InstantServices from './screens/Car-Owner/instantServices';
 import ServicesDetails from './screens/Car-Owner/servicesDetails';
+import CarOwnerProfile from './screens/Car-Owner/CarOwnerProfile';
+import CarOwnerEditProfile from './screens/Car-Owner/CarOwnerEditProfile';
+import CarOwnerSettings from './screens/Car-Owner/CarOwnerSettings'
 
 
 // Mechanic
@@ -48,6 +51,9 @@ import MechanicDashboard from "./screens/Mechanic/Mechanic-Dashboard"
 import MechanicNotification from "./screens/Mechanic/Mechanic-Notification"
 import MechanicProfileStep1 from './screens/Mechanic/MechanicProfileStep1';
 import MechanicProfileStep2 from './screens/Mechanic/MechanicProfileStep2';
+import MechanicProfile from './screens/Mechanic/mechanicProfile';
+import MechanicEditProfile from './screens/Mechanic/mechanicEditProfile';
+import MechanicSettings from './screens/Mechanic/mechanicSettings';
 
 
 
@@ -195,6 +201,10 @@ export default  function App() {
         <Stack.Screen name="Services" component={Services}  /> 
         <Stack.Screen name="InstantServices" component={InstantServices}  /> 
         <Stack.Screen name="ServicesDetails" component={ServicesDetails}  /> 
+        <Stack.Screen name="CarOwnerProfile" component={CarOwnerProfile}  /> 
+        <Stack.Screen name="CarOwnerEditProfile" component={CarOwnerEditProfile}  /> 
+        <Stack.Screen name="CarOwnerSettings" component={CarOwnerSettings}  /> 
+
 
 
         {/* Mechanic */}
@@ -202,6 +212,9 @@ export default  function App() {
         <Stack.Screen name="MechanicNotification" component={MechanicNotification}  />  
         <Stack.Screen name="MechanicProfileStep1" component={MechanicProfileStep1}  />  
         <Stack.Screen name="MechanicProfileStep2" component={MechanicProfileStep2}  />  
+        <Stack.Screen name="MechanicProfile" component={MechanicProfile}  />  
+        <Stack.Screen name="MechanicEditProfile" component={MechanicEditProfile}  />  
+        <Stack.Screen name="MechanicSettings" component={MechanicSettings}  />  
 
         
        
