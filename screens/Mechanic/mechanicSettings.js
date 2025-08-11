@@ -29,6 +29,8 @@ import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 
+ import * as SecureStore from 'expo-secure-store';
+
 
 
 
@@ -46,8 +48,44 @@ const MechanicSettings = () => {
 
     const loggedInUser = AsyncStorage.getItem('role')
 
-        const [isEnabled, setIsEnabled] = useState(false);
-  const toggleSwitch = () => setIsEnabled(previousState => !previousState);
+      const [isEnabled, setIsEnabled] = useState(false);
+
+
+
+
+
+
+
+ 
+ 
+      useEffect(() => {
+        const loadSwitchState = async () => {
+          try {
+            const storedValue = await AsyncStorage.getItem('switchState');
+            if (storedValue !== null) {
+              setIsEnabled(JSON.parse(storedValue));
+            }
+          } catch (error) {
+            console.error('Error loading switch state:', error);
+          }
+        };
+        loadSwitchState();
+      }, []);
+
+      
+
+
+      const toggleSwitch = async () => {
+        const newValue = !isEnabled;
+        setIsEnabled(newValue);
+        try {
+          await AsyncStorage.setItem('switchState', JSON.stringify(newValue));
+        } catch (error) {
+          console.error('Error saving switch state:', error);
+        }
+      };
+
+
 
    
 
@@ -311,7 +349,7 @@ const MechanicSettings = () => {
                     <View style={{flexDirection:'row', gap:15,  alignItems:'center',}}>
                            <Icon name="shield-key-outline" color="#1E675E" size={scale(17)}/>
                           <View>
-                            <Text style={{fontWeight:600, fontSize:scale(10)}}>Enable fingerprint Login</Text>
+                            <Text style={{fontWeight:600, fontSize:scale(10)}}>{isEnabled ? 'disable fingerprint Login' : 'Enable FingerPrint Login'}</Text>
                             <Text style={{fontWeight:300, fontSize:scale(8), marginTop:scale(2)}}>Enable for faster login and Improved Security</Text>
                           </View>
 
@@ -323,8 +361,8 @@ const MechanicSettings = () => {
           trackColor={{false: 'gray', true: 'black'}}
           thumbColor={isEnabled ? '#f17a28' : 'black'}
           ios_backgroundColor="#3e3e3e"
-          onValueChange={toggleSwitch}
-          value={isEnabled}
+             onValueChange={toggleSwitch}
+            value={isEnabled}
         />
                     </View>
                   

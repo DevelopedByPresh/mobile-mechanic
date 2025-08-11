@@ -60,6 +60,10 @@ const CarOwnerProfileStep2 = () => {
 
 
 
+  console.log(message)
+
+
+
 
 
 

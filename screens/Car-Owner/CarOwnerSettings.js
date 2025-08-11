@@ -49,7 +49,44 @@ const CarOwnerSettings = () => {
     const loggedInUser = AsyncStorage.getItem('role')
 
         const [isEnabled, setIsEnabled] = useState(false);
-  const toggleSwitch = () => setIsEnabled(previousState => !previousState);
+
+
+
+
+
+
+
+
+ 
+ 
+      useEffect(() => {
+        const loadSwitchState = async () => {
+          try {
+            const storedValue = await AsyncStorage.getItem('switchState');
+            if (storedValue !== null) {
+              setIsEnabled(JSON.parse(storedValue));
+            }
+          } catch (error) {
+            console.error('Error loading switch state:', error);
+          }
+        };
+        loadSwitchState();
+      }, []);
+
+      
+
+
+      const toggleSwitch = async () => {
+        const newValue = !isEnabled;
+        setIsEnabled(newValue);
+        try {
+          await AsyncStorage.setItem('switchState', JSON.stringify(newValue));
+        } catch (error) {
+          console.error('Error saving switch state:', error);
+        }
+      };
+
+
 
    
 
@@ -325,8 +362,8 @@ const CarOwnerSettings = () => {
           trackColor={{false: 'gray', true: 'black'}}
           thumbColor={isEnabled ? '#f17a28' : 'black'}
           ios_backgroundColor="#3e3e3e"
-          onValueChange={toggleSwitch}
-          value={isEnabled}
+            onValueChange={toggleSwitch}
+            value={isEnabled}
         />
                     </View>
                   

@@ -35,11 +35,18 @@ export const LoginUser = createAsyncThunk('LoginUser', async(data, {rejectWithVa
               
                AsyncStorage.setItem('accessToken', response?.data?.data?.accessToken)
                AsyncStorage.setItem('refreshToken', response?.data?.data?.refreshToken)
+               AsyncStorage.setItem('userCredentials', JSON.stringify(data));
+
+          
+
+          
              
 
         return  response.data.message
  
     }).catch((error)=>{
+
+        
        
         
        

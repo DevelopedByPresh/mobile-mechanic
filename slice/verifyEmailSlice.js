@@ -34,9 +34,9 @@ export const VerifyUserEmail = createAsyncThunk('verifyEmail', async(data, {reje
 
     const response = await axios(config).then((response)=>{
             
-               AsyncStorage.setItem('accessToken', response.data.accessToken)
-             
+        AsyncStorage.setItem('accessToken', response.data.data.accessToken)
 
+             
         return  response.data.message
  
     }).catch((error)=>{

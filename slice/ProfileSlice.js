@@ -52,7 +52,7 @@ export const UpdateProfile = createAsyncThunk('update-profile', async(data, {rej
         return  response.data.message
  
     }).catch((error)=>{
-        console.log(error.response.data.statusCode, 'ggtt')
+        console.log(error.response.data.message, 'ggtt')
  
         if(error?.response?.data.statusCode === 400){
          return rejectWithValue({ message: error?.response?.data?.message[0]})

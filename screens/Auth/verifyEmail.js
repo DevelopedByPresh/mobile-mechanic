@@ -89,7 +89,7 @@ const VerifyEmail = ()=>{
           if(message){
                 dispatch(ClearMessage())
                 dispatch(ClearResendMessage())
-              navigation.navigate('Login')
+              navigation.navigate('SelectUser')
         
           }else if(OtpMessage){
                  dispatch(ClearResendMessage())
@@ -134,7 +134,7 @@ const VerifyEmail = ()=>{
 
 
 async function GetData(){
-  const value = await  AsyncStorage.getItem('email')
+  const value = await  AsyncStorage.getItem('LoginEmail')
   setEmail(value)
 }
 
@@ -201,7 +201,7 @@ const HandleResendOtp = ()=>{
     return(
         <View style={styles.container}>
 
-                     <StatusBar style='light'  />
+                     <StatusBar style='dark'  />
 
 
                     {error || OTPError || otpError  ? <Toast /> : ""  }

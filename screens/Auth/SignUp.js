@@ -60,7 +60,8 @@ const SignUp = ()=>{
     
       if(message){
             dispatch(ClearMessage())
-          AsyncStorage.setItem('email', email)
+        //  AsyncStorage.setItem('email', email)
+         AsyncStorage.setItem('LoginEmail', email)
         navigation.navigate('VerifyEmail')
     
       }
@@ -267,11 +268,50 @@ const SignUp = ()=>{
 
       
 
-        <TouchableOpacity activeOpacity={0.9} onPress={HandleSubmit}>
-            <View style={styles.btn}>
-                <Text style={{fontSize:scale(17), fontWeight:700, color:'white'}}>{ loading ? <ActivityIndicator size="small" color="white" /> : 'Sign up'}</Text>
-              </View>
-              </TouchableOpacity> 
+       
+               <View style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+       
+                 {loading ?
+       
+                 <TouchableOpacity activeOpacity={0.8} >
+                   <View style={{
+                     height: scale(45),
+                     width: scale(300),
+                     backgroundColor: loading ? 'gray' : '#f17a28',
+                     marginTop: scale(25),
+                     borderRadius: 50,
+                     display: 'flex',
+                     justifyContent: 'center',
+                     alignItems: 'center',
+       
+                     marginBottom: scale(20)
+                   }}>
+                     <Text style={{ fontSize: scale(17), fontWeight: 700, color: 'white' }}>{loading ? <Text style={{color:'whitesmoke', fontSize:scale(14)}}> <ActivityIndicator size="small" color="white" />  Loading </Text>   : 'Login'}</Text>
+                   </View>
+                 </TouchableOpacity>:
+       
+       
+       
+       
+                    <TouchableOpacity activeOpacity={0.8} onPress={HandleSubmit}>
+                   <View style={{
+                     height: scale(45),
+                     width: scale(300),
+                     backgroundColor:  '#f17a28',
+                     marginTop: scale(25),
+                     borderRadius: 50,
+                     display: 'flex',
+                     justifyContent: 'center',
+                     alignItems: 'center',
+       
+                     marginBottom: scale(20)
+                   }}>
+                     <Text style={{ fontSize: scale(17), fontWeight: 700, color: 'white' }}>Sign up</Text>
+                   </View>
+                 </TouchableOpacity>}
+       
+               </View>
+       
 
               </View>
 

@@ -1,18 +1,20 @@
 
-import {React, useState, useEffect} from 'react'
+import { React, useState, useEffect } from 'react'
 
-import { useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 
 import { StatusBar } from 'expo-status-bar';
 
-import {View, Alert, Platform, Button, BackHandler ,   Modal, ActivityIndicator, Text, Image, TouchableOpacity, TextInput,  Dimensions, ScrollView, SafeAreaView, StyleSheet} from "react-native"
+import { View, Alert, Platform, Button, BackHandler, Modal, ActivityIndicator, Text, Image, TouchableOpacity, TextInput, Dimensions, ScrollView, SafeAreaView, StyleSheet } from "react-native"
 
 import Svg, { Path } from 'react-native-svg';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import Icon2 from 'react-native-vector-icons/MaterialIcons'
+import Icon3 from 'react-native-vector-icons/FontAwesome6'
+import Icon4 from 'react-native-vector-icons/FontAwesome6'
 
 
-import {  ClearMessage, ClearError, LoginUser} from "../../slice/loginSlice"
+import { ClearMessage, ClearError, LoginUser } from "../../slice/loginSlice"
 import { useSelector, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -24,6 +26,8 @@ import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 
 import * as Location from 'expo-location';
 
+import * as SecureStore from 'expo-secure-store';
+import * as LocalAuthentication from 'expo-local-authentication';
 
 import Toast from 'react-native-toast-message';
 
@@ -33,29 +37,119 @@ import Toast from 'react-native-toast-message';
 
 
 
-const Login = ()=>{
-        const navigation = useNavigation()
-        const dispatch = useDispatch()
-     
-    
-            const internetState  = useNetInfo();
-
-        const error = useSelector((state)=>state.login?.error)
-        const message = useSelector((state)=>state.login?.message)
-        const loading = useSelector((state)=>state.login?.loading)
-        
-    const [screenWidth, setScreenWidth]  = useState(Dimensions.get('window').width)
-
-    const [email, onChangeEmail] = useState('');
-    const [password, onChangePassword] = useState('')
-    const [visible, setVisible] = useState(true)
-    const [isSelected, setSelection] = useState(false);
-
-   const [role, setRole] = useState('')
+const Login = () => {
+  const navigation = useNavigation()
+  const dispatch = useDispatch()
 
 
+  const internetState = useNetInfo();
 
-  const Clear = ()=>{
+  const error = useSelector((state) => state.login?.error)
+  const message = useSelector((state) => state.login?.message)
+  const loading = useSelector((state) => state.login?.loading)
+
+  const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width)
+
+  const [email, onChangeEmail] = useState('');
+  const [password, onChangePassword] = useState('')
+  const [visible, setVisible] = useState(true)
+  const [isSelected, setSelection] = useState(false);
+  const [isEnabled, setIsEnabled] = useState();
+  const [role, setRole] = useState('')
+  const [credentials, setCredentials] = useState({})
+
+
+
+
+
+
+
+
+
+
+  useEffect(() => {
+    const loadCredentials = async () => {
+      try {
+        const storedCredentials = await AsyncStorage.getItem('userCredentials');
+        if (storedCredentials) {
+          const parsedCredentials = JSON.parse(storedCredentials);
+          setCredentials(parsedCredentials)
+
+
+          // console.log('Auto-logging in with:', parsedCredentials);
+        }
+      } catch (error) {
+        console.error('Error retrieving credentials:', error);
+      }
+    };
+    loadCredentials();
+  }, []);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  async function authenticateWithBiometrics() {
+    const hasHardware = await LocalAuthentication.hasHardwareAsync();
+    const supportedTypes = await LocalAuthentication.supportedAuthenticationTypesAsync();
+    const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+
+    if (hasHardware && isEnrolled) {
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: 'Authenticate to log in',
+        //  fallbackLabel: 'Enter Password', // Optional: provides a fallback option
+      });
+
+      if (result.success) {
+        // Biometric authentication successful, proceed with login using stored credentials
+        // const { email, password } = await getCredentials();
+        dispatch(LoginUser(credentials))
+
+
+        // Perform your login logic with email and password
+      } else {
+        // Biometric authentication failed or user cancelled
+      }
+    } else {
+      // Biometrics not available or not enrolled, prompt for traditional login
+    }
+  }
+
+
+
+
+
+
+  useEffect(() => {
+    const loadSwitchState = async () => {
+      try {
+        const storedValue = await AsyncStorage.getItem('switchState');
+        if (storedValue !== null) {
+          setIsEnabled(JSON.parse(storedValue));
+        }
+      } catch (error) {
+        console.error('Error loading switch state:', error);
+      }
+    };
+    loadSwitchState();
+  }, []);
+
+
+
+
+
+
+  const Clear = () => {
     dispatch(ClearError())
   }
 
@@ -67,107 +161,71 @@ const Login = ()=>{
       type: 'error',
       text1: '🚫  error',
       text2: error,
-      position:'top',
-      topOffset:60,
-      onHide:()=>Clear()
+      position: 'top',
+      topOffset: 60,
+      onHide: () => Clear()
     });
   }
 
 
-  useEffect(()=>{
-   showToast() 
-  },[error])
+  useEffect(() => {
+    showToast()
+  }, [error])
 
 
-  
-  
 
-   useEffect(()=>{
+
+
+  useEffect(() => {
     GetRole()
-   },[])
+
+  }, [])
 
 
 
-   async function GetRole(){
-    const value = await  AsyncStorage.getItem('accessToken')
-       const decoded = jwtDecode(value);
-       const Role = decoded?.role
-       AsyncStorage.setItem('role', Role)
-       setRole(Role)
+  async function GetRole() {
+    const value = await AsyncStorage.getItem('accessToken')
+    const decoded = jwtDecode(value);
+    const Role = decoded?.role
+    AsyncStorage.setItem('role', Role)
+    setRole(Role)
 
 
-     
+
   }
 
 
 
-  useEffect(()=>{
+  useEffect(() => {
 
 
-    
-      
-        if(message && role  === 'Car Owner'){
-          dispatch(ClearMessage())
-                navigation.navigate('CarOwnerDashbaord')
-                AsyncStorage.setItem('LoginEmail', email)
-            
-        } else if(message && role === 'Mechanic'){
-            dispatch(ClearMessage())
-          navigation.navigate('MechanicDashboard')
-          AsyncStorage.setItem('LoginEmail', email)
-      
-  }else if(message && role === " Ungrouped"){
+
+
+    if (message && role === 'Car Owner') {
       dispatch(ClearMessage())
-                navigation.navigate('SelectUser')
-                AsyncStorage.setItem('LoginEmail', email)
-         
-    
-
-        }
+      navigation.navigate('CarOwnerDashbaord')
+      AsyncStorage.setItem('LoginEmail', email)
 
 
 
-  },[message])
+    } else if (message && role === 'Mechanic') {
+      dispatch(ClearMessage())
+      navigation.navigate('MechanicDashboard')
+      AsyncStorage.setItem('LoginEmail', email)
 
 
+    } else if (message && role === "Ungrouped") {
+      dispatch(ClearMessage())
+      navigation.navigate('SelectUser')
+      AsyncStorage.setItem('LoginEmail', email)
 
 
-
-
-       
-
-
-
-
-   
-
-
-    const HandleSubmit = (e)=>{
-      e.preventDefault()
-
-  
-      const data = {email, password}
-     if(internetState.isConnected === false){
-        Alert.alert(
-          "No Internet Connection!",
-          " Please check your Internet Connection.",
-          [{ text: "Okay" }]
-        );
-
-       
-      }else{
-        dispatch(LoginUser(data))
-      }
-    
-
-   
-    
 
     }
 
- 
-   
-  
+
+
+  }, [message])
 
 
 
@@ -179,27 +237,72 @@ const Login = ()=>{
 
 
 
-    return(
-
-    
-        <View style={styles.container}>
-           <StatusBar style='light'  />
 
 
-            
 
-<View style={{ backgroundColor: '#f17a28', height:scale(200) }}>
 
-     
-  
-  <View style={{display:'flex', justifyContent:'center', alignItems:'center', marginTop:scale(25)}}>
-           <Image source={require('../../images/logo.png')} style={{width:scale(100), height:scale(100), }}/>
-           <Text style={{color:'white', fontSize:scale(15), fontWeight:'bold', marginTop:scale(-15)}}>Welcome Back!</Text>
-           <Text style={{color:'white', paddingVertical:scale(2), fontSize:scale(12) }}>Log in to your account</Text>
 
-  </View>
 
-      {error && <Toast />  }
+
+
+  const HandleSubmit = (e) => {
+    e.preventDefault()
+
+
+    const data = { email, password }
+    if (internetState.isConnected === false) {
+      Alert.alert(
+        "No Internet Connection!",
+        " Please check your Internet Connection.",
+        [{ text: "Okay" }]
+      );
+
+
+    } else {
+      dispatch(LoginUser(data))
+    }
+
+
+
+
+
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  return (
+
+
+    <View style={styles.container}>
+      <StatusBar style='light' />
+
+
+
+
+      <View style={{ backgroundColor: '#f17a28', height: scale(200) }}>
+
+
+
+        <View style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: scale(25) }}>
+          <Image source={require('../../images/logo.png')} style={{ width: scale(100), height: scale(100), }} />
+          <Text style={{ color: 'white', fontSize: scale(15), fontWeight: 'bold', marginTop: scale(-15) }}>Welcome Back!</Text>
+          <Text style={{ color: 'white', paddingVertical: scale(2), fontSize: scale(12) }}>Log in to your account</Text>
+
+        </View>
+
+        {error && <Toast />}
 
         <Svg
           height="80%"
@@ -212,134 +315,195 @@ const Login = ()=>{
             d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,208C1248,224,1344,192,1392,176L1440,160L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"
           />
 
-         
+
         </Svg>
       </View>
 
 
 
 
-     
-
-
-
-
-        <ScrollView style={styles.headerContainer} showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
 
 
 
 
 
+      <ScrollView style={styles.headerContainer} showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
 
 
 
-           
 
-        <View style={{display:'flex', justifyContent:'center', alignItems:'center', width:screenWidth-40, alignSelf:'center'}}>
 
-    
-        <View style={{marginTop:scale(20)}}>
-            <Text style={{marginLeft:scale(16), fontWeight:400, fontSize:scale(9)}}>Email</Text>
-        <TextInput
-        placeholder='Enter email..'
-        type="email"
-     
-          
-        style={ styles.input}
-        onChangeText={text => onChangeEmail(text)}
-          value={email}
-        />
-       
+
+
+
+
+
+        <View style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: screenWidth - 40, alignSelf: 'center' }}>
+
+
+          <View style={{ marginTop: scale(20) }}>
+            <Text style={{ marginLeft: scale(16), fontWeight: 400, fontSize: scale(9) }}>Email</Text>
+            <TextInput
+              placeholder='Enter email..'
+              type="email"
+
+
+              style={styles.input}
+              onChangeText={text => onChangeEmail(text)}
+              value={email}
+            />
+
+
+          </View>
+
+
+
+          <View style={{ marginTop: scale(10) }}>
+            <Text style={{ marginLeft: scale(16), fontWeight: 400, fontSize: scale(9) }}>Password</Text>
+            <TextInput
+              type="password"
+              secureTextEntry={visible}
+              placeholder='Enter your password..'
+              autoCorrect={false}
+              style={styles.input}
+              onChangeText={text => onChangePassword(text)}
+              value={password}
+            />
+            <Icon name={visible ? 'eye-off' : 'eye-outline'} style={{ position: 'absolute', right: scale(23), top: scale(35) }} size={scale(16)} onPress={() => setVisible(!visible)} />
+
+
+          </View>
+
 
         </View>
 
+        <View style={{ display: 'flex', justifyContent: 'space-between', flexDirection: 'row', paddingHorizontal: scale(20) }}>
 
 
-        <View style={{marginTop:scale(10)}}>
-            <Text style={{marginLeft: scale(16), fontWeight:400, fontSize:scale(9)}}>Password</Text>
-        <TextInput
-        type="password"
-        secureTextEntry={visible}
-        placeholder= 'Enter your password..'
-        autoCorrect={false}
-        style={  styles.input}
-          onChangeText={text => onChangePassword(text)}
-          value={ password}
-        />
-        <Icon name={visible ? 'eye-off' : 'eye-outline'} style={{position:'absolute', right:scale(23), top:scale(35)}} size={scale(16)} onPress={()=>setVisible(!visible)}/>
-       
 
-        </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: scale(23) }}>
 
-
-        </View>
-
-        <View style={{ display:'flex',justifyContent:'space-between',  flexDirection:'row', paddingHorizontal:scale(20)}}>
-
-
-            
-<View style={{flexDirection:'row', justifyContent:'center',  gap:scale(23)}}>
-
-<CheckBox
+            {/* <CheckBox
 style={{flex: 1}}
 onClick={()=>setSelection(!isSelected)}
 isChecked={isSelected}
 //  leftText={"CheckBox"}
 />
-<Text style={{marginTop:scale(3), fontSize:scale(10)}}>Remember me</Text>
+<Text style={{marginTop:scale(3), fontSize:scale(10)}}>Remember me</Text> */}
 
 
-</View>
+          </View>
 
-<TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate('ForgotPassword')}>
-<Text style={{color:'red', fontSize:scale(10), fontWeight:'bold'}}>Forgot Password?</Text>
+          <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('ForgotPassword')}>
+            <Text style={{ color: 'red', fontSize: scale(10), fontWeight: 'bold' }}>Forgot Password?</Text>
 
-</TouchableOpacity>
-
-
-
+          </TouchableOpacity>
 
 
 
 
 
 
-</View>
+
+
+
+        </View>
 
 
 
 
- 
-
-    <View style={{display:'flex', justifyContent:'center', alignItems:'center'}}>
-
-        <TouchableOpacity activeOpacity={0.8} onPress={HandleSubmit}>
-            <View style={styles.btn}>
-                <Text style={{fontSize:scale(17), fontWeight:700, color:'white'}}>{ loading ? <ActivityIndicator size="small" color="white" /> : 'Login'}</Text>
-              </View>
-              </TouchableOpacity> 
-
-              </View>             
 
 
+        <View style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
 
-         
- 
-  {/* <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('MechanicDashboard')}>
+          {loading ?
+
+          <TouchableOpacity activeOpacity={0.8} >
+            <View style={{
+              height: scale(45),
+              width: scale(300),
+              backgroundColor: loading ? 'gray' : '#f17a28',
+              marginTop: scale(25),
+              borderRadius: 50,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+
+              marginBottom: scale(20)
+            }}>
+              <Text style={{ fontSize: scale(17), fontWeight: 700, color: 'white' }}>{loading ? <Text style={{color:'whitesmoke', fontSize:scale(14)}}> <ActivityIndicator size="small" color="white" />  Loading </Text>   : 'Login'}</Text>
+            </View>
+          </TouchableOpacity>:
+
+
+
+
+             <TouchableOpacity activeOpacity={0.8} onPress={HandleSubmit}>
+            <View style={{
+              height: scale(45),
+              width: scale(300),
+              backgroundColor:  '#f17a28',
+              marginTop: scale(25),
+              borderRadius: 50,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+
+              marginBottom: scale(20)
+            }}>
+              <Text style={{ fontSize: scale(17), fontWeight: 700, color: 'white' }}>Log in</Text>
+            </View>
+          </TouchableOpacity>}
+
+        </View>
+
+
+
+
+
+        {/* <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('MechanicDashboard')}>
             <View style={styles.btn}>
                 <Text style={{fontSize:22, fontWeight:400, color:'white'}}>{ loading ? <ActivityIndicator size="large" color="white" /> : 'Login'}</Text>
               </View>
               </TouchableOpacity>          */}
 
+        {isEnabled &&
 
-              <View style={{marginTop:scale(50), display:'flex', justifyContent:'center', alignItems:'center', flexDirection:'row', gap:20}}>
+          <View style={{ marginTop: scale(20), display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'row', gap: 20 }}>
 
-                <View style={{backgroundColor:'black', borderColor:'black', width:scale(100), height:scale(0.5)}}></View>
-                <Text style={{fontWeight:400}}>or Log in with</Text>
-                <View style={{backgroundColor:'black', borderColor:'black', width:scale(100), height:scale(0.5)}}></View>
-              </View>
+            <View style={{ backgroundColor: 'black', borderColor: 'black', width: scale(100), height: scale(0.5) }}></View>
+            <Text style={{ fontWeight: 400 }}>or Log in with</Text>
+            <View style={{ backgroundColor: 'black', borderColor: 'black', width: scale(100), height: scale(0.5) }}></View>
+          </View>}
 
-              <View style={{textAlign:'center', alignItems:'center', justifyContent:'center', flexDirection:'row', marginTop:scale(20), gap:30}}>
+
+        {isEnabled &&
+          <TouchableOpacity activeOpacity={0.5} onPress={authenticateWithBiometrics}>
+
+            <View style={{ marginTop: scale(30), justifyContent: 'center', alignItems: 'center' }}>
+              <Icon2 name="fingerprint" size={scale(50)} color="#f17a28" />
+              <Text style={{ marginTop: scale(5), color: 'black', fontWeight: 500, fontSize: scale(14) }}>Fingerprint</Text>
+            </View>
+
+          </TouchableOpacity>}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        {/* <View style={{textAlign:'center', alignItems:'center', justifyContent:'center', flexDirection:'row', marginTop:scale(20), gap:30}}>
                 <TouchableOpacity activeOpacity={0.5}>
                 <Image source={{uri:'data:image/png;base64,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'}} style={{width:40, height:40}}/>
 
@@ -352,32 +516,35 @@ isChecked={isSelected}
                     
                     </TouchableOpacity>
          
-              </View>
+              </View> */}
 
-              <View style={{display:'flex', marginTop:scale(30), flexDirection:'row', justifyContent:'center', alignItems:'center', gap:10}}>
-              <Text style={{color:'black', fontSize:scale(11), fontWeight:700, textAlign:'center',}}> Don't Have an Account?</Text> 
+        <View style={{ display: 'flex', marginTop: !isEnabled ? scale(120) : scale(40), marginBottom: scale(20), flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10 }}>
+          <Text style={{ color: 'black', fontSize: scale(11), fontWeight: 700, textAlign: 'center', }}> Don't Have an Account?</Text>
 
-                <TouchableOpacity onPress={()=>navigation.navigate('SignUp')}>
-                  <Text style={{color:'#f17a28', fontSize:scale(12),  fontWeight:700}}>Sign Up</Text>
-                </TouchableOpacity> 
-    
+          <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
+            <Text style={{ color: '#f17a28', fontSize: scale(12), fontWeight: 700 }}>Sign Up</Text>
+          </TouchableOpacity>
 
-              </View>
 
-             
-
-  
-    
-        </ScrollView>
+        </View>
 
 
 
 
 
+      </ScrollView>
 
-      </View>
 
-    )
+      <View style={{ height: scale(40), backgroundColor: 'white' }}></View>
+
+
+
+
+
+
+    </View>
+
+  )
 }
 
 
@@ -388,80 +555,80 @@ export default Login
 
 const styles = StyleSheet.create({
 
-   
-    
-  btn2:{
-    height:scale(45),
-    marginLeft:scale(20),
-    width:scale(250),
-    backgroundColor:'#3b3b3b',
-    marginTop:scale(15),
-    borderRadius:10,
-    justifyContent:'center',
-    alignItems:'center',
-    elevation:20
-    
 
-},
 
-    
-    btn:{
-        height:scale(45),
-        width:scale(300),
-        backgroundColor:'#f17a28',
-        marginTop:scale(25),
-        borderRadius:50,
-        display:'flex',
-        justifyContent:'center',
-        alignItems:'center',
-      // elevation:5
-      marginBottom:scale(20)
-        
+  btn2: {
+    height: scale(45),
+    marginLeft: scale(20),
+    width: scale(250),
+    backgroundColor: '#3b3b3b',
+    marginTop: scale(15),
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 20
 
-    },
 
-    input: {
-        height: scale(40),
-        margin:scale(12),
-        padding: 10,
-        width:scale(310),
-        borderRadius:10,
-        borderWidth: 0.6,
-        backgroundColor:'#F2F3F5',
-        elevation:10,
-        borderColor:'gray'
-     
+  },
 
-      },
 
-      ErrorInput: {
-        height: 40,
-        margin: 12,
-        borderWidth: 1,
-        padding: 10,
-        borderRadius:10,
-        borderColor:'red'
-     
+  btn: {
+    height: scale(45),
+    width: scale(300),
+    backgroundColor: '#f17a28',
+    marginTop: scale(25),
+    borderRadius: 50,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
 
-      },
+    marginBottom: scale(20)
 
-    svgCurve: {
-        position: 'absolute',
-        width: Dimensions.get('window').width
-      },
 
-    
- container: {
+  },
+
+  input: {
+    height: scale(40),
+    margin: scale(12),
+    padding: 10,
+    width: scale(310),
+    borderRadius: 10,
+    borderWidth: 0.6,
+    backgroundColor: '#F2F3F5',
+    elevation: 10,
+    borderColor: 'gray'
+
+
+  },
+
+  ErrorInput: {
+    height: 40,
+    margin: 12,
+    borderWidth: 1,
+    padding: 10,
+    borderRadius: 10,
+    borderColor: 'red'
+
+
+  },
+
+  svgCurve: {
+    position: 'absolute',
+    width: Dimensions.get('window').width
+  },
+
+
+  container: {
     flex: 1,
     backgroundColor: '#fff',
-    
+
   },
   headerContainer: {
     marginTop: scale(30),
     marginHorizontal: 10,
-    paddingHorizontal:5
+    paddingHorizontal: 5
 
-   
+
   },
 
 

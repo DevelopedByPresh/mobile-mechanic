@@ -12,6 +12,15 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
+
+     "plugins": [
+          [
+            "expo-local-authentication",
+            {
+              "faceIDPermission": "Allow Mobile Mechanic to use Face ID for quick login."
+            }
+          ]
+        ],
   
 
     "android": {
