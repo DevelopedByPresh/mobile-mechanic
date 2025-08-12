@@ -72,6 +72,9 @@ const InstantServices = () => {
 
     const mechanics = useSelector((state)=>state?.instant?.mechanics)
 
+
+
+
  
 
 

@@ -11,13 +11,14 @@ import SendEmailSlice from "./slice/sendEmailSlice"
 import ResendOTPSlice from "./slice/resendOTPSlice"
 import RegisterMechanicSlice from "./slice/RegisterMechanicSlice"
 import RegisterCarOwnerSlice from "./slice/RegisterCarOwnerSlice"
+import  GoogleSignInSlice  from "./slice/GoogleSignInSlice";
 
 
 
 
 const store = configureStore({
     reducer:{
-
+        GoogleAuth :GoogleSignInSlice,
         registerCarOwner:RegisterCarOwnerSlice,
         registerMechanic:RegisterMechanicSlice,
         resendOTP:ResendOTPSlice,

@@ -350,7 +350,7 @@ const CarOwnerSettings = () => {
                     <View style={{flexDirection:'row', gap:15,  alignItems:'center',}}>
                            <Icon name="shield-key-outline" color="#1E675E" size={scale(17)}/>
                           <View>
-                            <Text style={{fontWeight:600, fontSize:scale(10)}}>Enable fingerprint Login</Text>
+                            <Text style={{fontWeight:600, fontSize:scale(10)}}>{isEnabled ? 'Disable fingerprint Login' : 'Enable FingerPrint Login'}</Text>
                             <Text style={{fontWeight:300, fontSize:scale(8), marginTop:scale(2)}}>Enable for faster login and Improved Security</Text>
                           </View>
 

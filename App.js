@@ -25,6 +25,7 @@ import VerifyEmail from './screens/Auth/verifyEmail';
 import CreateNewPassword from "./screens/Auth/createNewPassword"
 import SelectUser from './screens/selectUser';
 import CreateProfile from "./screens/create-profile"
+import ChatScreen from './screens/Chat';
 
 // Car Owner
 import CarOwnerDashbaord from "./screens/Car-Owner/Car-OwnerDashboard"
@@ -214,7 +215,13 @@ export default  function App() {
         <Stack.Screen name="MechanicProfileStep2" component={MechanicProfileStep2}  />  
         <Stack.Screen name="MechanicProfile" component={MechanicProfile}  />  
         <Stack.Screen name="MechanicEditProfile" component={MechanicEditProfile}  />  
-        <Stack.Screen name="MechanicSettings" component={MechanicSettings}  />  
+        <Stack.Screen name="MechanicSettings" component={MechanicSettings}  />
+
+
+
+
+
+        <Stack.Screen name="ChatScreen" component={ChatScreen}  />  
 
         
        

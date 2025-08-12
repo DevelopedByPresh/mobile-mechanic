@@ -45,6 +45,8 @@ const MechanicDetails = ({route})=>{
 
   const item = route.params
 
+ 
+
 
      
 
@@ -217,8 +219,20 @@ const MechanicDetails = ({route})=>{
 
         <View style={{flexDirection:'row', alignItems:'center', justifyContent:'center', gap:scale(15)}}>
 
+     
         <Icon2 name="call" size={scale(13)} style={{backgroundColor:'whitesmoke', padding:scale(6), borderRadius:50, color:'#f17a28'}}/>
+   
+
+
+
+         <TouchableOpacity onPress={()=>navigation.navigate('ChatScreen',item)} >
         <Icon name="message" size={scale(13)} style={{backgroundColor:'whitesmoke', padding:scale(6), borderRadius:50, color:'#f17a28'}}/>
+
+
+         </TouchableOpacity>
+
+         
+
         </View>
 
 

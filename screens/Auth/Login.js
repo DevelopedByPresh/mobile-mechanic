@@ -74,6 +74,7 @@ const Login = () => {
         if (storedCredentials) {
           const parsedCredentials = JSON.parse(storedCredentials);
           setCredentials(parsedCredentials)
+          console.log(credentials)
 
 
           // console.log('Auto-logging in with:', parsedCredentials);
@@ -107,7 +108,7 @@ const Login = () => {
     if (hasHardware && isEnrolled) {
       const result = await LocalAuthentication.authenticateAsync({
         promptMessage: 'Authenticate to log in',
-        //  fallbackLabel: 'Enter Password', // Optional: provides a fallback option
+       
       });
 
       if (result.success) {
@@ -115,13 +116,15 @@ const Login = () => {
         // const { email, password } = await getCredentials();
         dispatch(LoginUser(credentials))
 
-
-        // Perform your login logic with email and password
       } else {
         // Biometric authentication failed or user cancelled
       }
     } else {
-      // Biometrics not available or not enrolled, prompt for traditional login
+       Alert.alert(
+        "Biometrics Not Supported!",
+        "Your devices does not support Biometrics",
+        [{ text: "Okay" }]
+      );
     }
   }
 
@@ -203,7 +206,7 @@ const Login = () => {
 
     if (message && role === 'Car Owner') {
       dispatch(ClearMessage())
-      navigation.navigate('CarOwnerDashbaord')
+       navigation.navigate('CarOwnerDashbaord')
       AsyncStorage.setItem('LoginEmail', email)
 
 
@@ -416,29 +419,8 @@ isChecked={isSelected}
 
         <View style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
 
-          {loading ?
 
-          <TouchableOpacity activeOpacity={0.8} >
-            <View style={{
-              height: scale(45),
-              width: scale(300),
-              backgroundColor: loading ? 'gray' : '#f17a28',
-              marginTop: scale(25),
-              borderRadius: 50,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-
-              marginBottom: scale(20)
-            }}>
-              <Text style={{ fontSize: scale(17), fontWeight: 700, color: 'white' }}>{loading ? <Text style={{color:'whitesmoke', fontSize:scale(14)}}> <ActivityIndicator size="small" color="white" />  Loading </Text>   : 'Login'}</Text>
-            </View>
-          </TouchableOpacity>:
-
-
-
-
-             <TouchableOpacity activeOpacity={0.8} onPress={HandleSubmit}>
+          <TouchableOpacity activeOpacity={0.8} onPress={HandleSubmit} >
             <View style={{
               height: scale(45),
               width: scale(300),
@@ -451,21 +433,17 @@ isChecked={isSelected}
 
               marginBottom: scale(20)
             }}>
-              <Text style={{ fontSize: scale(17), fontWeight: 700, color: 'white' }}>Log in</Text>
+              <Text style={{ fontSize: scale(17), fontWeight: 700, color: 'white' }}>{loading ?  <ActivityIndicator size="small" color="white" />    : 'Login'}</Text>
             </View>
-          </TouchableOpacity>}
+          </TouchableOpacity>
+
+
+
+
 
         </View>
 
 
-
-
-
-        {/* <TouchableOpacity activeOpacity={0.7}   onPress={()=>navigation.navigate('MechanicDashboard')}>
-            <View style={styles.btn}>
-                <Text style={{fontSize:22, fontWeight:400, color:'white'}}>{ loading ? <ActivityIndicator size="large" color="white" /> : 'Login'}</Text>
-              </View>
-              </TouchableOpacity>          */}
 
         {isEnabled &&
 

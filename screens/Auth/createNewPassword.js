@@ -170,10 +170,14 @@ const Success = ()=>{
           <StatusBar style='dark'  />
 
 
+              <View style={{zIndex: 999,}}>
+
+             
             {error || confirmError || OtpError || inputError ? <Toast /> : ""  }
 
 
              {message ? <Toast /> : ""  }
+              </View>
      
 
 
@@ -182,7 +186,7 @@ const Success = ()=>{
 <ScrollView showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
 
 
-            <View style={{display:'flex', justifyContent:'center', marginTop:scale(80), alignItems:'center', width:screenWidth -40, alignSelf:'center'}}>
+            <View style={{display:'flex', justifyContent:'center', marginTop:scale(30), alignItems:'center', width:screenWidth -40, alignSelf:'center'}}>
 
                 
   <Image source={require('../../images/ForgotPassword.png')} style={{width:scale(50), height:scale(50)}}/>
@@ -247,7 +251,7 @@ const Success = ()=>{
         </View>
 
       
-              <View style={{marginTop:scale(20)}}>
+              <View style={{marginTop:scale(40)}}>
                   <Text style={{marginLeft:scale(13), fontWeight:400, fontSize:scale(9)}}> Confirm New Paswword</Text>
               <TextInput
               type="password"
@@ -266,7 +270,7 @@ const Success = ()=>{
               </View>
 
 
-  <View style={{display:'flex', justifyContent:'center', alignItems:'center', width:screenWidth -40, alignSelf:'center'}}>
+  <View style={{display:'flex', justifyContent:'center', marginTop:scale(80), marginBottom:scale(20), alignItems:'center',  alignSelf:'center'}}>
   
   
          
@@ -278,8 +282,7 @@ const Success = ()=>{
                 </View>
 
 
-                <View></View>
-                <View></View>
+              
 
 
        

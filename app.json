@@ -12,64 +12,69 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
+    "plugins": [
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Mobile Mechanic to use Face ID for quick login."
+        }
+      ],
 
-     "plugins": [
-          [
-            "expo-local-authentication",
-            {
-              "faceIDPermission": "Allow Mobile Mechanic to use Face ID for quick login."
-            }
-          ]
-        ],
-  
+         [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Mobile Mechanic to access your microphone for recording audio messages."
+        }
+      ]
+    ],
 
+    
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.presh1999.mobileMech"
+      "package": "com.presh1999.mobileMech",
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "extra": {
-      "eas": {
-        "projectId": "8665c36c-2523-47e7-ba8e-123241b42bd4"
-      }
- 
-    },
-
     "expo": {
       "android": {
         "permissions": [
           "ACCESS_FINE_LOCATION",
           "ACCESS_COARSE_LOCATION",
-          "ACCESS_BACKGROUND_LOCATION" 
+          "ACCESS_BACKGROUND_LOCATION"
         ]
       },
-        "plugins": ["react-native-maps"]
+      "plugins": [
+        "react-native-maps"
+      ]
     },
-    
-      "ios": {
-        "usesIPhoneExclusiveFonts": false,
-        "infoPlist": {
-          "NSLocationWhenInUseUsageDescription": "This app needs access to your location when the app is in use.", 
-          "NSLocationAlwaysUsageDescription": "This app needs access to your location always, even in the background."
-        },
-         "supportsTablet": true
+    "ios": {
+      "usesIPhoneExclusiveFonts": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "This app needs access to your location when the app is in use.",
+        "NSLocationAlwaysUsageDescription": "This app needs access to your location always, even in the background."
       },
-    
-
-
-
-
-
+      "supportsTablet": true
+    },
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/8665c36c-2523-47e7-ba8e-123241b42bd4"
+      "url": "https://u.expo.dev/6f7951b0-9628-4a9e-a39c-d7f50b3c43b9"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "6f7951b0-9628-4a9e-a39c-d7f50b3c43b9"
+      }
     }
   }
 }
