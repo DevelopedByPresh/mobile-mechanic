@@ -1,31 +1,20 @@
 import { GiftedChat, Time, Message, Composer, } from 'react-native-gifted-chat';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import { View, Animated, TouchableWithoutFeedback, Keyboard, KeyboardAvoidingView, Pressable, Platform, Alert, Button, ImageBackground, Modal, ActivityIndicator, Text, Image, TouchableOpacity, TextInput, Dimensions, ScrollView, SafeAreaView, StyleSheet } from "react-native"
 import { StatusBar } from 'expo-status-bar';
 import { Bubble, InputToolbar, Send } from 'react-native-gifted-chat';
 import Icon1 from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
-import { Audio } from 'expo-audio';
 import * as FileSystem from 'expo-file-system';
+import { Audio } from 'expo-av';
+
 
 import * as Permissions from 'expo-permissions'
 import * as ImagePicker from 'expo-image-picker';
 
+
 import { Ionicons } from '@expo/vector-icons';
-
-
-
-import {
-  useAudioRecorder,
-  AudioModule,
-  RecordingPresets,
-  setAudioModeAsync,
-  useAudioRecorderState,
-} from 'expo-audio';
-
-
-
 
 
 import { scale, verticalScale, } from 'react-native-size-matters'
@@ -60,17 +49,15 @@ const ChatScreen = ({ route }) => {
   const navigation = useNavigation()
   const [messages, setMessages] = useState([]);
 
+
   const [recording, setRecording] = useState(null);
+  const [isRecording, setIsRecording] = useState(false);
   const [sound, setSound] = useState(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [permissionResponse, requestPermission] = Permissions.usePermissions(Permissions.AUDIO_RECORDING);
-
-  const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
-  const recorderState = useAudioRecorderState(audioRecorder);
-  ;
 
   const [userId, setUserId] = useState('')
-  const participantId = item?._id; // Assuming you pass recipientId via navigation
+  const participantId = item?._id;
+  const socketRef = useRef(null);
 
 
   const socket = io(`https://be-mobile-mech.fly.dev/api/chat?userId=${userId}`);
@@ -85,22 +72,52 @@ const ChatScreen = ({ route }) => {
   }, []);
 
 
+  useEffect(() => {
+    return () => {
+      // Cleanup sound when ChatScreen unmounts
+      if (sound) {
+        sound.unloadAsync();
+      }
+    };
+  }, [sound]);
 
 
 
-
-
-  const GetMyId = async () => {
-
-    const value = await AsyncStorage.getItem('userID')
-    setUserId(value)
-
-  }
 
   useEffect(() => {
-    GetMyId()
-  }, [])
+    // Fetch userId from AsyncStorage or wherever
+    const fetchUserId = async () => {
+      const value = await AsyncStorage.getItem('userID');
+      setUserId(value);
+    };
+    fetchUserId();
+  }, []);
 
+
+
+  useEffect(() => {
+    if (!userId) return; // wait for userId to be set
+
+    // Initialize socket once userId is ready
+    socketRef.current = io(`https://be-mobile-mech.fly.dev/api/chat?userId=${userId}`);
+
+    // Join the room
+    socketRef.current.emit('join_room', { userId, participantId: item._id });
+
+    // Listen for incoming messages
+    socketRef.current.on('receive_message', (message) => {
+      setMessages(prev => GiftedChat.append(prev, message));
+    });
+
+    // Cleanup on unmount
+    return () => {
+      if (socketRef.current) {
+        socketRef.current.off('receive_message');
+        socketRef.current.disconnect();
+        socketRef.current = null;
+      }
+    };
+  }, [userId]);
 
 
 
@@ -120,108 +137,160 @@ const ChatScreen = ({ route }) => {
 
 
 
-
   const onSend = (newMessages = []) => {
-    setMessages(previousMessages => GiftedChat.append(previousMessages, newMessages));
-    // Emit message to the server
-    socket.emit('send_message', {
-      message: newMessages[0],
-      senderId: userId,
-      participantId
-    });
-  };
-
-
-
-
-
-
-
-
-  //   const startRecording = async () => {
-
-  //   try {
-  //     if (recording) {
-  //       await recording.stopAndUnloadAsync();
-  //     }
-  //     const newRecording = new Audio.Recording();
-  //     await newRecording.prepareToRecordAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-  //     await newRecording.startAsync();
-  //     setRecording(newRecording);
-  //   } catch (err) {
-  //     console.error('Failed to start recording', err);
-  //   }
-  // };
-
-
-
-  const startRecording = async () => {
-    try {
-      const status = await AudioModule.requestRecordingPermissionsAsync();
-      // if (!status.granted) {
-      //   Alert.alert('Permission to access microphone was denied');
-      //   return;
-      // }
-
-      setAudioModeAsync({
-        playsInSilentMode: true,
-        allowsRecording: true,
+    setMessages(prev => GiftedChat.append(prev, newMessages));
+    if (socketRef.current) {
+      socketRef.current.emit('send_message', {
+        message: newMessages[0],
+        senderId: userId,
+        participantId: item._id,
       });
-
-      await audioRecorder.prepareToRecordAsync();
-      audioRecorder.record();
-
-      // const { recording } = await Audio.Recording.createAsync(
-      //   Audio.RecordingOptionsPresets.HIGH_QUALITY
-      // );
-      setRecording(audioRecorder.uri);
-      //  setIsRecording(true);
-    } catch (err) {
-      console.error('Failed to start recording', err);
     }
   };
 
 
 
 
-  //   const stopRecording = async () => {
-  //   try {
-  //     if (recording) {
-  //       await recording.stopAndUnloadAsync();
-  //       const uri = recording.getURI();
-  //       setRecording(null);
-  //       onSend([{
-  //         _id: Math.random().toString(),
-  //         createdAt: new Date(),
-  //         user: { _id: 1, name: 'User' },
-  //         audio: uri, // Custom audio prop
-  //       }]);
-  //     }
-  //   } catch (err) {
-  //     console.error('Failed to stop recording', err);
-  //   }
-  // };
 
+
+
+
+
+  const startRecording = async () => {
+    try {
+      if (isRecording) {
+        console.warn('Already recording');
+        return;
+      }
+
+      const { status } = await Audio.getPermissionsAsync();
+      if (status !== 'granted') {
+        const { status: newStatus } = await Audio.requestPermissionsAsync();
+        if (newStatus !== 'granted') {
+          Alert.alert('Permission to access microphone was denied');
+          return;
+        }
+      }
+
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+        //  interruptionModeIOS: Audio.INTERRUPTION_MODE_IOS_DO_NOT_MIX,
+        shouldDuckAndroid: true,
+        //  interruptionModeAndroid: Audio.INTERRUPTION_MODE_ANDROID_DO_NOT_MIX,
+      });
+
+      // If a previous recording exists but not released, unload it
+      if (recording) {
+        await recording.stopAndUnloadAsync();
+        setRecording(null);
+      }
+
+      const newRecording = new Audio.Recording();
+
+      await newRecording.prepareToRecordAsync(Audio.RECORDING_OPTIONS_PRESET_HIGH_QUALITY);
+      await newRecording.startAsync();
+
+      setRecording(newRecording);
+      setIsRecording(true);
+      console.log('Recording started');
+    } catch (error) {
+      console.error('Failed to start recording:', error);
+      setIsRecording(false);
+      setRecording(null); // reset on error
+    }
+  };
 
 
 
 
   const stopRecording = async () => {
-    await audioRecorder.stop();
-    console.log(audioRecorder.uri)
-    // Send the audio message
-    onSend([
-      {
-        _id: Math.random().toString(),
-        createdAt: new Date(),
-        user: {
-          _id: userId,
-          name: item?.firstName,
+    try {
+      if (!recording) {
+        console.warn('No recording to stop');
+        return;
+      }
+
+      await recording.stopAndUnloadAsync();
+      const uri = recording.getURI();
+
+      setIsRecording(false);
+      setRecording(null); // release
+
+      if (!uri) {
+        console.warn('No URI found after recording');
+        return;
+      }
+
+      console.log('Recording stopped. URI:', uri);
+
+      onSend([
+        {
+          _id: Math.random().toString(),
+          createdAt: new Date(),
+          user: {
+            _id: userId,
+            name: item?.firstName,
+          },
+          audio: uri,
+          text: '',
         },
-        audio: audioRecorder.uri, // Attach the audio URI
-      },
-    ]);
+      ]);
+    } catch (error) {
+      console.error('Failed to stop recording:', error);
+      setIsRecording(false);
+      setRecording(null);
+    }
   };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  const onPlayPauseAudio = async (audioUri) => {
+    try {
+      if (sound) {
+        await sound.stopAsync();
+        await sound.unloadAsync();
+        setSound(null);
+        setIsPlayingAudio(false);
+        return;
+      }
+
+      const { sound: playbackObj } = await Audio.Sound.createAsync(
+        { uri: audioUri },
+        { shouldPlay: true },
+        (status) => {
+          if (status.didJustFinish) {
+            setIsPlayingAudio(false);
+            playbackObj.unloadAsync();
+            setSound(null);
+          }
+        }
+      );
+
+      setSound(playbackObj);
+      setIsPlayingAudio(true);
+    } catch (error) {
+      console.error('Error playing audio:', error);
+    }
+  };
+
+
+
+
+
+
 
 
 
@@ -237,7 +306,10 @@ const ChatScreen = ({ route }) => {
       onSend([{
         _id: Math.random().toString(),
         createdAt: new Date(),
-        user: { _id: 1, name: 'User' },
+        user: {
+          _id: userId,
+          name: item?.firstName,
+        },
         image: result.assets[0].uri,
       }]);
     }
@@ -246,52 +318,131 @@ const ChatScreen = ({ route }) => {
 
 
 
-  const playAudio = async (uri) => {
-    if (sound) {
-      await sound.unloadAsync();
-      setSound(null);
-      setIsPlayingAudio(false);
-    }
-    const { sound: newSound } = await Audio.Sound.createAsync(
-      { uri },
-      { shouldPlay: true },
-      status => {
-        if (status.didJustFinish) {
-          setIsPlayingAudio(false);
-          newSound.unloadAsync();
-          setSound(null);
-        }
-      }
-    );
-    setSound(newSound);
-    setIsPlayingAudio(true);
-  };
 
 
 
-  const renderBubble = (props) => {
-    if (props.currentMessage.audio) {
+
+
+  const renderBubble = (props) => (
+    <Bubble
+      {...props}
+      wrapperStyle={{
+        left: {
+          backgroundColor: '#f0f0f0',
+          marginLeft: 8,
+          marginRight: 40,  // Creates space on the right for LEFT-side messages
+        },
+        right: {
+          backgroundColor: '#f17a28',
+          marginRight: 2,
+          marginLeft: 40,   // Creates space on the left for RIGHT-side messages
+        },
+      }}
+    />
+  );
+
+
+
+  // const renderBubble = (props) => {
+  //   const { currentMessage, position } = props;
+  //   const playingThisAudio = isPlayingAudio && sound?._uri === currentMessage.audio;
+
+  //   return (
+  //     <Bubble
+  //       {...props}
+  //       wrapperStyle={{
+  //         left: {
+  //           backgroundColor: '#fff',
+  //           marginLeft: 10,
+  //           marginRight: 60,
+  //           borderTopLeftRadius: 16,
+  //           borderTopRightRadius: 16,
+  //           borderBottomRightRadius: 16,
+  //           borderBottomLeftRadius: 0,
+  //           padding: 8,
+  //         },
+  //         right: {
+  //           backgroundColor: '#dcf8c6',
+  //           marginRight: 10,
+  //           marginLeft: 60,
+  //           borderTopLeftRadius: 16,
+  //           borderTopRightRadius: 16,
+  //           borderBottomLeftRadius: 16,
+  //           borderBottomRightRadius: 0,
+  //           padding: 8,
+  //         },
+  //       }}
+  //       textStyle={{
+  //         left: { color: '#000', fontSize: 14 },
+  //         right: { color: '#000', fontSize: 14 },
+  //       }}
+  //     >
+  //       {currentMessage.audio && (
+  //         <TouchableOpacity
+  //           onPress={() => onPlayPauseAudio(currentMessage.audio)}
+  //           style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 4 }}
+  //         >
+  //           <Ionicons
+  //             name={playingThisAudio ? 'pause-circle' : 'play-circle'}
+  //             size={24}
+  //             color={position === 'left' ? '#333' : '#075e54'}
+  //           />
+  //           <Text style={{
+  //             marginLeft: 8,
+  //             color: position === 'left' ? '#333' : '#075e54',
+  //             fontSize: 14
+  //           }}>
+  //             {playingThisAudio ? 'Playing...' : 'Play Audio'}
+  //           </Text>
+  //         </TouchableOpacity>
+  //       )}
+  //     </Bubble>
+  //   );
+  // };
+
+
+
+
+
+
+
+
+  const renderMessage = (props) => {
+    const { currentMessage } = props;
+
+    if (currentMessage.audio) {
+      const isPlaying = isPlayingAudio && sound?._uri === currentMessage.audio;
+
       return (
-        <Bubble
-          {...props}
-          wrapperStyle={{
-            left: { backgroundColor: '#f0f0f0' },
-            right: { backgroundColor: '#f17a28' },
-          }}
-        >
-          <TouchableOpacity onPress={() => playAudio(props.currentMessage.audio)}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', padding: 8 }}>
-              <Ionicons name={isPlayingAudio && sound?.getURI() === props.currentMessage.audio ? "pause-circle" : "play-circle"} size={24} color={props.position === 'left' ? '#333' : '#fff'} />
-              <Text style={{ marginLeft: 8, color: props.position === 'left' ? '#333' : '#fff' }}>
-                {isPlayingAudio && sound?.getURI() === props.currentMessage.audio ? 'Playing...' : 'Play Audio'}
-              </Text>
-            </View>
+        <View style={{
+          padding: 10,
+          backgroundColor: currentMessage.user._id === userId ? '#f17a28' : '#e0e0e0',
+          borderRadius: 10,
+          marginVertical: 5,
+          alignSelf: currentMessage.user._id === userId ? 'flex-end' : 'flex-start',
+          maxWidth: '80%',
+        }}>
+          <TouchableOpacity onPress={() => onPlayPauseAudio(currentMessage.audio)} style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Ionicons
+              name={isPlaying ? 'pause-circle' : 'play-circle'}
+              size={28}
+              color={currentMessage.user._id === userId ? '#fff' : '#333'}
+            />
+            <Text style={{ marginLeft: 10, color: currentMessage.user._id === userId ? '#fff' : '#000' }}>
+              {isPlaying ? 'Playing...' : 'Play Audio'}
+            </Text>
           </TouchableOpacity>
-        </Bubble>
+        </View>
       );
     }
-    return <Bubble {...props} />;
+
+    return <Message {...props} />;
   };
+
+
+
+
+
 
 
 
@@ -301,13 +452,26 @@ const ChatScreen = ({ route }) => {
       <TouchableOpacity onPress={pickImage} style={{ marginRight: 10 }}>
         <Ionicons name="image" size={scale(25)} color="#f17a28" />
       </TouchableOpacity>
-      {/* <TouchableOpacity
-        onPressIn={startRecording}
-        onPressOut={stopRecording}
+
+
+
+      <TouchableOpacity
+        onPress={async () => {
+          if (isRecording) {
+            await stopRecording();
+          } else {
+            await startRecording();
+          }
+        }}
         style={{ marginRight: 10 }}
       >
-        <Ionicons name="mic" size={24} color={recording ? '#f17a28' : '#333'} />
-      </TouchableOpacity> */}
+        <Ionicons
+          name={isRecording ? 'stop-circle' : 'mic'}
+          size={scale(25)}
+          color={isRecording ? 'red' : '#333'}
+        />
+      </TouchableOpacity>
+
     </View>
   );
 
@@ -385,10 +549,10 @@ const ChatScreen = ({ route }) => {
       <GiftedChat
         messages={messages}
         onSend={onSend}
-        user={{ _id: 1 }}
+        user={{ _id: userId }}
         renderBubble={renderBubble}
         renderActions={renderActions}
-        renderMessageAudio={() => null}
+        renderMessage={renderMessage}
       />
 
 
