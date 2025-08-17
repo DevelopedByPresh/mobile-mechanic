@@ -43,6 +43,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { useFocusEffect } from '@react-navigation/native';
+
 
 
 
@@ -75,7 +77,6 @@ const CarOwnerDashbaord = () => {
 
 
 
-  const [modalVisible, setModalVisible] = useState(true);
   const linePosition = useRef(new Animated.Value(-1)).current;
   const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width)
 
@@ -84,45 +85,20 @@ const CarOwnerDashbaord = () => {
 
 
   const [location, setLocation] = useState([])
+  const [addressText, setAddressText] = useState('');
+
   const [status, requestPermission] = Location.useBackgroundPermissions();
 
-    const [markers, setMarkers] = useState([]);
-
- 
-  
-    useEffect(() => {
-      // Simulate fetching marker data
-      const fetchMarkers = async () => {
-        // Replace this with your actual data fetching logic
-        await new Promise(resolve => setTimeout(resolve, 1000));  
+  const [markers, setMarkers] = useState([]);
 
 
 
-                setMarkers([
-           { id:"1", coordinate: { latitude: location?.coords?.latitude || 4.987656,    longitude: location?.coords?.longitude || 7.1199548,  } },
-        ]); 
 
-
-       
-      };
-  
-      fetchMarkers();
-    }, []);
-  
-    useEffect(() => {
-      if (markers.length > 0 && mapRef.current) {
-        mapRef.current.fitToSuppliedMarkers(
-          markers.map(marker => marker.id),
-          {
-            animated: true,
-            edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
-          }
-        );
-      }
-    }, [markers]);
-  
-  
-
+  useFocusEffect(
+    useCallback(() => {
+      RequestPermission();
+    }, [])
+  );
 
 
 
@@ -137,18 +113,47 @@ const CarOwnerDashbaord = () => {
 
   async function RequestPermission() {
     const { status } = await Location.requestForegroundPermissionsAsync();
+
     if (status === 'granted') {
       let location = await Location.getCurrentPositionAsync({});
       setLocation(location);
+
+
+      const [place] = await Location.reverseGeocodeAsync(location.coords);
+
+      const address = `${place.name || ''}, ${place.street || ''}, ${place.city || ''}`;
+      setAddressText(address);
+
+      setMarkers([
+        {
+          id: "1",
+          coordinate: {
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          },
+          title: address || "Current Location",
+        },
+      ]);
+
+      // Animate map to location
+      if (mapRef.current) {
+        mapRef.current.animateToRegion(
+          {
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+            latitudeDelta: 0.005,
+            longitudeDelta: 0.005,
+          },
+          1000
+        );
+      }
 
       return true;
     } else {
       Alert.alert(
         "Location permission denied!",
-        "This app requires Location  permission.",
-        [{ text: "Okay" }
-
-        ]
+        "This app requires Location permission.",
+        [{ text: "Okay" }]
       );
       return false;
     }
@@ -159,35 +164,6 @@ const CarOwnerDashbaord = () => {
 
 
 
-
-
-  useEffect(() => {
-
-    RequestPermission();
-
-
-
-  }, [])
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // variables
   const data = useMemo(
     () =>
       Array(50)
@@ -316,69 +292,69 @@ const CarOwnerDashbaord = () => {
           </TouchableOpacity>
 
 
-               <TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate('CarOwnerProfile')}>
+          <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('CarOwnerProfile')}>
 
-                   <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon2 name="person" size={scale(15)} color='white' />
-            <Text style={{ fontWeight:600, color: 'white', fontSize: scale(13) }}>Profile</Text>
+            <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Icon2 name="person" size={scale(15)} color='white' />
+              <Text style={{ fontWeight: 600, color: 'white', fontSize: scale(13) }}>Profile</Text>
 
-          </View>
+            </View>
 
-               </TouchableOpacity>
-       
+          </TouchableOpacity>
 
 
-            <TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate('CarOwnerSettings')}>
 
-                   <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon2 name="settings" size={scale(15)} color='white' />
-            <Text style={{ fontWeight: 600, color: 'white', fontSize: scale(13) }}>Settings</Text>
+          <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('CarOwnerSettings')}>
 
-          </View>
+            <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Icon2 name="settings" size={scale(15)} color='white' />
+              <Text style={{ fontWeight: 600, color: 'white', fontSize: scale(13) }}>Settings</Text>
 
-               </TouchableOpacity>
+            </View>
+
+          </TouchableOpacity>
 
 
           <TouchableOpacity activeOpacity={0.6}>
-             <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon4 name="question-circle" size={scale(15)} color='white' />
-            <Text style={{ fontWeight:600, color: 'white', fontSize: scale(13) }}>FAQ</Text>
+            <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Icon4 name="question-circle" size={scale(15)} color='white' />
+              <Text style={{ fontWeight: 600, color: 'white', fontSize: scale(13) }}>FAQ</Text>
 
-          </View>
+            </View>
 
           </TouchableOpacity>
-         
-
-
-               <TouchableOpacity activeOpacity={0.6}>
-                 <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon4 name="hands-helping" size={scale(15)} color='white' />
-            <Text style={{ fontWeight:600, color: 'white', fontSize: scale(13) }}>Help</Text>
-
-          </View>
-
-               </TouchableOpacity>
-         
 
 
 
-         <TouchableOpacity activeOpacity={0.6}>
+          <TouchableOpacity activeOpacity={0.6}>
+            <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Icon4 name="hands-helping" size={scale(15)} color='white' />
+              <Text style={{ fontWeight: 600, color: 'white', fontSize: scale(13) }}>Help</Text>
 
-              <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon4 name="thumbs-up" size={scale(15)} color='white' />
-            <Text style={{ fontWeight: 600, color: 'white', fontSize: scale(13) }}>Rate Us</Text>
+            </View>
 
-          </View>
+          </TouchableOpacity>
 
 
-         </TouchableOpacity>
-      
+
+
+          <TouchableOpacity activeOpacity={0.6}>
+
+            <View style={{ marginTop: scale(25), flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Icon4 name="thumbs-up" size={scale(15)} color='white' />
+              <Text style={{ fontWeight: 600, color: 'white', fontSize: scale(13) }}>Rate Us</Text>
+
+            </View>
+
+
+          </TouchableOpacity>
+
 
 
 
           <TouchableOpacity activeOpacity={0.5} onPress={Logout}>
             <View style={{ marginTop: scale(100), flexDirection: 'row', alignItems: 'center', gap: scale(10) }} >
-              <Icon3 name="logout" size={15} color='white'  />
+              <Icon3 name="logout" size={15} color='white' />
               <Text style={{ fontWeight: 600, fontSize: scale(13), color: 'white' }} >Logout</Text>
             </View>
           </TouchableOpacity>
@@ -414,142 +390,68 @@ const CarOwnerDashbaord = () => {
       <TouchableWithoutFeedback onPress={CloseDrawer}>
 
 
-          <MenuDrawer
-            open={openDrawer}
-            position={'left'}
-            drawerContent={drawerContent()}
-            drawerPercentage={scale(60)}
-            animationTime={250}
-            overlay={true}
-            opacity={0.1}
-          >
+        <MenuDrawer
+          open={openDrawer}
+          position={'left'}
+          drawerContent={drawerContent()}
+          drawerPercentage={scale(60)}
+          animationTime={250}
+          overlay={true}
+          opacity={0.1}
+        >
 
 
-            <View style={{ position: 'absolute', zIndex: 999, }}>
+          <View style={{ position: 'absolute', zIndex: 999, }}>
 
-              <View style={{ flexDirection: 'row', gap: scale(250), justifyContent: 'space-between', paddingHorizontal: scale(20), marginTop: scale(35) }}>
-                <Icon name="menu" size={scale(20)} onPress={toggleDrawer} backgroundColor='#f17a28' style={{ borderRadius: 50, color: 'white', padding: scale(5) }} />
-                <Icon name="bell-outline" size={scale(20)} backgroundColor='white' style={{ borderRadius: 50, color: '#f17a28', padding: scale(5) }} onPress={() => navigation.navigate('CarOwnerNotification')} />
-
-              </View>
+            <View style={{ flexDirection: 'row', gap: scale(250), justifyContent: 'space-between', paddingHorizontal: scale(20), marginTop: scale(35) }}>
+              <Icon name="menu" size={scale(20)} onPress={toggleDrawer} backgroundColor='#f17a28' style={{ borderRadius: 50, color: 'white', padding: scale(5) }} />
+              <Icon name="bell-outline" size={scale(20)} backgroundColor='white' style={{ borderRadius: 50, color: '#f17a28', padding: scale(5) }} onPress={() => navigation.navigate('CarOwnerNotification')} />
 
             </View>
 
-
-            <TouchableWithoutFeedback onPress={CloseDrawer}>
-
+          </View>
 
 
-         <View style={styles.container}  >
-              
-          <MapView
-            ref={mapRef}
-            style={styles.map}
-                zoomEnabled={true}
-                 // showsUserLocation={true}
-                  followUserLocation={true}
-                  showsTraffic={true}
-                  cameraZoomRange={10}
-                  loadingEnabled={true}
-                  initialRegion={{
-                    latitude: 4.987656,
-                    longitude: 7.1199548,
-                    latitudeDelta: 0.0922,
-                    longitudeDelta: 0.0421,
-            }}
-          >
-            {markers && markers.map(marker => (
-              <Marker
-                key={marker.id}
-                identifier={marker.id}
-                coordinate={marker.coordinate}
-              />
-            ))}
-          </MapView>
+          <TouchableWithoutFeedback onPress={CloseDrawer}>
 
 
 
-            
+            <View style={styles.container}  >
 
-                {/* <MapView
-                  zoomEnabled={true}
-                  showsUserLocation={true}
-                  followUserLocation={true}
-                  showsTraffic={true}
-                  cameraZoomRange={10}
-                  loadingEnabled={true}
+              {addressText !== '' && (
+                <View style={styles.addressCard}>
+                  <Text style={styles.addressText}>My Location : {addressText}</Text>
+                </View>
+              )}
+
+
+
+
+              {location?.coords ? (
+                <MapView
                   ref={mapRef}
                   style={styles.map}
                   initialRegion={{
-                    latitude: 4.987656,
-                    longitude: 7.1199548,
+                    latitude: location.coords.latitude,
+                    longitude: location.coords.longitude,
                     latitudeDelta: 0.0922,
                     longitudeDelta: 0.0421,
                   }}
                 >
-                  <Marker coordinate={{ latitude: location?.coords?.latitude || 37.78825, longitude: location?.coords?.longitude || -122.4324 }}
-                    pinColor={"#f17a28"}
-                    title={"My Location"}
-                    description={"my current Location"} />
-                </MapView> */}
-
-
-
-              </View>
-            </TouchableWithoutFeedback>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            <BottomSheet
-              ref={sheetRef}
-              index={0}
-              snapPoints={snapPoints}
-              enableDynamicSizing={false}
-              onChange={handleSheetChange}
-            >
-
-
-              <BottomSheetScrollView contentContainerStyle={styles.contentContainer}>
-
-
-
-
-
-                <View style={{ paddingHorizontal: 10, }}>
-                  <Text style={{ fontSize: scale(12), fontWeight: 600 }}>Choose Request Type</Text>
-                  <Text style={{ fontSize: scale(10), fontWeight: 300, marginTop: scale(10) }}>Select a request type Depending on the urgency of assistance needed</Text>
-                  <View style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', alignSelf: 'center' }}>
-
-
-
-
-                    <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate('InstantServices')}>
-                      <View style={styles.btn2}>
-                        <Text style={{ color: 'white', fontWeight: 500 }}>Instant Services</Text>
-                      </View>
-                    </TouchableOpacity>
-
-
-                    <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate('ScheduleServices')}>
-                      <View style={styles.btn}>
-                        <Text style={{ color: '#f17a28' }}>Schedule Services</Text>
-                      </View>
-                    </TouchableOpacity>
-
-                  </View>
+                  {markers.map(marker => (
+                    <Marker
+                      key={marker.id}
+                      coordinate={marker.coordinate}
+                      title={marker.title || "My Location"}
+                    />
+                  ))}
+                </MapView>
+              ) : (
+                <View style={{ marginTop: scale(150) }}>
+                  <ActivityIndicator size="large" color="#f17a28" />
+                  <Text style={{ alignItems: 'center', textAlign: 'center', marginTop: scale(10) }}>Updating Location, Please wait....</Text>
                 </View>
+              )}
 
 
 
@@ -564,22 +466,96 @@ const CarOwnerDashbaord = () => {
 
 
 
-              </BottomSheetScrollView>
-
-
-
-
-            </BottomSheet>
 
 
 
 
 
+            </View>
+          </TouchableWithoutFeedback>
 
 
 
 
-          </MenuDrawer>
+
+
+
+
+
+
+
+
+
+
+
+          <BottomSheet
+            ref={sheetRef}
+            index={0}
+            snapPoints={snapPoints}
+            enableDynamicSizing={false}
+            onChange={handleSheetChange}
+          >
+
+
+            <BottomSheetScrollView contentContainerStyle={styles.contentContainer}>
+
+
+
+
+
+              <View style={{ paddingHorizontal: 10, }}>
+                <Text style={{ fontSize: scale(12), fontWeight: 600 }}>Choose Request Type</Text>
+                <Text style={{ fontSize: scale(10), fontWeight: 300, marginTop: scale(10) }}>Select a request type Depending on the urgency of assistance needed</Text>
+                <View style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', alignSelf: 'center' }}>
+
+
+
+
+                  <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate('InstantServices')}>
+                    <View style={styles.btn2}>
+                      <Text style={{ color: 'white', fontWeight: 500 }}>Instant Services</Text>
+                    </View>
+                  </TouchableOpacity>
+
+
+                  <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate('ScheduleServices')}>
+                    <View style={styles.btn}>
+                      <Text style={{ color: '#f17a28' }}>Schedule Services</Text>
+                    </View>
+                  </TouchableOpacity>
+
+                </View>
+              </View>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            </BottomSheetScrollView>
+
+
+
+
+          </BottomSheet>
+
+
+
+
+
+
+
+
+
+        </MenuDrawer>
 
 
       </TouchableWithoutFeedback>
@@ -591,7 +567,7 @@ const CarOwnerDashbaord = () => {
 
 
 
-      
+
 
 
       <TouchableWithoutFeedback onPress={CloseDrawer}>
@@ -631,18 +607,18 @@ const CarOwnerDashbaord = () => {
 
             </View>
 
-   
 
-          <TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate('CarOwnerProfile')}>
+
+            <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('CarOwnerProfile')}>
               <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-              <Icon2 name="person" size={scale(15)} color="gray" />
-              <Text style={{ fontSize: scale(10), fontWeight: 600, color: 'gray' }}>Profile</Text>
+                <Icon2 name="person" size={scale(15)} color="gray" />
+                <Text style={{ fontSize: scale(10), fontWeight: 600, color: 'gray' }}>Profile</Text>
 
-            </View>
+              </View>
 
-          </TouchableOpacity>
+            </TouchableOpacity>
 
-          
+
 
 
 
@@ -673,6 +649,31 @@ const CarOwnerDashbaord = () => {
 
 
 const styles = StyleSheet.create({
+
+
+
+  addressCard: {
+    position: 'absolute',
+    top: scale(90), // adjust if it overlaps menu
+    left: scale(20),
+    right: scale(20),
+    backgroundColor: 'white',
+    padding: scale(10),
+    borderRadius: scale(10),
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    zIndex: 999,
+  },
+  addressText: {
+    color: '#333',
+    fontSize: scale(11),
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+
 
 
 
@@ -960,7 +961,7 @@ const styles = StyleSheet.create({
   placeholderImage: {
     width: scale(50),
     height: scale(50),
-    borderRadius:50
+    borderRadius: 50
   },
 
 
@@ -970,7 +971,7 @@ const styles = StyleSheet.create({
   animatedBox: {
 
     backgroundColor: "white",
-   // height: '150%',
+    // height: '150%',
     zIndex: 0,
     //  marginTop:40
 

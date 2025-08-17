@@ -70,12 +70,12 @@ const InstantServices = () => {
     const error = useSelector((state) => state?.instant?.error)
     const message = useSelector((state) => state?.instant?.message)
 
-    const mechanics = useSelector((state)=>state?.instant?.mechanics)
+    const mechanics = useSelector((state) => state?.instant?.mechanics)
 
 
 
 
- 
+
 
 
 
@@ -100,8 +100,8 @@ const InstantServices = () => {
     const [vehicleId, setVehicleId] = useState('')
 
     const [serviceType, setServiceType] = useState('')
-      const [modalVisible, setModalVisible] = useState(false);
-      const [checkMec, setCheckMech] = useState('')
+    const [modalVisible, setModalVisible] = useState(false);
+    const [checkMec, setCheckMech] = useState('')
 
 
 
@@ -138,81 +138,109 @@ const InstantServices = () => {
 
 
 
+
+
+
+
     const RequestInstantService = async () => {
 
+        const permissionGranted = await RequestPermission();
+        if (!permissionGranted) return;
 
 
-        const userId = await AsyncStorage.getItem('userID')
+        let currentLocation = await Location.getCurrentPositionAsync({});
+        setLocation(currentLocation);
+
+        const userId = await AsyncStorage.getItem('userID');
 
         const data = {
-            vehicleId: vehicleId,
-            serviceType: serviceType,
+            vehicleId,
+            serviceType,
             description: value,
-            userId: userId,
+            userId,
             photos: [
-                WorkImageSource1?.uri ? WorkImageSource1.uri : "",
-                WorkImageSource2?.uri ? WorkImageSource2?.uri : "",
-                WorkImageSource3?.uri ? WorkImageSource3?.uri : "",
-                WorkImageSource4?.uri ? WorkImageSource4?.uri : "",
-                WorkImageSource5?.uri ? WorkImageSource5?.uri : ""
+                WorkImageSource1?.uri || "",
+                WorkImageSource2?.uri || "",
+                WorkImageSource3?.uri || "",
+                WorkImageSource4?.uri || "",
+                WorkImageSource5?.uri || ""
             ],
             requestType: "instant",
             status: "pending",
-
-
             requestLocation: {
                 type: "Point",
-                coordinates: [location?.coords?.latitude, location?.coords?.longitude]
+                coordinates: [currentLocation.coords.latitude, currentLocation.coords.longitude]
             }
+        };
+
+        dispatch(RegisterInstantService(data));
+    }
+
+
+
+
+
+
+
+
+    async function RequestPermission() {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status === 'granted') {
+            let location = await Location.getCurrentPositionAsync({});
+            setLocation(location);
+
+            return true;
+        } else {
+            Alert.alert(
+                "Location permission denied!",
+                "This app requires Location  permission.",
+                [{ text: "Okay" }
+
+                ]
+            );
+            return false;
+        }
+    }
+
+
+
+
+
+
+
+    useEffect(() => {
+
+        RequestPermission();
+
+
+
+    }, [])
+
+
+
+    // this right here keeps your location state always updated as the device moves because i always need users location updated
+
+    useEffect(() => {
+        let subscriber;
+        async function startWatching() {
+            const { status } = await Location.requestForegroundPermissionsAsync();
+            if (status !== 'granted') return;
+
+            subscriber = await Location.watchPositionAsync(
+                { accuracy: Location.Accuracy.High, distanceInterval: 10 },
+                (loc) => {
+                    setLocation(loc);
+                }
+            );
         }
 
+        startWatching();
 
-   
-        dispatch(RegisterInstantService(data))
+        return () => {
+            if (subscriber) subscriber.remove();
+        };
+    }, []);
 
-
-
-    }
-
-
-
-
-
-    
-
-
-  async function RequestPermission() {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status === 'granted') {
-      let location = await Location.getCurrentPositionAsync({});
-      setLocation(location);
-
-      return true;
-    } else {
-      Alert.alert(
-        "Location permission denied!",
-        "This app requires Location  permission.",
-        [{ text: "Okay" }
-
-        ]
-      );
-      return false;
-    }
-  }
-
-
-
-
-
-
-
-  useEffect(() => {
-
-    RequestPermission();
-
-
-
-  }, [])
 
 
 
@@ -325,8 +353,8 @@ const InstantServices = () => {
 
     useEffect(() => {
 
-          if(modalVisible){
-               Animated.loop(
+        if (modalVisible) {
+            Animated.loop(
                 Animated.timing(linePosition, {
                     toValue: 1, // Move to the end of the container
                     duration: 1200,
@@ -334,10 +362,10 @@ const InstantServices = () => {
                 }),
             ).start();
 
-          }
-         
+        }
 
-        
+
+
 
 
     }, [modalVisible])
@@ -348,81 +376,81 @@ const InstantServices = () => {
 
 
 
-    const RemoveError = ()=>{
-      dispatch(ClearError())
-      setCheckMech('')
+    const RemoveError = () => {
+        dispatch(ClearError())
+        setCheckMech('')
     }
 
-   
 
 
-    const Success = ()=>{
-    
-      if(message){
+
+    const Success = () => {
+
+        if (message) {
             dispatch(ClearMessage())
             setModalVisible(true)
 
 
             setTimeout(() => {
 
-                if(mechanics?.length === 0){
-                   setCheckMech('No Mechanic Found')
-                     setModalVisible(false)
-                }else{
+                if (mechanics?.length === 0) {
+                    setCheckMech('No Mechanic Found')
+                    setModalVisible(false)
+                } else {
                     setModalVisible(false)
                     navigation.navigate('Mechanics')
                     setCheckMech('')
                 }
-                
-            },5000);
-    
-      }
-    
+
+            }, 5000);
+
+        }
+
     }
 
 
-           
-             const showSuccessToast = () => {
-               Toast.show({
-                 type: 'success',
-                 text1: '✅  Successful',
-                 text2: 'Instant Service Created Successfully',
-                 position:'top',
-                 topOffset:80,
-                 onHide:()=>Success(),
-               });
-             }
-    
-             
-           
-             useEffect(()=>{
-            
-                  showSuccessToast() 
-            
-            
-             },[message])
-    
-    
+
+    const showSuccessToast = () => {
+        Toast.show({
+            type: 'success',
+            text1: '✅  Successful',
+            text2: 'Instant Service Created Successfully',
+            position: 'top',
+            topOffset: 80,
+            onHide: () => Success(),
+        });
+    }
 
 
-   
-     const showErrorToast = () => {
-       Toast.show({
-         type: 'error',
-         text1: '🚫   error',
-         text2: error  || checkMec,
-         position:'top',
-         topOffset:80,
-         onHide:()=>RemoveError(),
-       });
-     }
-   
-   
-     useEffect(()=>{
-      showErrorToast() 
-     },[error, checkMec])
-   
-   
+
+    useEffect(() => {
+
+        showSuccessToast()
+
+
+    }, [message])
+
+
+
+
+
+    const showErrorToast = () => {
+        Toast.show({
+            type: 'error',
+            text1: '🚫   error',
+            text2: error || checkMec,
+            position: 'top',
+            topOffset: 80,
+            onHide: () => RemoveError(),
+        });
+    }
+
+
+    useEffect(() => {
+        showErrorToast()
+    }, [error, checkMec])
+
+
 
 
 
@@ -454,14 +482,14 @@ const InstantServices = () => {
 
             <View style={{ height: scale(120), backgroundColor: 'whitesmoke' }}>
 
-                
-                <View style={{zIndex: 999,}}>
-                      {error || checkMec ? <Toast /> : ""  }
-            
-                               {message ? <Toast /> : ""  }
+
+                <View style={{ zIndex: 999, }}>
+                    {error || checkMec ? <Toast /> : ""}
+
+                    {message ? <Toast /> : ""}
 
                 </View>
-                  
+
 
 
                 <TouchableOpacity activeOpacity={0.7}>
@@ -487,39 +515,41 @@ const InstantServices = () => {
 
 
 
-        <Modal
-          animationType="slide"
-          transparent={true}
-          visible={modalVisible}
-          onRequestClose={() => {
-            Alert.alert('Modal has been closed.');
-            setModalVisible(!modalVisible);
-          }}>
-          <View style={styles.centeredView}>
-            <View style={styles.modalView}>
+            <Modal
+                animationType="slide"
+                transparent={true}
+                visible={modalVisible}
+                onRequestClose={() => {
+                    Alert.alert('Modal has been closed.');
+                    setModalVisible(!modalVisible);
+                }}>
+                <View style={styles.centeredView}>
+                    <View style={styles.modalView}>
 
-                      <View style={styles.LoadingContainer}>
-                    <Animated.View
-                      style={[
-                        styles.line,
-                        {
-                          transform: [{ translateX: linePosition.interpolate({
-                            inputRange: [-1, 1],
-                            outputRange: ['-100%', '500%'],
-                          }) }],
-                        },
-                      ]}
-                    />
-                  </View>
-                   <Text style={{marginTop:scale(15), fontSize:scale(11), fontWeight:500}}>Finding Mechanic</Text>
-                   <Text style={{marginTop:scale(10), fontSize:scale(10), fontWeight:400}}>let's match you to Mechanics that fits your request.</Text>
-              
-            
-            </View>
-          </View>
-        </Modal>
-      
-   
+                        <View style={styles.LoadingContainer}>
+                            <Animated.View
+                                style={[
+                                    styles.line,
+                                    {
+                                        transform: [{
+                                            translateX: linePosition.interpolate({
+                                                inputRange: [-1, 1],
+                                                outputRange: ['-100%', '500%'],
+                                            })
+                                        }],
+                                    },
+                                ]}
+                            />
+                        </View>
+                        <Text style={{ marginTop: scale(15), fontSize: scale(11), fontWeight: 500 }}>Finding Mechanic</Text>
+                        <Text style={{ marginTop: scale(10), fontSize: scale(10), fontWeight: 400 }}>let's match you to Mechanics that fits your request.</Text>
+
+
+                    </View>
+                </View>
+            </Modal>
+
+
 
 
 
@@ -551,7 +581,7 @@ const InstantServices = () => {
                             <SelectDropdown
                                 data={vehicles}
                                 onSelect={(selectedItem, index) => {
-                     
+
                                     setVehicleId(selectedItem._id)
                                 }}
                                 renderButton={(selectedItem, isOpened) => {
@@ -589,7 +619,7 @@ const InstantServices = () => {
                             <SelectDropdown
                                 data={items}
                                 onSelect={(selectedItem, index) => {
-                                  
+
                                     setServiceType(selectedItem.name)
 
                                 }}
@@ -790,7 +820,7 @@ const InstantServices = () => {
 
 
 
-    <View style={{height:scale(40)}}></View>
+            <View style={{ height: scale(40) }}></View>
 
 
 
@@ -820,49 +850,49 @@ const styles = StyleSheet.create({
 
 
 
-     centeredView: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor:'rgba(0,0,0,0.5)'
-  },
-  modalView: {
-    margin: 20,
-    backgroundColor: 'white',
-    borderRadius: 20,
-    padding: 35,
-    width:scale(270),
-    height:scale(150),
-   // alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
+    centeredView: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'rgba(0,0,0,0.5)'
     },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  button: {
-    borderRadius: 20,
-    padding: 10,
-    elevation: 2,
-  },
-  buttonOpen: {
-    backgroundColor: '#F194FF',
-  },
-  buttonClose: {
-    backgroundColor: '#2196F3',
-  },
-  textStyle: {
-    color: 'white',
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  modalText: {
-    marginBottom: 15,
-    textAlign: 'center',
-  },
+    modalView: {
+        margin: 20,
+        backgroundColor: 'white',
+        borderRadius: 20,
+        padding: 35,
+        width: scale(270),
+        height: scale(150),
+        // alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+        elevation: 5,
+    },
+    button: {
+        borderRadius: 20,
+        padding: 10,
+        elevation: 2,
+    },
+    buttonOpen: {
+        backgroundColor: '#F194FF',
+    },
+    buttonClose: {
+        backgroundColor: '#2196F3',
+    },
+    textStyle: {
+        color: 'white',
+        fontWeight: 'bold',
+        textAlign: 'center',
+    },
+    modalText: {
+        marginBottom: 15,
+        textAlign: 'center',
+    },
 
 
 
