@@ -18,6 +18,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import Icon2 from 'react-native-vector-icons/MaterialIcons'
 import Icon3 from 'react-native-vector-icons/SimpleLineIcons'
 import Icon4 from 'react-native-vector-icons/FontAwesome6'
+import Icon5 from 'react-native-vector-icons/FontAwesome5'
 import SelectDropdown from 'react-native-select-dropdown'
 import * as ImagePicker from 'expo-image-picker';
 
@@ -37,7 +38,8 @@ import { jwtDecode } from "jwt-decode";
 
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import MapView, { Marker, Polyline, AnimatedRegion, Animated as AnimatedMapMarker } from 'react-native-maps';
+
 
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 
@@ -83,7 +85,7 @@ const stepIndicatorStyles = {
 const RequestService = ({ route }) => {
 
   const item = route.params
-    const key = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjI0ZmNhMDE4ZDI4YTRlNjJhZjY1MDMxN2U5NTYyMDFkIiwiaCI6Im11cm11cjY0In0='
+  const key = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjI0ZmNhMDE4ZDI4YTRlNjJhZjY1MDMxN2U5NTYyMDFkIiwiaCI6Im11cm11cjY0In0='
 
 
   const mapRef = useRef(null);
@@ -101,6 +103,7 @@ const RequestService = ({ route }) => {
   const [openDrawer, setDrawerOpen] = useState(false)
   const [active, setActive] = useState(false)
   const [active2, setActive2] = useState(false)
+  const [animateCar, setAnimateCar] = useState(false);
 
 
   const [isPressed, setIsPressed] = useState(false);
@@ -110,128 +113,175 @@ const RequestService = ({ route }) => {
   const [markers, setMarkers] = useState([]);
 
 
-  const [location, setLocation] = useState([])
+  const [location, setLocation] = useState(null)
 
- const ors = useMemo(() => new Openrouteservice.Directions({ api_key: `${key}` }), []);
-    const [routeCoords, setRouteCoords] = useState([]);
+  const ors = useMemo(() => new Openrouteservice.Directions({ api_key: `${key}` }), []);
+  const [routeCoords, setRouteCoords] = useState([]);
 
 
   const datas = ['Request Accepted', 'Mechanic in Motion', 'Mechanic has Arrived']
 
 
 
-
-  
-
-
-
-
-
-
-
-
-
-  
-
-
-
-useEffect(() => {
-  let locationSubscription;
-
-  const startLocationTracking = async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert("Permission Denied", "Location permission is required.");
-      return;
-    }
-
-    locationSubscription = await Location.watchPositionAsync(
-      {
-        accuracy: Location.Accuracy.High,
-        timeInterval: 5000, // every 5 seconds
-        distanceInterval: 10, // or every 10 meters
-      },
-      (newLocation) => {
-        setLocation(newLocation);
-      }
-    );
-  };
-
-  startLocationTracking();
-
-  return () => {
-    if (locationSubscription) {
-      locationSubscription.remove(); // Cleanup when component unmounts
-    }
-  };
-}, []);
-
-
-
-
-
-
-
-useEffect(() => {
-  if (!(location?.coords && item?.location?.coordinates)) return;
-
-  const controller = new AbortController();
-
-  // Confirm your item coordinates format here, assume [lng, lat]
-  const start = [location.coords.longitude, location.coords.latitude];
-  const end = [item.location.coordinates[0], item.location.coordinates[1]]; // adjust if needed
-
-  ors.calculate({
-    coordinates: [start, end],
-    profile: 'driving-car',
-    format: 'json',
-    geometry_format: 'encodedpolyline',
-    signal: controller.signal,
+  const carMarkerRef = useRef(null);
+const [carCoord, setCarCoord] = useState(
+  new AnimatedRegion({
+    latitude: item.location.coordinates[1], // mechanic's latitude
+    longitude: item.location.coordinates[0], // mechanic's longitude
+    latitudeDelta: 0.01,
+    longitudeDelta: 0.01,
   })
-    .then(response => {
-      const encoded = response.routes[0].geometry;
-      const points = polyline.decode(encoded);
-      const coords = points.map(([lat, lng]) => ({ latitude: lat, longitude: lng }));
-      setRouteCoords(coords);
+);
 
-      setMarkers([
-        {
-          id: "Mechanic",
-          coordinate: {
-            latitude: end[1], // lat
-            longitude: end[0], // lng
-          },
-          description: "Mechanic's Location",
-          title: item?.firstName + " " + item?.lastName,
-        },
-        {
-          id: "Car-Owner",
-          coordinate: {
-            latitude: location.coords.latitude,
-            longitude: location.coords.longitude,
-          },
-          description: "Your Location",
-          title: "You",
-        }
-      ]);
 
-      if (mapRef.current) {
-        mapRef.current.fitToCoordinates(coords, {
-          edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
-          animated: true,
-        });
-      }
+
+// useEffect(() => {
+//   if (!location?.coords || !item?.location?.coordinates) return;
+//   if (!item?.location?.coordinates) return null;
+
+//   const ownerCoordinate = {
+//     latitude: location.coords.latitude,
+//     longitude: location.coords.longitude,
+//   };
+
+//   const mechanicCoordinate = {
+//     latitude: item.location.coordinates[1],
+//     longitude: item.location.coordinates[0],
+//   };
+
+//   const distanceMoved = Math.abs(ownerCoordinate.latitude - carCoord.latitude._value) +
+//                         Math.abs(ownerCoordinate.longitude - carCoord.longitude._value);
+
+//   if (distanceMoved > 0.0001) {
+//     carCoord.timing({
+//       latitude: ownerCoordinate.latitude,
+//       longitude: ownerCoordinate.longitude,
+//       duration: 3000,
+//       useNativeDriver: false,
+//     }).start();
+//   }
+// }, [location, item]);
+
+
+
+useEffect(() => {
+  if (!animateCar || !location?.coords || !item?.location?.coordinates) return;
+
+  const ownerCoordinate = {
+    latitude: location.coords.latitude,
+    longitude: location.coords.longitude,
+  };
+
+  carCoord.timing({
+    latitude: ownerCoordinate.latitude,
+    longitude: ownerCoordinate.longitude,
+    duration: 5000,
+    useNativeDriver: false,
+  }).start();
+}, [animateCar, location, item]);
+
+
+
+
+
+
+
+
+
+
+
+  useEffect(() => {
+    if (!(location?.coords && item?.location?.coordinates)) return;
+    if (!item?.location?.coordinates) return null;
+
+const start = [
+  parseFloat(item.location.coordinates[0]), // mechanic longitude
+  parseFloat(item.location.coordinates[1]), // mechanic latitude
+];
+const end = [
+  parseFloat(location.coords.longitude),    // car owner longitude
+  parseFloat(location.coords.latitude),     // car owner latitude
+];
+
+  
+
+    fetch('https://api.openrouteservice.org/v2/directions/driving-car/json', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': key, // your key
+      },
+      body: JSON.stringify({
+        coordinates: [start, end],
+      }),
     })
-    .catch(error => {
-      if (error.name === 'AbortError') {
-        console.log('Routing request was aborted');
-      } else {
-        console.error('Routing error:', error);
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok) {
+       
+          return;
+        }
+        const encoded = data.routes[0]?.geometry;
+        if (!encoded) {
+          return;
+        }
+        // Decode and set route
+        const points = polyline.decode(encoded);
+        const coords = points.map(([lat, lng]) => ({ latitude: lat, longitude: lng }));
+        setRouteCoords(coords);
+       if (mapRef.current && coords.length > 1) {
+  mapRef.current.fitToCoordinates(coords, {
+    edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
+    animated: true,
+  });
+}
+      })
+      .catch(err => {
+      });
+  }, [location, item]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+  useEffect(() => {
+    let locationSubscription;
+
+    const startLocationTracking = async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert("Permission Denied", "Location permission is required.");
+        return;
       }
-    });
 
-  return () => controller.abort();
-}, [location, item, ors]);
+      locationSubscription = await Location.watchPositionAsync(
+        {
+          accuracy: Location.Accuracy.High,
+          timeInterval: 5000, // every 5 seconds
+          distanceInterval: 10, // or every 10 meters
+        },
+        (newLocation) => {
+          setLocation(newLocation);
+        }
+      );
+    };
+
+    startLocationTracking();
+
+    return () => {
+      if (locationSubscription) {
+        locationSubscription.remove(); // Cleanup when component unmounts
+      }
+    };
+  }, []);
 
 
 
@@ -239,7 +289,12 @@ useEffect(() => {
 
 
 
-  const animation =  Animated.loop( Animated.timing(linePosition, {toValue: 1,  duration: 1200, useNativeDriver: false,  }),)
+
+
+
+
+
+  const animation = Animated.loop(Animated.timing(linePosition, { toValue: 1, duration: 1200, useNativeDriver: false, }),)
 
 
 
@@ -272,7 +327,7 @@ useEffect(() => {
 
   useEffect(() => {
 
-  animation.start()
+    animation.start()
 
   }, [])
 
@@ -299,7 +354,7 @@ useEffect(() => {
   }
 
   const Continue = () => {
-   animation.start()
+    animation.start()
 
     setModalVisible(!modalVisible)
 
@@ -341,79 +396,54 @@ useEffect(() => {
       <StatusBar style="dark" />
 
 
-      
-            
-        <View style={{ position: 'absolute', zIndex: 999, }}>
-
-          <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Mechanics')}>
-            <View style={{ flexDirection: 'row', gap: scale(250), justifyContent: 'space-between', paddingHorizontal: scale(20), marginTop: scale(35) }}>
-              <Icon4 name="arrow-left-long" size={scale(25)} style={{ borderRadius: 50, color: '#f17a28', padding: scale(5) }} />
-
-            </View>
-
-          </TouchableOpacity>
-
-        </View>
 
 
+      <View style={{ position: 'absolute', zIndex: 999, }}>
+
+        <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Mechanics')}>
+          <View style={{ flexDirection: 'row', gap: scale(250), justifyContent: 'space-between', paddingHorizontal: scale(20), marginTop: scale(35) }}>
+            <Icon4 name="arrow-left-long" size={scale(25)} style={{ borderRadius: 50, color: '#f17a28', padding: scale(5) }} />
+
+          </View>
+
+        </TouchableOpacity>
+
+      </View>
 
 
 
-     {location?.coords ? (
-                <MapView
-                  ref={mapRef}
-                  style={styles.map}
-                  initialRegion={{
-                    latitude: location.coords.latitude,
-                    longitude: location.coords.longitude,
-                    latitudeDelta: 0.0922,
-                    longitudeDelta: 0.0421,
-                  }}
-                >
-                   {markers.map(marker => (
-            <Marker
-              key={marker.id}
-              identifier={marker.id}
-              coordinate={marker.coordinate}
-              title={marker.title}
-              description={marker.description}
-            />
-          ))}
-
-       {routeCoords.length > 0 && (
-  <Polyline
-    coordinates={routeCoords}
-    strokeColor="#f17a28"
-    strokeWidth={4}
-  />
-)} 
-                </MapView>
-              ) : (
-                <View style={{ marginTop: scale(150) }}>
-                  <ActivityIndicator size="large" color="#f17a28" />
-                  <Text style={{ alignItems: 'center', textAlign: 'center', marginTop: scale(10) }}>Updating Location, Please wait....</Text>
-                </View>
-              )}
-   
 
 
-
-{/* 
+      {location?.coords ? (
         <MapView
           ref={mapRef}
           style={styles.map}
-          zoomEnabled={true}
-          showsUserLocation={true}
-          followsUserLocation={true}
-          showsTraffic={true}
-          loadingEnabled={true}
           initialRegion={{
-            latitude: 4.987656,
-            longitude: 7.1199548,
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
             latitudeDelta: 0.0922,
             longitudeDelta: 0.0421,
           }}
         >
+          <Marker
+  coordinate={{
+    latitude: location.coords.latitude,
+    longitude: location.coords.longitude,
+  }}
+  title="You"
+  description="Your current location"
+>
+  <Icon5 name="user" size={scale(20)} color="#f17a28" />
+</Marker>
+          <Marker.Animated
+            ref={carMarkerRef}
+            coordinate={carCoord}
+            anchor={{ x: 0.5, y: 0.5 }}
+            flat={true}
+          >
+            
+            <Text style={{fontSize:scale(35)}}>🚗</Text>
+          </Marker.Animated>
           {markers.map(marker => (
             <Marker
               key={marker.id}
@@ -424,17 +454,24 @@ useEffect(() => {
             />
           ))}
 
-          {markers.length === 2 && (
+          {routeCoords.length > 0 && (
             <Polyline
-              coordinates={[
-                markers.find(m => m.id === "user").coordinate,
-                markers.find(m => m.id === "mechanic").coordinate,
-              ]}
+              coordinates={routeCoords}
               strokeColor="#f17a28"
               strokeWidth={4}
             />
           )}
-        </MapView> */}
+        </MapView>
+      ) : (
+        <View style={{ marginTop: scale(150) }}>
+          <ActivityIndicator size="large" color="#f17a28" />
+          <Text style={{ alignItems: 'center', textAlign: 'center', marginTop: scale(10) }}>updating Location, Please wait....</Text>
+        </View>
+      )}
+
+
+
+
 
 
 

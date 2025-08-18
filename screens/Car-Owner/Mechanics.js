@@ -559,11 +559,7 @@ const Mechanics = () => {
 
                   <Icon4 name="wrench" size={30} color="#f17a28" />
 
-                  {/* 
-                   <View style={styles.addressCard} key={mechanic?._id}>
-                    <Text style={styles.addressText}>Mechanic : {mechanic?.firstName} {mechanic?.lastName}</Text>
-                    <Text style={styles.addressText}>Mechanic Address :  {mechanic?.address || 'Loading...'}</Text>
-                     </View> */}
+               
 
                 </View>
               </Marker>
