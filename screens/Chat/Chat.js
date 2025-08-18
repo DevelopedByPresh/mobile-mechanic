@@ -1,16 +1,16 @@
 import { GiftedChat, Time, Message, Composer, } from 'react-native-gifted-chat';
 import React, { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
-import { View, Animated, TouchableWithoutFeedback, Keyboard, KeyboardAvoidingView, Pressable, Platform, Alert, Button, ImageBackground, Modal, ActivityIndicator, Text, Image, TouchableOpacity, TextInput, Dimensions, ScrollView, SafeAreaView, StyleSheet } from "react-native"
+import { View,  Text, Image, TouchableOpacity,  StyleSheet } from "react-native"
 import { StatusBar } from 'expo-status-bar';
 import { Bubble, InputToolbar, Send } from 'react-native-gifted-chat';
 import Icon1 from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import * as FileSystem from 'expo-file-system';
 import { Audio } from 'expo-av';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
-import * as Permissions from 'expo-permissions'
 import * as ImagePicker from 'expo-image-picker';
 
 
@@ -19,10 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { scale, verticalScale, } from 'react-native-size-matters'
 
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
-import Icon2 from 'react-native-vector-icons/MaterialIcons'
-import Icon3 from 'react-native-vector-icons/SimpleLineIcons'
-import Icon4 from 'react-native-vector-icons/FontAwesome5'
+
 import Icon5 from 'react-native-vector-icons/Ionicons'
 
 
@@ -31,18 +28,7 @@ import Icon5 from 'react-native-vector-icons/Ionicons'
 
 
 
-//  const audioRecorderPlayer = new AudioRecorderPlayer();
-
-
-// const socket = io('http://your-server-ip:port');
-
-// https://be-mobile-mech.fly.dev/api/chat?userId=67716e017cf85f4b85bf319b
-
 const ChatScreen = ({ route }) => {
-
-
-
-
 
   const item = route.params
 
@@ -60,7 +46,43 @@ const ChatScreen = ({ route }) => {
   const socketRef = useRef(null);
 
 
-  const socket = io(`https://be-mobile-mech.fly.dev/api/chat?userId=${userId}`);
+
+
+
+
+
+useEffect(() => {
+  if (!userId) return;
+
+  socketRef.current = io(`https://be-mobile-mech.fly.dev/api/chat?userId=${userId}`);
+
+  socketRef.current.emit('join_room', { userId, participantId: item._id });
+
+  socketRef.current.on('receive_message', (message) => {
+    setMessages(prev => GiftedChat.append(prev, message));
+  });
+
+  socketRef.current.on('incoming_call', ({ from, type, channel }) => {
+    console.log(`Incoming ${type} call from ${from}`);
+    navigation.navigate(type === 'video' ? 'VideoCallScreen' : 'VoiceCallScreen', {
+      channelName: channel,
+    });
+  });
+
+  return () => {
+    socketRef.current?.off('receive_message');
+    socketRef.current?.off('incoming_call');
+    socketRef.current.disconnect();
+    socketRef.current = null;
+  };
+}, [userId]);
+
+
+
+
+
+
+
 
 
 
@@ -95,45 +117,9 @@ const ChatScreen = ({ route }) => {
 
 
 
-  useEffect(() => {
-    if (!userId) return; // wait for userId to be set
-
-    // Initialize socket once userId is ready
-    socketRef.current = io(`https://be-mobile-mech.fly.dev/api/chat?userId=${userId}`);
-
-    // Join the room
-    socketRef.current.emit('join_room', { userId, participantId: item._id });
-
-    // Listen for incoming messages
-    socketRef.current.on('receive_message', (message) => {
-      setMessages(prev => GiftedChat.append(prev, message));
-    });
-
-    // Cleanup on unmount
-    return () => {
-      if (socketRef.current) {
-        socketRef.current.off('receive_message');
-        socketRef.current.disconnect();
-        socketRef.current = null;
-      }
-    };
-  }, [userId]);
+ 
 
 
-
-
-  useEffect(() => {
-    // Join a specific chat room with the recipient
-    socket.emit('join_room', { userId: userId, participantId });
-
-    socket.on('receive_message', (message) => {
-      setMessages(previousMessages => GiftedChat.append(previousMessages, message));
-    });
-
-    return () => {
-      socket.off('receive_message');
-    };
-  }, []);
 
 
 
@@ -163,24 +149,15 @@ const ChatScreen = ({ route }) => {
         return;
       }
 
-      const { status } = await Audio.getPermissionsAsync();
-      if (status !== 'granted') {
-        const { status: newStatus } = await Audio.requestPermissionsAsync();
-        if (newStatus !== 'granted') {
-          Alert.alert('Permission to access microphone was denied');
-          return;
-        }
-      }
 
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: true,
         playsInSilentModeIOS: true,
-        //  interruptionModeIOS: Audio.INTERRUPTION_MODE_IOS_DO_NOT_MIX,
+    
         shouldDuckAndroid: true,
-        //  interruptionModeAndroid: Audio.INTERRUPTION_MODE_ANDROID_DO_NOT_MIX,
+       
       });
 
-      // If a previous recording exists but not released, unload it
       if (recording) {
         await recording.stopAndUnloadAsync();
         setRecording(null);
@@ -503,7 +480,7 @@ const ChatScreen = ({ route }) => {
 
           <View style={{ marginTop: scale(50), paddingHorizontal: scale(20), flexDirection: 'row', alignItems: 'center', gap: scale(10) }}>
 
-            <TouchableOpacity onPress={() => navigation.navigate('MechanicDetails')}>
+            <TouchableOpacity onPress={() => navigation.navigate('Mechanics')}>
               <Icon5 name="arrow-back" size={25} style={{ color: 'white' }} />
             </TouchableOpacity>
 
@@ -522,14 +499,49 @@ const ChatScreen = ({ route }) => {
 
           <View style={{ marginTop: scale(50), paddingHorizontal: scale(20), flexDirection: 'row', alignItems: 'center', gap: scale(15) }}>
 
-            <TouchableOpacity activeOpacity={0.6}>
+            <TouchableOpacity
+              activeOpacity={0.6}
+              // onPress={() => {
+              //   const channel = `${userId}_${item._id}`;
+
+              //   socketRef.current?.emit('call_user', {
+              //     from: userId,
+              //     to: item._id,
+              //     type: 'voice',
+              //     channel: channel
+              //   });
+
+              //   navigation.navigate('VoiceCallScreen', {
+              //     channelName: channel
+              //   });
+              // }}
+            >
               <Icon5 name="call" size={20} style={{ color: 'white' }} />
             </TouchableOpacity>
 
 
-            <TouchableOpacity activeOpacity={0.6}>
+            <TouchableOpacity
+              activeOpacity={0.6}
+              // onPress={() => {
+              //   const channel = `${userId}_${item._id}`;
+
+              //   // Emit socket event to notify other user
+              //   socketRef.current?.emit('call_user', {
+              //     from: userId,
+              //     to: item._id,
+              //     type: 'video',
+              //     channel: channel
+              //   });
+
+              //   // Navigate to video call screen
+              //   navigation.navigate('VideoCallScreen', {
+              //     channelName: channel
+              //   });
+              // }}
+            >
               <Icon5 name="videocam" size={20} style={{ color: 'white' }} />
             </TouchableOpacity>
+
 
           </View>
 

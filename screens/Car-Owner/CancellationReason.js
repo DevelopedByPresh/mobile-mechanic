@@ -99,7 +99,7 @@ const Cancellation = () => {
     
       if(message){
         setMessage('')
-         navigation.navigate('CarOwnerDashbaord')
+         navigation.navigate('CarOwnerDashboard')
           
       }
     

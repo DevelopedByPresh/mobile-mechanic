@@ -91,7 +91,7 @@ const Services = () => {
       <View style={{ backgroundColor: '#f17a28', height: scale(135) }}>
 
           <TouchableOpacity activeOpacity={0.7}>
-                            <Icon2 name="arrow-back" size={scale(25)} style={{ paddingHorizontal: scale(20), color:'white', marginTop: scale(40) }} onPress={() => navigation.navigate('CarOwnerDashbaord')} />
+                            <Icon2 name="arrow-back" size={scale(25)} style={{ paddingHorizontal: scale(20), color:'white', marginTop: scale(40) }} onPress={() => navigation.navigate('CarOwnerDashboard')} />
         
                         </TouchableOpacity>
         
@@ -1142,7 +1142,7 @@ const Services = () => {
 
 
 
-        <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate('CarOwnerDashbaord')}>
+        <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate('CarOwnerDashboard')}>
           <View style={{ justifyContent: 'center', alignItems: 'center', paddingVertical: scale(5), }} >
             <Icon name="home" size={scale(15)} color="gray" />
             <Text style={{ fontSize: scale(10), fontWeight: 600, color: 'gray' }} >Home</Text>

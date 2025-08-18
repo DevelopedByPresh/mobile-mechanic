@@ -25,10 +25,10 @@ import VerifyEmail from './screens/Auth/verifyEmail';
 import CreateNewPassword from "./screens/Auth/createNewPassword"
 import SelectUser from './screens/selectUser';
 import CreateProfile from "./screens/create-profile"
-import ChatScreen from './screens/Chat';
+
 
 // Car Owner
-import CarOwnerDashbaord from "./screens/Car-Owner/Car-OwnerDashboard"
+import CarOwnerDashboard from "./screens/Car-Owner/Car-OwnerDashboard"
 import CarOwnerNotification from './screens/Car-Owner/Car-OwnerNotification';
 import Mechanics from './screens/Car-Owner/Mechanics';
 import MechanicDetails from './screens/Car-Owner/MechanicDetails';
@@ -55,6 +55,14 @@ import MechanicProfileStep2 from './screens/Mechanic/MechanicProfileStep2';
 import MechanicProfile from './screens/Mechanic/mechanicProfile';
 import MechanicEditProfile from './screens/Mechanic/mechanicEditProfile';
 import MechanicSettings from './screens/Mechanic/mechanicSettings';
+
+// Chat
+
+import ChatScreen from './screens/Chat/Chat';
+// import VideoCallScreen from './screens/Chat/VideoCallScreen';
+// import VoiceCallScreen from './screens/Chat/VoiceCallScreen';
+
+
 
 
 
@@ -189,7 +197,7 @@ export default  function App() {
 
 
          {/* Car-Owner */}
-        <Stack.Screen name="CarOwnerDashbaord" component={CarOwnerDashbaord}  />  
+        <Stack.Screen name="CarOwnerDashboard" component={CarOwnerDashboard}  />  
         <Stack.Screen name="CarOwnerNotification" component={CarOwnerNotification}  />  
         <Stack.Screen name="CarOwnerProfileStep1" component={CarOwnerProfileStep1}  />  
         <Stack.Screen name="CarOwnerProfileStep2" component={CarOwnerProfileStep2}  />  
@@ -220,8 +228,10 @@ export default  function App() {
 
 
 
-
+        {/* Chat */}
         <Stack.Screen name="ChatScreen" component={ChatScreen}  />  
+        {/* <Stack.Screen name="VideoCallScreen" component={VideoCallScreen}  />  
+        <Stack.Screen name="VoiceCallScreen" component={VoiceCallScreen}  />   */}
 
         
        

@@ -87,7 +87,7 @@ const CarOwnerProfileStep2 = () => {
 
     if (message) {
       dispatch(ClearMessage())
-      navigation.navigate('CarOwnerDashbaord')
+      navigation.navigate('CarOwnerDashboard')
 
     }
 

@@ -7,6 +7,10 @@ import { React, useState, useRef, useEffect, useCallback, useMemo } from 'react'
 
 import { useNavigation } from '@react-navigation/native';
 
+import Openrouteservice from 'openrouteservice-js';
+import polyline from '@mapbox/polyline';
+
+
 import { View, Animated, TouchableWithoutFeedback, Pressable, Platform, Alert, Button, ImageBackground, Modal, ActivityIndicator, Text, Image, TouchableOpacity, TextInput, Dimensions, ScrollView, SafeAreaView, StyleSheet } from "react-native"
 
 
@@ -33,7 +37,7 @@ import { jwtDecode } from "jwt-decode";
 
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
 
@@ -42,6 +46,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
 import DateTimePicker from '@react-native-community/datetimepicker';
+import * as Location from 'expo-location';
 
 
 
@@ -78,8 +83,8 @@ const stepIndicatorStyles = {
 const RequestService = ({ route }) => {
 
   const item = route.params
+    const key = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjI0ZmNhMDE4ZDI4YTRlNjJhZjY1MDMxN2U5NTYyMDFkIiwiaCI6Im11cm11cjY0In0='
 
-  console.log(item, 'it')
 
   const mapRef = useRef(null);
 
@@ -104,10 +109,11 @@ const RequestService = ({ route }) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [markers, setMarkers] = useState([]);
 
+
   const [location, setLocation] = useState([])
 
-
-
+ const ors = useMemo(() => new Openrouteservice.Directions({ api_key: `${key}` }), []);
+    const [routeCoords, setRouteCoords] = useState([]);
 
 
   const datas = ['Request Accepted', 'Mechanic in Motion', 'Mechanic has Arrived']
@@ -115,80 +121,117 @@ const RequestService = ({ route }) => {
 
 
 
-  useEffect(() => {
-    // Simulate fetching marker data
-    const fetchMarkers = async () => {
-      // Replace this with your actual data fetching logic
-      await new Promise(resolve => setTimeout(resolve, 1000));
+  
 
 
+
+
+
+
+
+
+
+  
+
+
+
+useEffect(() => {
+  let locationSubscription;
+
+  const startLocationTracking = async () => {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert("Permission Denied", "Location permission is required.");
+      return;
+    }
+
+    locationSubscription = await Location.watchPositionAsync(
+      {
+        accuracy: Location.Accuracy.High,
+        timeInterval: 5000, // every 5 seconds
+        distanceInterval: 10, // or every 10 meters
+      },
+      (newLocation) => {
+        setLocation(newLocation);
+      }
+    );
+  };
+
+  startLocationTracking();
+
+  return () => {
+    if (locationSubscription) {
+      locationSubscription.remove(); // Cleanup when component unmounts
+    }
+  };
+}, []);
+
+
+
+
+
+
+
+useEffect(() => {
+  if (!(location?.coords && item?.location?.coordinates)) return;
+
+  const controller = new AbortController();
+
+  // Confirm your item coordinates format here, assume [lng, lat]
+  const start = [location.coords.longitude, location.coords.latitude];
+  const end = [item.location.coordinates[0], item.location.coordinates[1]]; // adjust if needed
+
+  ors.calculate({
+    coordinates: [start, end],
+    profile: 'driving-car',
+    format: 'json',
+    geometry_format: 'encodedpolyline',
+    signal: controller.signal,
+  })
+    .then(response => {
+      const encoded = response.routes[0].geometry;
+      const points = polyline.decode(encoded);
+      const coords = points.map(([lat, lng]) => ({ latitude: lat, longitude: lng }));
+      setRouteCoords(coords);
 
       setMarkers([
-        { id: "1", coordinate: { latitude: item?.location?.coordinates[0] || 4.987656, longitude: item?.location?.coordinates[1] || 7.1199548, description: "mechanics's Location", title: item?.firstName + " " + item?.lastName } },
-        { id: "2", coordinate: { latitude: location?.coords?.latitude || 73.87654, longitude: location?.coords?.longitude || -122.7865, description: "my current Location", title: 'car Owner' } },
+        {
+          id: "Mechanic",
+          coordinate: {
+            latitude: end[1], // lat
+            longitude: end[0], // lng
+          },
+          description: "Mechanic's Location",
+          title: item?.firstName + " " + item?.lastName,
+        },
+        {
+          id: "Car-Owner",
+          coordinate: {
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          },
+          description: "Your Location",
+          title: "You",
+        }
       ]);
 
-
-
-    };
-
-    fetchMarkers();
-  }, []);
-
-  useEffect(() => {
-    if (markers.length > 0 && mapRef.current) {
-      mapRef.current.fitToSuppliedMarkers(
-        markers.map(marker => marker.id),
-        {
-          animated: true,
+      if (mapRef.current) {
+        mapRef.current.fitToCoordinates(coords, {
           edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
-        }
-      );
-    }
-  }, [markers]);
-
-
-
-  const initialRegion = {
-
-    latitude: 4.987656,
-    longitude: 7.1199548,
-    latitudeDelta: 0.0922,
-    longitudeDelta: 0.0421,
-
-  }
-
-
-
-
-
-
-  // useEffect(() => {
-  //   // Simulate fetching marker data
-  //   const fetchMarkers = async () => {
-  //     // Replace this with your actual data fetching logic
-  //     await new Promise(resolve => setTimeout(resolve, 1000));
-  //     setMarkers([
-  //       { id: '1', coordinate: { latitude: item?.location?.coordinates[0] || initialRegion.latitude, longitude: item?.location?.coordinates[1] || initialRegion.longitude } },
-  //       { id: '2', coordinate: { latitude: location?.coords?.latitude|| initialRegion.latitude, longitude: location?.coords?.longitude || initialRegion.longitude } },
-  //       // { id: '3', coordinate: { latitude: 40.48825, longitude: -122.4624 } },
-  //     ]);
-  //   };
-
-  //   fetchMarkers();
-  // }, []);
-
-  useEffect(() => {
-    if (markers.length > 0 && mapRef.current) {
-      mapRef.current.fitToSuppliedMarkers(
-        markers.map(marker => marker.id),
-        {
           animated: true,
-          edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
-        }
-      );
-    }
-  }, [markers]);
+        });
+      }
+    })
+    .catch(error => {
+      if (error.name === 'AbortError') {
+        console.log('Routing request was aborted');
+      } else {
+        console.error('Routing error:', error);
+      }
+    });
+
+  return () => controller.abort();
+}, [location, item, ors]);
 
 
 
@@ -196,51 +239,7 @@ const RequestService = ({ route }) => {
 
 
 
-
-
-
-
-
-  async function RequestPermission() {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status === 'granted') {
-      let location = await Location.getCurrentPositionAsync({});
-      setLocation(location);
-
-      return true;
-    } else {
-      Alert.alert(
-        "Location permission denied!",
-        "This app requires Location  permission.",
-        [{ text: "Okay" }
-
-        ]
-      );
-      return false;
-    }
-  }
-
-
-
-
-
-
-  useEffect(() => {
-
-    RequestPermission();
-
-
-
-  }, [])
-
-
-
-
-
-
-
-
-
+  const animation =  Animated.loop( Animated.timing(linePosition, {toValue: 1,  duration: 1200, useNativeDriver: false,  }),)
 
 
 
@@ -273,13 +272,7 @@ const RequestService = ({ route }) => {
 
   useEffect(() => {
 
-    Animated.loop(
-      Animated.timing(linePosition, {
-        toValue: 1, // Move to the end of the container
-        duration: 1200,
-        useNativeDriver: false, // Required for non-view properties
-      }),
-    ).start();
+  animation.start()
 
   }, [])
 
@@ -290,13 +283,7 @@ const RequestService = ({ route }) => {
   const Activebtn2 = () => {
     setActive2(true)
     setModalVisible(true)
-    Animated.loop(
-      Animated.timing(linePosition, {
-        toValue: 1, // Move to the end of the container
-        duration: 1200,
-        useNativeDriver: false, // Required for non-view properties
-      }),
-    ).stop();
+    animation.stop()
 
 
 
@@ -304,14 +291,7 @@ const RequestService = ({ route }) => {
 
   const Stop = () => {
     setModalVisible(!modalVisible)
-
-    Animated.loop(
-      Animated.timing(linePosition, {
-        toValue: 1, // Move to the end of the container
-        duration: 1200,
-        useNativeDriver: false, // Required for non-view properties
-      }),
-    ).stop();
+    animation.stop()
 
     navigation.navigate('Cancellation')
 
@@ -319,14 +299,7 @@ const RequestService = ({ route }) => {
   }
 
   const Continue = () => {
-
-    Animated.loop(
-      Animated.timing(linePosition, {
-        toValue: 1, // Move to the end of the container
-        duration: 1200,
-        useNativeDriver: false, // Required for non-view properties
-      }),
-    ).start();
+   animation.start()
 
     setModalVisible(!modalVisible)
 
@@ -336,11 +309,6 @@ const RequestService = ({ route }) => {
 
 
 
-
-  const handleCheck = (option) => {
-    setSelectedOption(option === selectedOption ? null : option);
-    navigation.navigate('MechanicDetails')
-  };
 
 
 
@@ -373,16 +341,11 @@ const RequestService = ({ route }) => {
       <StatusBar style="dark" />
 
 
-
-
-
-
-
-      <View style={styles.container}  >
-
+      
+            
         <View style={{ position: 'absolute', zIndex: 999, }}>
 
-          <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('MechanicDetails')}>
+          <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Mechanics')}>
             <View style={{ flexDirection: 'row', gap: scale(250), justifyContent: 'space-between', paddingHorizontal: scale(20), marginTop: scale(35) }}>
               <Icon4 name="arrow-left-long" size={scale(25)} style={{ borderRadius: 50, color: '#f17a28', padding: scale(5) }} />
 
@@ -392,14 +355,57 @@ const RequestService = ({ route }) => {
 
         </View>
 
+
+
+
+
+     {location?.coords ? (
+                <MapView
+                  ref={mapRef}
+                  style={styles.map}
+                  initialRegion={{
+                    latitude: location.coords.latitude,
+                    longitude: location.coords.longitude,
+                    latitudeDelta: 0.0922,
+                    longitudeDelta: 0.0421,
+                  }}
+                >
+                   {markers.map(marker => (
+            <Marker
+              key={marker.id}
+              identifier={marker.id}
+              coordinate={marker.coordinate}
+              title={marker.title}
+              description={marker.description}
+            />
+          ))}
+
+       {routeCoords.length > 0 && (
+  <Polyline
+    coordinates={routeCoords}
+    strokeColor="#f17a28"
+    strokeWidth={4}
+  />
+)} 
+                </MapView>
+              ) : (
+                <View style={{ marginTop: scale(150) }}>
+                  <ActivityIndicator size="large" color="#f17a28" />
+                  <Text style={{ alignItems: 'center', textAlign: 'center', marginTop: scale(10) }}>Updating Location, Please wait....</Text>
+                </View>
+              )}
+   
+
+
+
+{/* 
         <MapView
           ref={mapRef}
           style={styles.map}
           zoomEnabled={true}
           showsUserLocation={true}
-          followUserLocation={true}
+          followsUserLocation={true}
           showsTraffic={true}
-          cameraZoomRange={10}
           loadingEnabled={true}
           initialRegion={{
             latitude: 4.987656,
@@ -408,43 +414,37 @@ const RequestService = ({ route }) => {
             longitudeDelta: 0.0421,
           }}
         >
-          {markers && markers.map(marker => (
-            <Marker
-              key={marker.id}
-              identifier={marker.id}
-              coordinate={marker.coordinate}
-              title={marker.title}
-              description={marker.description} />
-
-          ))}
-        </MapView>
-
-
-
-
-
-
-
-        {/* <MapView
-          zoomEnabled={true}
-          showsUserLocation={true}
-          //  followUserLocation={true}
-          showsTraffic={true}
-          cameraZoomRange={10}
-          loadingEnabled={true}
-          ref={mapRef}
-          style={styles.map}
-          initialRegion={initialRegion}
-        >
           {markers.map(marker => (
             <Marker
               key={marker.id}
               identifier={marker.id}
               coordinate={marker.coordinate}
+              title={marker.title}
+              description={marker.description}
             />
           ))}
+
+          {markers.length === 2 && (
+            <Polyline
+              coordinates={[
+                markers.find(m => m.id === "user").coordinate,
+                markers.find(m => m.id === "mechanic").coordinate,
+              ]}
+              strokeColor="#f17a28"
+              strokeWidth={4}
+            />
+          )}
         </MapView> */}
-      </View>
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -563,7 +563,7 @@ const RequestService = ({ route }) => {
 
 
 
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: scale(10) }} onPress={() => handleCheck(option)}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: scale(10) }} >
                     <Icon2 name='radio-button-checked' color="#f17a28" size={scale(20)} />
                     <Image source={{ uri: item?.profilePictureUri }} style={{ width: scale(60), height: scale(60), borderRadius: 10 }} />
 
@@ -594,8 +594,8 @@ const RequestService = ({ route }) => {
 
 
                     <View style={{ marginTop: scale(20), gap: scale(20), justifyContent: 'center', flexDirection: 'row', alignItems: 'center' }}>
-                      <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon2 color='#f17a28' name="location-pin" size={scale(11)} /> 18km</Text>
-                      <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon name="clock" color='#f17a28' size={scale(11)} /> 17mins</Text>
+                      <Text style={{ fontWeight: 600, fontSize: scale(10), textAlign: 'center' }}> <Icon2 color='#f17a28' name="location-pin" size={scale(11)} /> {item?.distance}km</Text>
+                      <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon name="clock" color='#f17a28' size={scale(11)} /> {item?.travelTime}</Text>
                       <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon2 name="star" color='#f17a28' size={scale(11)} /> 4.0</Text>
                     </View>
 

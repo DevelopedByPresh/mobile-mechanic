@@ -147,7 +147,7 @@ const CarOwnerSettings = () => {
 
                 <View style={{ marginTop:scale(40), paddingHorizontal:scale(20) }}>
 
-                    <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('CarOwnerDashbaord')}>
+                    <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('CarOwnerDashboard')}>
                         <Icon2 name="arrow-back" size={scale(30)} style={{ color: 'black' }} />
                     </TouchableOpacity>
 

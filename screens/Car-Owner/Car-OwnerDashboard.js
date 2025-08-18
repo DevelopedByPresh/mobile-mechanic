@@ -54,7 +54,7 @@ import { useFocusEffect } from '@react-navigation/native';
 
 
 
-const CarOwnerDashbaord = () => {
+const CarOwnerDashboard = () => {
 
   const navigation = useNavigation();
   const internetState = useNetInfo();
@@ -997,4 +997,4 @@ const styles = StyleSheet.create({
 });
 
 
-export default CarOwnerDashbaord
+export default CarOwnerDashboard

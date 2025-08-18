@@ -91,7 +91,7 @@ const CarOwnerNotification = () => {
 
        <View style={{ paddingHorizontal: scale(10),   marginTop: scale(50), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
 
-          <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('CarOwnerDashbaord')}>
+          <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('CarOwnerDashboard')}>
 
 
             <View >

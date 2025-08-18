@@ -3,21 +3,20 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 
 import { useNavigation } from '@react-navigation/native';
 
-import { View, Animated, TouchableWithoutFeedback, Pressable, Platform, Alert, Button, ImageBackground, Modal, ActivityIndicator, Text, Image, TouchableOpacity, TextInput, Dimensions, ScrollView, SafeAreaView, StyleSheet } from "react-native"
+import { View, Animated, InteractionManager, TouchableWithoutFeedback, Pressable, Platform, Alert, Button, ImageBackground, Modal, ActivityIndicator, Text, Image, TouchableOpacity, TextInput, Dimensions, ScrollView, SafeAreaView, StyleSheet } from "react-native"
 
 
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import Icon2 from 'react-native-vector-icons/MaterialIcons'
 import Icon3 from 'react-native-vector-icons/SimpleLineIcons'
 import Icon4 from 'react-native-vector-icons/FontAwesome6'
-import SelectDropdown from 'react-native-select-dropdown'
-import * as ImagePicker from 'expo-image-picker';
+
 
 import { StatusBar } from 'expo-status-bar';
 
 
 import { useSelector, useDispatch } from 'react-redux';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Location from 'expo-location';
 
 
 
@@ -25,13 +24,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
 
-import MapView, { Marker, Callout } from 'react-native-maps';
+import MapView, { Marker, } from 'react-native-maps';
 
-import { scale, verticalScale, moderateScale } from 'react-native-size-matters'
+import { scale,  } from 'react-native-size-matters'
 
 
 import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
-
 
 
 
@@ -73,6 +71,130 @@ const mechanics = [
 
 
 
+const useDurations = (mechanicsWithAddress, userLocation, key, setDurations) => {
+  useEffect(() => {
+    const fetchDurations = async () => {
+      if (!userLocation || mechanicsWithAddress.length === 0) return;
+      const locations = mechanicsWithAddress.map(m => [m.location.coordinates[0], m.location.coordinates[1]]);
+      locations.push([userLocation.longitude, userLocation.latitude]);
+
+      const body = {
+        locations,
+        destinations: [locations.length - 1],
+        sources: locations.slice(0, -1).map((_, idx) => idx),
+        metrics: ['distance', 'duration'],
+        units: 'km'
+      };
+
+      try {
+        const response = await fetch('https://api.openrouteservice.org/v2/matrix/driving-car', {
+          method: 'POST',
+          headers: {
+            'Authorization': key,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
+        });
+
+        const json = await response.json();
+        const mapped = mechanicsWithAddress.map((m, idx) => {
+          const distance = json.distances[idx]?.[0] ?? null;
+          const duration = json.durations[idx]?.[0] ?? null;
+
+          return {
+            id: m._id,
+            distance,
+            durationText: duration !== null ? `${Math.round(duration / 60)} mins` : 'Calculating...',
+          };
+        });
+
+        setDurations(mapped);
+        if (!json?.distances || !json?.durations) {
+          console.error("OpenRouteService response malformed:", JSON.stringify(json, null, 2));
+        }
+
+      } catch (e) {
+        console.error("ORS fetch error", e);
+      }
+    };
+
+    fetchDurations();
+  }, [mechanicsWithAddress, userLocation, key, setDurations]);
+};
+
+
+
+
+
+const useMechanicsWithAddresses = (mechanics) => {
+  const [mechanicsWithAddress, setMechanicsWithAddress] = useState([]);
+
+  const reverseGeocode = useCallback(async (latitude, longitude, retries = 3) => {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
+
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': 'MyReactNativeApp/1.0 (chineduprecious47@gmail.com)',
+          'Accept': 'application/json',
+        }
+      });
+
+      if (!response.ok) {
+        if (retries > 0 && (response.status === 429 || response.status >= 500)) {
+          await new Promise(r => setTimeout(r, 1000));
+          return reverseGeocode(latitude, longitude, retries - 1);
+        }
+        throw new Error(`Reverse geocode API error: ${response.status} ${response.statusText}`);
+      }
+
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        throw new Error('Non-JSON response from reverse geocode API');
+      }
+
+      const data = await response.json();
+      return data?.display_name || 'Address not found';
+
+    } catch (error) {
+      console.error('Reverse geocoding failed:', error);
+      if (retries > 0) {
+        await new Promise(r => setTimeout(r, 1000));
+        return reverseGeocode(latitude, longitude, retries - 1);
+      }
+      return 'Address unavailable';
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!mechanics || mechanics.length === 0) {
+      setMechanicsWithAddress([]);
+      return;
+    }
+
+    const fetchAddresses = async () => {
+      const results = await Promise.all(
+        mechanics.map(async (mechanic) => {
+          const [longitude, latitude] = mechanic.location.coordinates;
+          const address = await reverseGeocode(latitude, longitude);
+          return {
+            ...mechanic,
+            address,
+          };
+        })
+      );
+      setMechanicsWithAddress(results);
+    };
+
+    fetchAddresses();
+  }, [mechanics, reverseGeocode]);
+
+  return mechanicsWithAddress;
+};
+
+
+
+
 
 
 
@@ -84,8 +206,14 @@ const Mechanics = () => {
   const sheetRef = useRef(null);
   const [selectedOption, setSelectedOption] = useState(null);
 
-  const [mechanicsWithAddress, setMechanicsWithAddress] = useState([]);
   const [mapReady, setMapReady] = useState(false);
+  const [cardPositions, setCardPositions] = useState([]);
+  const [userLocation, setUserLocation] = useState(null);
+  const [durations, setDurations] = useState([]);
+  const mechanicsWithAddress = useMechanicsWithAddresses(mechanics);
+
+  const key = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjI0ZmNhMDE4ZDI4YTRlNjJhZjY1MDMxN2U5NTYyMDFkIiwiaCI6Im11cm11cjY0In0='
+
 
 
 
@@ -93,44 +221,105 @@ const Mechanics = () => {
   const [markers, setMarkers] = useState([]);
   const mapRef = useRef(null);
 
+  useDurations(mechanicsWithAddress, userLocation, key, setDurations);
 
-
-  const reverseGeocode = async (latitude, longitude) => {
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
-        {
-          headers: {
-            'User-Agent': 'ReactNativeApp/1.0 (your_email@example.com)' // replace with real info
-          }
+  useEffect(() => {
+    const fetchUserLocation = async () => {
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status === 'granted') {
+          const { coords } = await Location.getCurrentPositionAsync({});
+          setUserLocation({ latitude: coords.latitude, longitude: coords.longitude });
         }
-      );
-      const data = await response.json();
-      return data?.display_name || 'Address not found';
-    } catch (error) {
-      console.error('Reverse geocoding failed:', error);
-      return 'Error fetching address';
-    }
-  };
+      } catch (err) {
+        console.error("Error fetching location", err);
+      }
+    };
+    fetchUserLocation();
+  }, []);
+
+
+
 
 
   useEffect(() => {
-    const fetchAddresses = async () => {
-      const updatedMechanics = await Promise.all(
-        mechanics.map(async (m) => {
-          const [lon, lat] = m.location.coordinates;
-          const address = await reverseGeocode(lat, lon);
-          return {
-            ...m,
-            address,
-          };
-        })
-      );
-      setMechanicsWithAddress(updatedMechanics);
-    };
+    if (mapReady && mechanicsWithAddress.length > 0 && mapRef.current) {
+      const interaction = InteractionManager.runAfterInteractions(() => {
+        const calculateCardPositions = async () => {
+          const positions = await Promise.all(
+            mechanicsWithAddress.map(async (m) => {
+              try {
+                const coordinate = {
+                  latitude: m.location.coordinates[1],
+                  longitude: m.location.coordinates[0],
+                };
+                const point = await mapRef.current.pointForCoordinate(coordinate);
+                return { id: m._id, point };
+              } catch (err) {
+                console.warn("Failed to calculate point:", err);
+                return null;
+              }
+            })
+          );
+          setCardPositions(positions.filter(Boolean));
+        };
 
-    fetchAddresses();
+        calculateCardPositions();
+      });
+
+      return () => interaction?.cancel(); // cancel if unmounted or dependencies change
+    }
+  }, [mapReady, mechanicsWithAddress]);
+
+
+
+
+
+
+
+
+
+
+
+
+  const reverseGeocode = useCallback(async (latitude, longitude, retries = 3) => {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
+
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': 'MyReactNativeApp/1.0 (chineduprecious47@gmail.com)',
+          'Accept': 'application/json',
+        }
+      });
+
+      if (!response.ok) {
+        if (retries > 0 && (response.status === 429 || response.status >= 500)) {
+          await new Promise(r => setTimeout(r, 1000));
+          return reverseGeocode(latitude, longitude, retries - 1);
+        }
+        throw new Error(`Reverse geocode API error: ${response.status} ${response.statusText}`);
+      }
+
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        throw new Error('Non-JSON response from reverse geocode API');
+      }
+
+      const data = await response.json();
+      return data?.display_name || 'Address not found';
+
+    } catch (error) {
+      console.error('Reverse geocoding failed:', error);
+      if (retries > 0) {
+        await new Promise(r => setTimeout(r, 1000));
+        return reverseGeocode(latitude, longitude, retries - 1);
+      }
+      return 'Address unavailable';
+    }
   }, []);
+
+
 
 
 
@@ -186,10 +375,16 @@ const Mechanics = () => {
 
 
 
-  const handleCheck = (option) => {
-    setSelectedOption(option === selectedOption ? null : option);
-    navigation.navigate('MechanicDetails', option)
-  };
+  // const handleCheck = (option) => {
+  //   setSelectedOption(option === selectedOption ? null : option);
+  //   navigation.navigate('MechanicDetails', option)
+  // };
+
+
+  const handleCheck = useCallback((option) => {
+    setSelectedOption(prev => (option === prev ? null : option));
+    navigation.navigate('MechanicDetails', option);
+  }, [navigation]);
 
 
 
@@ -249,7 +444,18 @@ const Mechanics = () => {
 
 
 
+  const mergeMechanicsWithTime = (mechanics, durations) => {
+    return mechanics.map(m => {
+      const match = durations.find(d => d.id === m._id);
+      return {
+        ...m,
+        travelTime: match?.durationText || 'Calculating...',
+        distance: match?.distance?.toFixed(1) || '...',
+      };
+    });
+  };
 
+  const mechanicsWithTime = useMemo(() => mergeMechanicsWithTime(mechanicsWithAddress, durations), [mechanicsWithAddress, durations]);
 
 
   return (
@@ -286,10 +492,52 @@ const Mechanics = () => {
 
         <View style={styles.container}  >
 
+
+
+          {cardPositions.map((card, index) => {
+            const mechanic = mechanicsWithTime.find(m => m._id === card.id);
+            if (!mechanic) return null;
+
+            return (
+              <View
+                key={mechanic._id}
+                style={[
+                  styles.floatingCard,
+                  {
+                    top: card.point.y - 70 + index * 25,
+                    left: card.point.x - 100,
+                    zIndex: 5,
+
+                  },
+                ]}
+              >
+                <View style={styles.overlayCard}>
+                  <Text style={styles.overlayText}>
+                    {mechanic.firstName} {mechanic.lastName}
+                  </Text>
+
+                  <Text style={styles.overlayText}>
+                    <Icon2 name="location-pin" color='#f17a28' /> {mechanic?.distance} km
+                  </Text>
+
+                  {mechanic.travelTime && (
+                    <Text style={styles.overlayText}>
+                      <Icon name="clock" color='#f17a28' size={scale(11)} /> {mechanic.travelTime}
+                    </Text>
+                  )}
+                </View>
+              </View>
+            );
+          })}
+
+
+
+
           <MapView
             ref={mapRef}
             style={styles.map}
             onMapReady={() => setMapReady(true)}
+
             initialRegion={{
               latitude: 6.45,
               longitude: 3.4,
@@ -297,53 +545,32 @@ const Mechanics = () => {
               longitudeDelta: 0.2,
             }}
           >
-            {mechanicsWithAddress.map((mechanic) => (
+            {mechanicsWithTime && mechanicsWithTime.map((mechanic) => (
               <Marker
                 key={mechanic._id}
                 coordinate={{
                   latitude: mechanic.location.coordinates[1],
                   longitude: mechanic.location.coordinates[0],
                 }}
-                anchor={{ x: 0.5, y: 1 }} // Ensures the bottom center of the view aligns with the actual coordinate
-                tracksViewChanges={false}
+
               >
 
                 <View style={{ justifyContent: 'center' }}>
 
                   <Icon4 name="wrench" size={30} color="#f17a28" />
 
-                  <View
-                    style={{
-                      backgroundColor: 'white',
-                      paddingVertical: 10,
-                      paddingHorizontal: 12,
-                      borderRadius: 8,
-                      borderColor: '#f17a28',
-                      borderWidth: 1,
-                      width: 220, // Make it wider so it's not tiny
-                      marginBottom: 10,
-                      shadowColor: '#000',
-                      shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: 0.3,
-                      shadowRadius: 4,
-                      elevation: 5,
+                  {/* 
+                   <View style={styles.addressCard} key={mechanic?._id}>
+                    <Text style={styles.addressText}>Mechanic : {mechanic?.firstName} {mechanic?.lastName}</Text>
+                    <Text style={styles.addressText}>Mechanic Address :  {mechanic?.address || 'Loading...'}</Text>
+                     </View> */}
 
-                    }}
-                  >
-                    <Text style={{ fontWeight: 'bold', fontSize: 12, color: '#333', }}>
-                      {mechanic.firstName} {mechanic.lastName}
-                    </Text>
-                    <Text style={{ fontSize: 10, color: '#666', marginTop: 2 }}>
-                      {mechanic.address || 'Loading...'}
-                    </Text>
-                  </View>
                 </View>
               </Marker>
 
 
             ))}
           </MapView>
-
 
 
 
@@ -371,6 +598,7 @@ const Mechanics = () => {
           snapPoints={snapPoints}
           enableDynamicSizing
           onChange={handleSheetChange}
+          style={{ zIndex: 20, }}
         >
 
 
@@ -384,7 +612,7 @@ const Mechanics = () => {
 
 
 
-              {mechanicsWithAddress.length > 0 ? mechanicsWithAddress.map((option) => (
+              {mechanicsWithTime.length > 0 ? mechanicsWithTime.map((option) => (
                 <TouchableOpacity activeOpacity={0.9} key={option?._id} onPress={() => handleCheck(option)} >
 
 
@@ -440,11 +668,9 @@ const Mechanics = () => {
                       </View>
 
 
-
-
                       <View style={{ marginTop: scale(10), gap: scale(20), justifyContent: 'center', flexDirection: 'row', alignItems: 'center' }}>
-                        <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon2 color='#f17a28' name="location-pin" size={scale(11)} /> 18km</Text>
-                        <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon name="clock" color='#f17a28' size={scale(11)} /> 17mins</Text>
+                        <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon2 color='#f17a28' name="location-pin" size={scale(11)} />{option?.distance}km</Text>
+                        <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon name="clock" color='#f17a28' size={scale(11)} /> {option?.travelTime}</Text>
                         <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon2 name="star" color='#f17a28' size={scale(11)} /> 4.0</Text>
                       </View>
                       {/* <Text style={{ fontSize: scale(8), marginTop: scale(15), maxWidth:scale(170), flexDirection: 'row', justifyContent: 'center', alignItems:'center', fontWeight: 700 }}> Location : {option.address || 'Loading address...'}</Text> */}
@@ -467,22 +693,6 @@ const Mechanics = () => {
 
 
             </View>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -547,6 +757,58 @@ const Mechanics = () => {
 
 
 const styles = StyleSheet.create({
+
+
+  floatingCard: {
+    position: 'absolute',
+    alignItems: 'center',
+    zIndex: 999,
+  },
+
+  overlayCard: {
+    backgroundColor: 'white',
+    padding: scale(10),
+    borderRadius: scale(10),
+    maxWidth: scale(200),
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+  },
+  overlayText: {
+    color: '#333',
+    fontSize: scale(11),
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+
+
+
+
+  addressCard: {
+    position: 'absolute',
+    top: scale(90), // adjust if it overlaps menu
+    left: scale(20),
+    right: scale(20),
+    backgroundColor: 'white',
+    padding: scale(10),
+    borderRadius: scale(10),
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    zIndex: 999,
+
+
+  },
+  addressText: {
+    color: '#333',
+    fontSize: scale(11),
+    fontWeight: '500',
+    textAlign: 'center',
+  },
 
 
 

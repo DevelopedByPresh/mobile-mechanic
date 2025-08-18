@@ -37,6 +37,11 @@ import Toast from 'react-native-toast-message';
 
 
 
+
+
+
+
+
 const Login = () => {
   const navigation = useNavigation()
   const dispatch = useDispatch()
@@ -60,6 +65,12 @@ const Login = () => {
 
 
 
+  //   if (internetState.isConnected === null) {
+  //   return <ConnectionFallback />;
+  // }
+
+
+
 
 
 
@@ -74,7 +85,7 @@ const Login = () => {
         if (storedCredentials) {
           const parsedCredentials = JSON.parse(storedCredentials);
           setCredentials(parsedCredentials)
-          console.log(credentials)
+       //   console.log(credentials)
 
 
           // console.log('Auto-logging in with:', parsedCredentials);
@@ -112,9 +123,14 @@ const Login = () => {
       });
 
       if (result.success) {
-        // Biometric authentication successful, proceed with login using stored credentials
-        // const { email, password } = await getCredentials();
-        dispatch(LoginUser(credentials))
+
+         const storedCredentials = await AsyncStorage.getItem('userCredentials');
+       if (storedCredentials) {
+       const parsedCredentials = JSON.parse(storedCredentials);
+        dispatch(LoginUser(parsedCredentials));
+  }
+      
+       // dispatch(LoginUser(credentials))
 
       } else {
         // Biometric authentication failed or user cancelled
@@ -188,6 +204,7 @@ const Login = () => {
 
   async function GetRole() {
     const value = await AsyncStorage.getItem('accessToken')
+    if (!value) return;
     const decoded = jwtDecode(value);
     const Role = decoded?.role
     AsyncStorage.setItem('role', Role)
@@ -206,7 +223,7 @@ const Login = () => {
 
     if (message && role === 'Car Owner') {
       dispatch(ClearMessage())
-       navigation.navigate('CarOwnerDashbaord')
+       navigation.navigate('CarOwnerDashboard')
       AsyncStorage.setItem('LoginEmail', email)
 
 
@@ -249,9 +266,7 @@ const Login = () => {
 
 
   const HandleSubmit = (e) => {
-    e.preventDefault()
-
-
+ 
     const data = { email, password }
     if (internetState.isConnected === false) {
       Alert.alert(

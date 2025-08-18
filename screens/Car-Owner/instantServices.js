@@ -493,7 +493,7 @@ const InstantServices = () => {
 
 
                 <TouchableOpacity activeOpacity={0.7}>
-                    <Icon2 name="arrow-back" size={scale(25)} style={{ paddingHorizontal: scale(20), marginTop: scale(40) }} onPress={() => navigation.navigate('CarOwnerDashbaord')} />
+                    <Icon2 name="arrow-back" size={scale(25)} style={{ paddingHorizontal: scale(20), marginTop: scale(40) }} onPress={() => navigation.navigate('CarOwnerDashboard')} />
 
                 </TouchableOpacity>
 

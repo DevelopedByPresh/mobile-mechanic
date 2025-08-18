@@ -173,8 +173,8 @@ const MechanicDetails = ({route})=>{
 
 
       <View style={{width:screenWidth - 40, alignSelf:'center', marginTop:scale(5)}}>
-      <Text style={{fontSize:scale(10), fontWeight:300}}>{ item?.streetAddress + " " + item?.city + " "  + "," + " " + item?.state}</Text>
-      <Text style={{fontSize:scale(10), fontWeight:300, marginTop:scale(5)}}>{ item?.email}</Text>
+      <Text style={{fontSize:scale(10), fontWeight:300, marginTop:scale(5)}}> Distance : { item?.distance}km</Text>
+      <Text style={{fontSize:scale(10), fontWeight:300, marginTop:scale(5)}}> Travel Time : { item?.travelTime}</Text>
 
       </View>
 

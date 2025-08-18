@@ -745,7 +745,7 @@ const handleClickStep2 =()=>{
     dispatch(ClearMessage())
    // setStep(prevStep => Math.min(prevStep + 1, totalSteps));
 
-     navigation.navigate('CarOwnerDashbaord')
+     navigation.navigate('CarOwnerDashboard')
      AsyncStorage.setItem('registered','registered')
     
 }
