@@ -1,3 +1,5 @@
+import React, {useRef} from "react"
+
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, BackHandler, Platform, Text, View, Alert } from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
@@ -12,6 +14,7 @@ import OnboardingSwiper from './screens/on-boardingSwiper';
 import Swiper1 from './screens/swiper1';
 import Swiper2 from './screens/swiper2';
 import GetStarted from './screens/GetStarted';
+
 
 
 
@@ -62,17 +65,11 @@ import ChatScreen from './screens/Chat/Chat';
 // import VideoCallScreen from './screens/Chat/VideoCallScreen';
 // import VoiceCallScreen from './screens/Chat/VoiceCallScreen';
 
-
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
+import Constants from 'expo-constants';
 
   // Expo Push Token: ExponentPushToken[rWjNk7Gje5YGskC7Mhd97p]
-
-
-
-
-
-
 
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 import store from './store';
@@ -84,18 +81,25 @@ import store from './store';
 
 
 
-
-
-
 const Stack = createStackNavigator();
+
+
+
 export default  function App() {
 
+  const [expoPushToken, setExpoPushToken] = useState('');
+  const notificationListener = useRef();
+  const responseListener = useRef();
+  const navigationRef = useRef();
 
-// Allow background notifications
+
+
+
+// Allow notifications to show while app is foreground
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
-    shouldPlaySound: false,
+    shouldPlaySound: true,
     shouldSetBadge: false,
   }),
 });
@@ -103,34 +107,81 @@ Notifications.setNotificationHandler({
 
 
 
-// Register for push token
 async function registerForPushNotificationsAsync() {
   let token;
+
   if (Device.isDevice) {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
+
     if (existingStatus !== 'granted') {
       const { status } = await Notifications.requestPermissionsAsync();
       finalStatus = status;
     }
+
     if (finalStatus !== 'granted') {
-      alert('Failed to get push token');
+      Alert.alert('Permission required', 'Push notifications need permission to work.');
       return;
     }
+
     token = (await Notifications.getExpoPushTokenAsync()).data;
-    console.log('Expo Push Token:', token);
   } else {
-    alert('Must use physical device for Push Notifications');
+    Alert.alert('Error', 'Must use physical device for Push Notifications');
+  }
+
+  if (Platform.OS === 'android') {
+    Notifications.setNotificationChannelAsync('default', {
+      name: 'default',
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: '#FF231F7C',
+    });
   }
 
   return token;
 }
 
 
-useEffect(()=>{
-  registerForPushNotificationsAsync()
 
-},[])
+
+ useEffect(() => {
+    // ✅ 1. Register and get token
+    registerForPushNotificationsAsync().then(token => {
+      setExpoPushToken(token);
+      console.log("Expo Push Token:", token);
+
+      // TODO: send `token` to your backend here (if needed)
+    });
+
+    // ✅ 2. Listen for notifications when app is foreground
+    notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
+      console.log("📬 Notification Received:", notification);
+    });
+
+    // ✅ 3. Handle user clicking the notification
+    responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
+      console.log("📲 User tapped notification:", response);
+
+      const data = response.notification.request.content.data;
+
+      if (data?.screen) {
+        navigationRef.current?.navigate(data.screen, data.params || {});
+      }
+    });
+
+    return () => {
+      Notifications.removeNotificationSubscription(notificationListener.current);
+      Notifications.removeNotificationSubscription(responseListener.current);
+    };
+  }, []);
+
+
+
+
+
+
+
+
 
 
 
@@ -204,7 +255,7 @@ useEffect(()=>{
 
  
 
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
 
     <Stack.Navigator screenOptions={{headerShown: false, navigationBarColor: 'gold' }}>
 
