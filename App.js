@@ -63,6 +63,10 @@ import ChatScreen from './screens/Chat/Chat';
 // import VoiceCallScreen from './screens/Chat/VoiceCallScreen';
 
 
+import * as Notifications from 'expo-notifications';
+import * as Device from 'expo-device';
+
+  // Expo Push Token: ExponentPushToken[rWjNk7Gje5YGskC7Mhd97p]
 
 
 
@@ -71,15 +75,11 @@ import ChatScreen from './screens/Chat/Chat';
 
 
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
-
-
-
-
-
 import store from './store';
-import  AsyncStorage  from '@react-native-async-storage/async-storage';
 
-import * as Location from 'expo-location';
+
+
+
 
 
 
@@ -88,29 +88,56 @@ import * as Location from 'expo-location';
 
 
 const Stack = createStackNavigator();
-
-
-
-
-
-
-
-
 export default  function App() {
 
 
+// Allow background notifications
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
+});
 
 
 
 
-    
- 
+// Register for push token
+async function registerForPushNotificationsAsync() {
+  let token;
+  if (Device.isDevice) {
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+    if (existingStatus !== 'granted') {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+    if (finalStatus !== 'granted') {
+      alert('Failed to get push token');
+      return;
+    }
+    token = (await Notifications.getExpoPushTokenAsync()).data;
+    console.log('Expo Push Token:', token);
+  } else {
+    alert('Must use physical device for Push Notifications');
+  }
+
+  return token;
+}
+
+
+useEffect(()=>{
+  registerForPushNotificationsAsync()
+
+},[])
+
+
+
+
+
 
      const internetState  = useNetInfo();
-
-
-
-
        useEffect(() => {
          const onBackPress = () => {
            Alert.alert(

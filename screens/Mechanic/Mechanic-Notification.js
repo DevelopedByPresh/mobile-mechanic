@@ -49,17 +49,8 @@ const MechanicNotification = () => {
   const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width)
   const [modalVisible, setModalVisible] = useState(false);
   const [show, setShow] = useState(false)
+   const [showOptions, setShowOptions] = useState(false);
 
-
-
-  const ToggleModal = () => {
-    setModalVisible(true);
-  };
-
-
-  const CloseModal = () => {
-    setModalVisible(false);
-  };
 
 
 
@@ -77,6 +68,8 @@ const MechanicNotification = () => {
 
 
 
+
+     <TouchableWithoutFeedback onPress={() => setShowOptions(false)}>
 
 
 
@@ -105,12 +98,12 @@ const MechanicNotification = () => {
           <Text style={{ fontSize: scale(17), fontWeight: 600 }}>Notification</Text>
 
 
-          <TouchableOpacity onPress={ToggleModal}>
+          <TouchableOpacity onPress={() => setShowOptions(!showOptions)}>
 
 
-            <View onPress={ToggleModal}>
-              <Text onPress={ToggleModal} >
-                <Icon name="dots-horizontal-circle" size={scale(30)} onPress={ToggleModal} />
+            <View >
+              <Text  >
+                <Icon name="dots-horizontal-circle" size={scale(30)}  />
               </Text>
             </View>
           </TouchableOpacity>
@@ -127,6 +120,31 @@ const MechanicNotification = () => {
 
       
        
+
+
+
+      {showOptions && (
+        <View style={styles.dropdownCard}>
+          <TouchableOpacity onPress={() => {
+            // handle mark as unread
+            setShowOptions(false);
+          }}>
+            <Text style={styles.dropdownItem}>🔵 Mark all as read</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={() => {
+            // handle clear all
+            setShowOptions(false);
+          }}>
+            <Text style={styles.dropdownItem}>❌ Clear all</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+
+
+
+
 
 
 
@@ -429,38 +447,6 @@ const MechanicNotification = () => {
 
 
 
-      <Modal
-        visible={modalVisible}
-        animationType="fade"
-        transparent={true}
-        onRequestClose={ToggleModal}
-      >
-
-
-        <TouchableWithoutFeedback activeOpacity={0.5} onPress={CloseModal}>
-          <View style={styles.centeredView} >
-            <View style={styles.modalView}>
-              <TouchableWithoutFeedback activeOpacity={0.5} onPress={CloseModal}>
-                <Text style={styles.modalText}>Clear All</Text>
-
-              </TouchableWithoutFeedback>
-
-              <TouchableWithoutFeedback activeOpacity={0.5} onPress={CloseModal}>
-                <Text style={styles.modalText}>Mark All as Read</Text>
-
-              </TouchableWithoutFeedback>
-
-
-
-
-            </View>
-          </View>
-        </TouchableWithoutFeedback>
-
-
-      </Modal>
-
-
 
 
 
@@ -472,7 +458,7 @@ const MechanicNotification = () => {
 
     </View>
 
-
+     </TouchableWithoutFeedback>
 
 
 
@@ -493,6 +479,33 @@ const MechanicNotification = () => {
 
 
 const styles = StyleSheet.create({
+
+
+
+
+   dropdownCard: {
+    position: 'absolute',
+    top: scale(70), // adjust based on where your icon is
+    right: scale(20),
+    width: scale(120),
+    backgroundColor: 'white',
+    borderRadius: 10,
+    paddingVertical: scale(10),
+    paddingHorizontal: scale(12),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 8,
+    zIndex: 999,
+  },
+  dropdownItem: {
+    paddingVertical: 10,
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#333',
+  },
+
 
 
 

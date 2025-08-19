@@ -44,22 +44,13 @@ const CarOwnerNotification = () => {
   const navigation = useNavigation();
   const internetState = useNetInfo();
 
-  const loggedInUser = AsyncStorage.getItem('role')
+  const [showOptions, setShowOptions] = useState(false);
 
   const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width)
   const [modalVisible, setModalVisible] = useState(false);
   const [show, setShow] = useState(false)
 
 
-
-  const ToggleModal = () => {
-    setModalVisible(true);
-  };
-
-
-  const CloseModal = () => {
-    setModalVisible(false);
-  };
 
 
 
@@ -79,6 +70,9 @@ const CarOwnerNotification = () => {
 
 
 
+  <TouchableWithoutFeedback onPress={() => setShowOptions(false)}>
+
+
 
 
     <View style={{ flex: 1, alignSelf: 'center' }}  >
@@ -86,10 +80,10 @@ const CarOwnerNotification = () => {
 
 
 
-    <View style={{backgroundColor:'whitesmoke', height:scale(100)}}>
+      <View style={{ backgroundColor: 'whitesmoke', height: scale(100) }}>
 
 
-       <View style={{ paddingHorizontal: scale(10),   marginTop: scale(50), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <View style={{ paddingHorizontal: scale(10), marginTop: scale(50), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
 
           <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('CarOwnerDashboard')}>
 
@@ -105,12 +99,12 @@ const CarOwnerNotification = () => {
           <Text style={{ fontSize: scale(17), fontWeight: 600 }}>Notification</Text>
 
 
-          <TouchableOpacity onPress={ToggleModal}>
+          <TouchableOpacity onPress={() => setShowOptions(!showOptions)}>
 
 
-            <View onPress={ToggleModal}>
-              <Text onPress={ToggleModal} >
-                <Icon name="dots-horizontal-circle" size={scale(30)} onPress={ToggleModal} />
+            <View >
+              <Text  >
+                <Icon name="dots-horizontal-circle" size={scale(30)} />
               </Text>
             </View>
           </TouchableOpacity>
@@ -123,10 +117,28 @@ const CarOwnerNotification = () => {
 
         </View>
 
-    </View>
+      </View>
 
-      
-       
+
+      {showOptions && (
+        <View style={styles.dropdownCard}>
+          <TouchableOpacity onPress={() => {
+            // handle mark as unread
+            setShowOptions(false);
+          }}>
+            <Text style={styles.dropdownItem}>🔵 Mark all as read</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={() => {
+            // handle clear all
+            setShowOptions(false);
+          }}>
+            <Text style={styles.dropdownItem}>❌ Clear all</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+
 
 
 
@@ -135,23 +147,20 @@ const CarOwnerNotification = () => {
 
       <ScrollView  >
 
-
-
-
         {/* recent start */}
 
-        <View style={{  alignSelf: 'center', paddingHorizontal: scale(25), marginTop: scale(20) }}>
+        <View style={{ alignSelf: 'center', paddingHorizontal: scale(25), marginTop: scale(20) }}>
           <Text style={{ fontWeight: 600 }}>Recent</Text>
 
-          <View style={{  alignSelf: 'center',  }}>
-            
+          <View style={{ alignSelf: 'center', }}>
 
 
-                   <View style={{flexDirection:'row', marginTop:scale(20), paddingHorizontal:scale(5), alignItems:'center', gap:scale(15)}}>
-                 <Icon5 color='#f17a28' name="dot-fill" />
-                  <Text style={{ fontWeight: 600,  }}>Car Service Completion</Text>
 
-              </View>
+            <View style={{ flexDirection: 'row', marginTop: scale(20), paddingHorizontal: scale(5), alignItems: 'center', gap: scale(15) }}>
+              <Icon5 color='#f17a28' name="dot-fill" />
+              <Text style={{ fontWeight: 600, }}>Car Service Completion</Text>
+
+            </View>
 
 
             <View style={{ flexDirection: 'row', marginTop: scale(10) }}>
@@ -168,7 +177,7 @@ const CarOwnerNotification = () => {
                 Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has
                 been the industry's standard dummy text ever since the 1500s, when an unknown printer took
                 a galley of type and scrambled it to make a type specimen book.
-                
+
               </MoreOrLess>
 
 
@@ -181,16 +190,16 @@ const CarOwnerNotification = () => {
 
 
 
-          <View style={{  alignSelf: 'center', paddingHorizontal: scale(5), marginTop: scale(10) }}>
+          <View style={{ alignSelf: 'center', paddingHorizontal: scale(5), marginTop: scale(10) }}>
 
 
-            
 
-              <View style={{flexDirection:'row', marginTop:scale(20), paddingHorizontal:scale(5), alignItems:'center', gap:scale(15)}}>
-                 <Icon5 color='#f17a28' name="dot-fill" />
-                  <Text style={{ fontWeight: 600,  }}>Car Service Completion</Text>
 
-              </View>
+            <View style={{ flexDirection: 'row', marginTop: scale(20), paddingHorizontal: scale(5), alignItems: 'center', gap: scale(15) }}>
+              <Icon5 color='#f17a28' name="dot-fill" />
+              <Text style={{ fontWeight: 600, }}>Car Service Completion</Text>
+
+            </View>
 
 
             <View style={{ flexDirection: 'row', marginTop: scale(10) }}>
@@ -220,16 +229,16 @@ const CarOwnerNotification = () => {
 
 
 
-          <View style={{  alignSelf: 'center', paddingHorizontal: scale(5), marginTop: scale(10) }}>
+          <View style={{ alignSelf: 'center', paddingHorizontal: scale(5), marginTop: scale(10) }}>
 
 
-              <View style={{flexDirection:'row', marginTop:scale(20), paddingHorizontal:scale(5), alignItems:'center', gap:scale(15)}}>
-                 <Icon5 color='#f17a28' name="dot-fill" />
-                  <Text style={{ fontWeight: 600,  }}>Mechanic Arrival</Text>
+            <View style={{ flexDirection: 'row', marginTop: scale(20), paddingHorizontal: scale(5), alignItems: 'center', gap: scale(15) }}>
+              <Icon5 color='#f17a28' name="dot-fill" />
+              <Text style={{ fontWeight: 600, }}>Mechanic Arrival</Text>
 
-              </View>
-              
-          
+            </View>
+
+
 
 
             <View style={{ flexDirection: 'row', marginTop: scale(10) }}>
@@ -270,7 +279,7 @@ const CarOwnerNotification = () => {
 
 
 
-        
+
 
 
 
@@ -291,17 +300,17 @@ const CarOwnerNotification = () => {
         {/* earlier start */}
 
 
-        <View style={{   alignSelf: 'center', paddingHorizontal: scale(25), marginTop: scale(40) }}>
+        <View style={{ alignSelf: 'center', paddingHorizontal: scale(25), marginTop: scale(40) }}>
           <Text style={{ fontWeight: 600 }}>Earlier</Text>
 
           <View style={{ alignSelf: 'center', paddingHorizontal: scale(5) }}>
 
 
-              <View style={{flexDirection:'row', marginTop:scale(20), paddingHorizontal:scale(5), alignItems:'center', gap:scale(15)}}>
-                 <Icon5 color='gray' name="dot-fill" />
-                  <Text style={{ fontWeight: 600, color:'gray' }}>Mechanic Arrival</Text>
+            <View style={{ flexDirection: 'row', marginTop: scale(20), paddingHorizontal: scale(5), alignItems: 'center', gap: scale(15) }}>
+              <Icon5 color='gray' name="dot-fill" />
+              <Text style={{ fontWeight: 600, color: 'gray' }}>Mechanic Arrival</Text>
 
-              </View>
+            </View>
 
 
             <View style={{ flexDirection: 'row', marginTop: scale(10) }}>
@@ -330,14 +339,14 @@ const CarOwnerNotification = () => {
 
 
 
-            <View style={{ alignSelf: 'center', paddingHorizontal: scale(5) }}>
+          <View style={{ alignSelf: 'center', paddingHorizontal: scale(5) }}>
 
 
-              <View style={{flexDirection:'row', marginTop:scale(20), paddingHorizontal:scale(5), alignItems:'center', gap:scale(15)}}>
-                 <Icon5 color='gray' name="dot-fill" />
-                  <Text style={{ fontWeight: 600, color:'gray' }}>Mechanic Arrival</Text>
+            <View style={{ flexDirection: 'row', marginTop: scale(20), paddingHorizontal: scale(5), alignItems: 'center', gap: scale(15) }}>
+              <Icon5 color='gray' name="dot-fill" />
+              <Text style={{ fontWeight: 600, color: 'gray' }}>Mechanic Arrival</Text>
 
-              </View>
+            </View>
 
 
             <View style={{ flexDirection: 'row', marginTop: scale(10) }}>
@@ -366,16 +375,16 @@ const CarOwnerNotification = () => {
 
 
 
-          <View style={{  alignSelf: 'center', paddingHorizontal: scale(5), marginTop: scale(10) }}>
+          <View style={{ alignSelf: 'center', paddingHorizontal: scale(5), marginTop: scale(10) }}>
 
-              <View style={{flexDirection:'row', marginTop:scale(20), paddingHorizontal:scale(5), alignItems:'center', gap:scale(15)}}>
-                 <Icon5 color='gray' name="dot-fill" />
-                  <Text style={{ fontWeight: 600, color:'gray' }}>Car Service Completion</Text>
+            <View style={{ flexDirection: 'row', marginTop: scale(20), paddingHorizontal: scale(5), alignItems: 'center', gap: scale(15) }}>
+              <Icon5 color='gray' name="dot-fill" />
+              <Text style={{ fontWeight: 600, color: 'gray' }}>Car Service Completion</Text>
 
-              </View>
+            </View>
 
 
-            
+
             <View style={{ flexDirection: 'row', marginTop: scale(10) }}>
 
               <Text style={{}}> <Icon color='gray' name="clock" />  </Text>
@@ -397,13 +406,13 @@ const CarOwnerNotification = () => {
 
             </View>
 
-            <Text style={{ marginTop: scale(10), marginBottom:scale(20), color: 'gray', paddingHorizontal: scale(10), fontSize: scale(10) }}>6 days ago</Text>
+            <Text style={{ marginTop: scale(10), marginBottom: scale(20), color: 'gray', paddingHorizontal: scale(10), fontSize: scale(10) }}>6 days ago</Text>
 
           </View>
 
 
 
-          
+
 
 
 
@@ -429,49 +438,20 @@ const CarOwnerNotification = () => {
 
 
 
-      <Modal
-        visible={modalVisible}
-        animationType="fade"
-        transparent={true}
-        onRequestClose={ToggleModal}
-      >
-
-
-        <TouchableWithoutFeedback activeOpacity={0.5} onPress={CloseModal}>
-          <View style={styles.centeredView} >
-            <View style={styles.modalView}>
-              <TouchableWithoutFeedback activeOpacity={0.5} onPress={CloseModal}>
-                <Text style={styles.modalText}>Clear All</Text>
-
-              </TouchableWithoutFeedback>
-
-              <TouchableWithoutFeedback activeOpacity={0.5} onPress={CloseModal}>
-                <Text style={styles.modalText}>Mark All as Read</Text>
-
-              </TouchableWithoutFeedback>
-
-
-
-
-            </View>
-          </View>
-        </TouchableWithoutFeedback>
-
-
-      </Modal>
+     
 
 
 
 
 
 
-   
 
-   <View style={{height:scale(40), backgroundColor:'whitesmoke'}}></View>
+      <View style={{ height: scale(40), backgroundColor: 'whitesmoke' }}></View>
 
 
     </View>
 
+  </TouchableWithoutFeedback>
 
 
 
@@ -493,6 +473,35 @@ const CarOwnerNotification = () => {
 
 
 const styles = StyleSheet.create({
+
+
+
+
+
+  dropdownCard: {
+    position: 'absolute',
+    top: scale(70), 
+    right: scale(20),
+    width: scale(120),
+    backgroundColor: 'white',
+    borderRadius: 10,
+    paddingVertical: scale(10),
+    paddingHorizontal: scale(12),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 8,
+    zIndex: 999,
+  },
+  dropdownItem: {
+    paddingVertical: 10,
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#333',
+  },
+
+
 
 
 

@@ -1347,7 +1347,7 @@ const Services = () => {
 
 
 
-        <View style={{height:scale(40), backgroundColor:'whitesmoke'}}></View>
+        <View style={{height:scale(40), backgroundColor:'white'}}></View>
 
 
 

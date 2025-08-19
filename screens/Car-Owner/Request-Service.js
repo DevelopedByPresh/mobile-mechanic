@@ -27,11 +27,8 @@ import { StatusBar } from 'expo-status-bar';
 import StepIndicator from 'react-native-step-indicator';
 
 
-import { Stoploading, ClearMessage, ClearError, LoginUser } from "../../slice/SignUpSlice"
-import { useSelector, useDispatch } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import placeholderImage from "../../images/profile.png"
-import placeholderWorkImage from "../../images/gallery-import.png"
+
 
 
 import { jwtDecode } from "jwt-decode";
@@ -76,6 +73,23 @@ const stepIndicatorStyles = {
 
 
 
+const getDistance = (lat1, lon1, lat2, lon2) => {
+  const toRad = (value) => (value * Math.PI) / 180;
+  const R = 6371e3; // Earth radius in meters
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) *
+      Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return R * c; // in meters
+};
 
 
 
@@ -119,8 +133,8 @@ const RequestService = ({ route }) => {
   const [routeCoords, setRouteCoords] = useState([]);
 
 
-  const datas = ['Request Accepted', 'Mechanic in Motion', 'Mechanic has Arrived']
-
+  const datas = ['Waiting for Mechanic to accept request', 'Request Accepted and Mechanic in Motion', 'Mechanic has Arrived at the location']
+    const animation = Animated.loop(Animated.timing(linePosition, { toValue: 1, duration: 1200, useNativeDriver: false, }),)
 
 
   const carMarkerRef = useRef(null);
@@ -132,35 +146,6 @@ const [carCoord, setCarCoord] = useState(
     longitudeDelta: 0.01,
   })
 );
-
-
-
-// useEffect(() => {
-//   if (!location?.coords || !item?.location?.coordinates) return;
-//   if (!item?.location?.coordinates) return null;
-
-//   const ownerCoordinate = {
-//     latitude: location.coords.latitude,
-//     longitude: location.coords.longitude,
-//   };
-
-//   const mechanicCoordinate = {
-//     latitude: item.location.coordinates[1],
-//     longitude: item.location.coordinates[0],
-//   };
-
-//   const distanceMoved = Math.abs(ownerCoordinate.latitude - carCoord.latitude._value) +
-//                         Math.abs(ownerCoordinate.longitude - carCoord.longitude._value);
-
-//   if (distanceMoved > 0.0001) {
-//     carCoord.timing({
-//       latitude: ownerCoordinate.latitude,
-//       longitude: ownerCoordinate.longitude,
-//       duration: 3000,
-//       useNativeDriver: false,
-//     }).start();
-//   }
-// }, [location, item]);
 
 
 
@@ -270,6 +255,26 @@ const end = [
         },
         (newLocation) => {
           setLocation(newLocation);
+
+          const mechanicLat = item.location.coordinates[1];
+const mechanicLon = item.location.coordinates[0];
+
+const userLat = newLocation.coords.latitude;
+const userLon = newLocation.coords.longitude;
+
+const distance = getDistance(mechanicLat, mechanicLon, userLat, userLon);
+
+if (distance < 50) {
+  setCurrentPage(2); // Mechanic has arrived
+      animation.stop()
+} else if (distance < 2000) {
+  setCurrentPage(1); // Mechanic in motion
+      animation.stop()
+} else {
+  setCurrentPage(0); // Request accepted
+      animation.start()
+}
+
         }
       );
     };
@@ -293,18 +298,6 @@ const end = [
 
 
 
-
-  const animation = Animated.loop(Animated.timing(linePosition, { toValue: 1, duration: 1200, useNativeDriver: false, }),)
-
-
-
-
-
-
-
-
-
-
   // variables
   const data = useMemo(
     () =>
@@ -313,7 +306,7 @@ const end = [
         .map((_, index) => `index-${index}`),
     []
   );
-  const snapPoints = useMemo(() => ["45%", "45%", "75%"], []);
+  const snapPoints = useMemo(() => ["45%", "45%", "55%"], []);
 
   // callbacks
   const handleSheetChange = useCallback((index) => {
@@ -322,14 +315,6 @@ const end = [
 
 
 
-
-
-
-  useEffect(() => {
-
-    animation.start()
-
-  }, [])
 
 
 
@@ -570,15 +555,22 @@ const end = [
           </View>
 
 
-          <View style={{ paddingHorizontal: 10, }}>
-            <Text style={{ fontSize: scale(12), marginTop: scale(15), fontWeight: 600 }}>Connecting to the Mechanic</Text>
-            <Text style={{ fontSize: scale(10), fontWeight: 300, marginTop: scale(10) }}>The mechanic will be on the way immediately after accepting the request.</Text>
+
+          <View style={{ paddingHorizontal: 10, marginTop:scale(15) }}>
+
+              <StepIndicator
+            customStyles={stepIndicatorStyles}
+            stepCount={3}
+            direction="horizontal"
+            currentPosition={currentPage}
+            labels={datas.map((item) => item)}
+          />
+
+
+
+
             <View style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', alignSelf: 'center' }}>
-
-
-
-
-              <TouchableOpacity activeOpacity={0.9}  >
+            
 
 
                 <View
@@ -616,8 +608,9 @@ const end = [
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: scale(20) }}>
                       <Text style={{ fontSize: scale(11), fontWeight: 700 }}>{item?.firstName + " " + item?.lastName}</Text>
                       <Icon2 name="call" size={scale(13)} style={{ backgroundColor: '#f17a28', padding: scale(6), borderRadius: 50, color: 'white' }} />
+                      <TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate('ChatScreen', item)}>
                       <Icon name="message" size={scale(13)} style={{ backgroundColor: '#f17a28', padding: scale(6), borderRadius: 50, color: 'white' }} />
-
+                 </TouchableOpacity>
                     </View>
 
 
@@ -641,7 +634,7 @@ const end = [
                 </View>
 
 
-              </TouchableOpacity>
+      
 
 
 
@@ -653,20 +646,14 @@ const end = [
 
 
 
-          <StepIndicator
-            customStyles={stepIndicatorStyles}
-            stepCount={3}
-            direction="vertical"
-            currentPosition={currentPage}
-            labels={datas.map((item) => item)}
-          />
+      
 
 
 
 
 
 
-          <View style={{ justifyContent: 'center', alignItems: 'center', }}>
+          <View style={{ justifyContent: 'center', alignItems: 'center', marginTop:scale(30) }}>
 
 
             <TouchableOpacity activeOpacity={0.7} onPress={Activebtn2}>
@@ -700,7 +687,7 @@ const end = [
 
 
 
-      <View style={{ height: scale(40), backgroundColor: 'whitesmoke' }}></View>
+      <View style={{ height: scale(40), backgroundColor: 'white' }}></View>
 
 
 
@@ -852,7 +839,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderColor: '#f17a28',
     borderWidth: 1,
-    marginBottom: scale(60)
+   //arginBottom: scale(60)
 
   },
 

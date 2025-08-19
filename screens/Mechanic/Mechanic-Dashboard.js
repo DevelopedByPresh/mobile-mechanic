@@ -38,11 +38,10 @@ import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 import { scale, verticalScale, } from 'react-native-size-matters'
 
 
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
-import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Location from 'expo-location';
+import { useFocusEffect } from '@react-navigation/native';
 
 
 
@@ -57,11 +56,11 @@ const MechanicDashboard = () => {
   const navigation = useNavigation();
   const internetState = useNetInfo();
 
-    const mapRef = useRef(null);
+  const mapRef = useRef(null);
 
   const sheetRef = useRef(null);
 
-  const loggedInUser = AsyncStorage.getItem('role')
+
 
   const [modalVisible, setModalVisible] = useState(false);
   const linePosition = useRef(new Animated.Value(-1)).current;
@@ -71,7 +70,9 @@ const MechanicDashboard = () => {
   const [onLine, setOnline] = useState(false)
   const [offLine, setOffLine] = useState(false)
 
-      const [location, setLocation] = useState([])
+  const [location, setLocation] = useState([])
+  const [addressText, setAddressText] = useState('');
+  const [markers, setMarkers] = useState([]);
 
 
 
@@ -87,87 +88,62 @@ const MechanicDashboard = () => {
 
 
 
-    const [status, requestPermission] = Location.useBackgroundPermissions();
-  
-      const [markers, setMarkers] = useState([]);
-  
-   
-  
-    
-      useEffect(() => {
-        // Simulate fetching marker data
-        const fetchMarkers = async () => {
-          // Replace this with your actual data fetching logic
-          await new Promise(resolve => setTimeout(resolve, 1000));  
-  
-  
-  
-                  setMarkers([
-             { id:"1", coordinate: { latitude: location?.coords?.latitude || 4.987656,    longitude: location?.coords?.longitude || 7.1199548,  } },
-          ]); 
-  
-  
-         
-        };
-    
-        fetchMarkers();
-      }, []);
-    
-      useEffect(() => {
-        if (markers.length > 0 && mapRef.current) {
-          mapRef.current.fitToSuppliedMarkers(
-            markers.map(marker => marker.id),
-            {
-              animated: true,
-              edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
-            }
-          );
-        }
-      }, [markers]);
-    
-    
+  useFocusEffect(
+    useCallback(() => {
+      RequestPermission();
+    }, [])
+  );
 
 
 
 
-      
-      
-        async function RequestPermission() {
-          const { status } = await Location.requestForegroundPermissionsAsync();
-          if (status === 'granted') {
-            let location = await Location.getCurrentPositionAsync({});
-            setLocation(location);
-      
-            return true;
-          } else {
-            Alert.alert(
-              "Location permission denied!",
-              "This app requires Location  permission.",
-              [{ text: "Okay" }
-      
-              ]
-            );
-            return false;
-          }
-        }
-      
-      
-      
-      
-      
-      
-      
-      
-        useEffect(() => {
-      
-          RequestPermission();
-      
-      
-      
-        }, [])
-      
+  async function RequestPermission() {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+
+    if (status === 'granted') {
+      let location = await Location.getCurrentPositionAsync({});
+      setLocation(location);
 
 
+      const [place] = await Location.reverseGeocodeAsync(location.coords);
+
+      const address = `${place.name || ''}, ${place.street || ''}, ${place.city || ''}`;
+      setAddressText(address);
+
+      setMarkers([
+        {
+          id: "1",
+          coordinate: {
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          },
+          title: address || "Current Location",
+        },
+      ]);
+
+      // Animate map to location
+      if (mapRef.current) {
+        mapRef.current.animateToRegion(
+          {
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+            latitudeDelta: 0.005,
+            longitudeDelta: 0.005,
+          },
+          1000
+        );
+      }
+
+      return true;
+    } else {
+      Alert.alert(
+        "Location permission denied!",
+        "This app requires Location permission.",
+        [{ text: "Okay" }]
+      );
+      return false;
+    }
+  }
 
 
 
@@ -272,7 +248,7 @@ const MechanicDashboard = () => {
   const Logout = () => {
 
     Alert.alert(
-      "Alert",
+      "Log out",
       "Are you sure you want to Log out?",
       [
         {
@@ -589,40 +565,48 @@ const MechanicDashboard = () => {
           <TouchableWithoutFeedback onPress={CloseDrawer}>
 
 
+            <View style={styles.container}>
+
+
+              {addressText !== '' && (
+                <View style={styles.addressCard}>
+                  <Text style={styles.addressText}>My Location : {addressText}</Text>
+                </View>
+              )}
 
 
 
-
-            <View style={styles.container}  >
-
-
-
-
-
-               <MapView
-            ref={mapRef}
-            style={styles.map}
-                zoomEnabled={true}
-                 // showsUserLocation={true}
-                  followUserLocation={true}
-                  showsTraffic={true}
-                  cameraZoomRange={10}
-                  loadingEnabled={true}
+              {location?.coords ? (
+                <MapView
+                  ref={mapRef}
+                  style={styles.map}
                   initialRegion={{
-                    latitude: 4.987656,
-                    longitude: 7.1199548,
+                    latitude: location.coords.latitude,
+                    longitude: location.coords.longitude,
                     latitudeDelta: 0.0922,
                     longitudeDelta: 0.0421,
-            }}
-          >
-            {markers && markers.map(marker => (
-              <Marker
-                key={marker.id}
-                identifier={marker.id}
-                coordinate={marker.coordinate}
-              />
-            ))}
-          </MapView>
+                  }}
+                >
+                  {markers.map(marker => (
+                    <Marker
+                      key={marker.id}
+                      coordinate={marker.coordinate}
+                      title={marker.title || "My Location"}
+                    />
+                  ))}
+                </MapView>
+              ) : (
+                <View style={{ marginTop: scale(150) }}>
+                  <ActivityIndicator size="large" color="#f17a28" />
+                  <Text style={{ alignItems: 'center', textAlign: 'center', marginTop: scale(10) }}>Updating Location, Please wait....</Text>
+                </View>
+              )}
+
+
+
+
+
+
             </View>
           </TouchableWithoutFeedback>
 
@@ -752,14 +736,14 @@ const MechanicDashboard = () => {
             </View>
 
 
-            <TouchableOpacity onPress={()=>navigation.navigate('MechanicProfile')}>
+            <TouchableOpacity onPress={() => navigation.navigate('MechanicProfile')}>
 
-            
-            <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-              <Icon2 name="person" size={scale(15)} color="gray" />
-              <Text style={{ fontSize: scale(10), fontWeight: 600, color: 'gray' }}>Profile</Text>
 
-            </View>
+              <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                <Icon2 name="person" size={scale(15)} color="gray" />
+                <Text style={{ fontSize: scale(10), fontWeight: 600, color: 'gray' }}>Profile</Text>
+
+              </View>
             </TouchableOpacity>
 
 
@@ -791,6 +775,31 @@ const MechanicDashboard = () => {
 
 
 const styles = StyleSheet.create({
+
+
+
+
+  addressCard: {
+    position: 'absolute',
+    top: scale(90), // adjust if it overlaps menu
+    left: scale(20),
+    right: scale(20),
+    backgroundColor: 'white',
+    padding: scale(10),
+    borderRadius: scale(10),
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    zIndex: 999,
+  },
+  addressText: {
+    color: '#333',
+    fontSize: scale(11),
+    fontWeight: '500',
+    textAlign: 'center',
+  },
 
 
 

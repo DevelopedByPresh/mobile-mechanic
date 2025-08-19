@@ -103,14 +103,6 @@ const CarOwnerDashboard = () => {
 
 
 
-
-
-
-
-
-
-
-
   async function RequestPermission() {
     const { status } = await Location.requestForegroundPermissionsAsync();
 
@@ -207,7 +199,7 @@ const CarOwnerDashboard = () => {
   const Logout = () => {
 
     Alert.alert(
-      "Alert",
+      "Log out",
       "Are you sure you want to Log out?",
       [
         {

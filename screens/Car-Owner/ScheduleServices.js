@@ -1,8 +1,4 @@
 
-
-
-
-
 import { React, useState, useRef, useEffect, useCallback, useMemo } from 'react'
 
 import { useNavigation } from '@react-navigation/native';
@@ -57,7 +53,6 @@ const ScheduleServices = () => {
   const navigation = useNavigation();
   const internetState = useNetInfo();
   const dispatch = useDispatch()
-  const loggedInUser = AsyncStorage.getItem('role')
   const sheetRef = useRef(null);
 
 
@@ -116,6 +111,7 @@ const ScheduleServices = () => {
   const [vehicleId, setVehicleId] = useState('')
   const [serviceType, setServiceType] = useState('')
    const [checkMec, setCheckMech] = useState('')
+   const [locationError, setLocationError] = useState('')
 
   const WorkImageSource1 = workImages1 ? { uri: workImages1 } : placeholderWorkImage;
   const WorkImageSource2 = workImages2 ? { uri: workImages2 } : placeholderWorkImage;
@@ -124,60 +120,52 @@ const ScheduleServices = () => {
   const WorkImageSource5 = workImages5 ? { uri: workImages5 } : placeholderWorkImage;
 
 
-
-
-
-
-
-
-
-    
-  
-  
-    async function RequestPermission() {
+useEffect(() => {
+  const fetchAndSetLocation = async () => {
+    try {
       const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status === 'granted') {
-        let location = await Location.getCurrentPositionAsync({});
-        setLocation(location);
-  
-        return true;
-      } else {
-        Alert.alert(
-          "Location permission denied!",
-          "This app requires Location  permission.",
-          [{ text: "Okay" }
-  
-          ]
-        );
-        return false;
+      if (status !== 'granted') {
+        throw new Error('Permission to access location was denied');
       }
+
+      let loc = null;
+      let attempts = 0;
+      while (!loc && attempts < 5) {
+        loc = await Location.getCurrentPositionAsync({});
+        if (loc?.coords?.latitude && loc?.coords?.longitude) {
+          setLocation(loc);
+          break;
+        }
+        attempts++;
+        await new Promise(res => setTimeout(res, 1000)); // Wait 1 second before retry
+      }
+
+      if (!loc) {
+        setLocationError("Unable to retrieve location. Please try again.");
+      }
+    } catch (error) {
+      setLocationError(error.message);
     }
+  };
+
+  fetchAndSetLocation();
+}, []);
 
 
 
-
-  useEffect(() => {
-
-    RequestPermission();
-
-  }, [])
-
-
-
-
-
-
-
-
-
-
-
+  
 
 
 
   const RequestScheduleService = async () => {
 
+  if (!location?.coords?.latitude || !location?.coords?.longitude) {
+  setLocationError('Location is still updating, please wait.');
+  return;
+}
+
     const userId = await AsyncStorage.getItem('userID')
+
 
     const data = {
       vehicleId: vehicleId,
@@ -416,6 +404,7 @@ const ScheduleServices = () => {
       const RemoveError = ()=>{
         dispatch(ClearError())
         setCheckMech('')
+        setLocationError('')
       }
   
      
@@ -475,7 +464,7 @@ const ScheduleServices = () => {
          Toast.show({
            type: 'error',
            text1: '🚫   error',
-           text2: error  || checkMec,
+           text2: error  || checkMec || locationError,
            position:'top',
            topOffset:70,
            onHide:()=>RemoveError(),
@@ -485,7 +474,7 @@ const ScheduleServices = () => {
      
        useEffect(()=>{
         showErrorToast() 
-       },[error, checkMec])
+       },[error, checkMec, locationError])
      
      
   
@@ -525,7 +514,7 @@ const ScheduleServices = () => {
 
 
          <View style={{zIndex: 999,}}>
-                            {error || checkMec ? <Toast /> : ""  }
+                            {error || checkMec || locationError ? <Toast /> : ""  }
                   
                                      {message ? <Toast /> : ""  }
       

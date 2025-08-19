@@ -23,6 +23,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSelector, useDispatch } from 'react-redux';
 
 
+import * as Location from 'expo-location';
 
 import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
@@ -30,10 +31,46 @@ import { useNetInfo, NetInfoState } from "@react-native-community/netinfo";
 
 import { scale, verticalScale, } from 'react-native-size-matters'
 
-
-
-
 import Toast from 'react-native-toast-message';
+
+
+
+
+
+
+
+const mechanics = [
+  {
+    _id: '1',
+    firstName: 'John',
+    lastName: 'Doe',
+    location: {
+      // Lagos coordinates around Ikeja
+      coordinates: [3.3421, 6.6018],  // [longitude, latitude]
+    },
+    profilePictureUri: 'https://randomuser.me/api/portraits/men/1.jpg',
+  },
+  {
+    _id: '2',
+    firstName: 'Mary',
+    lastName: 'Smith',
+    location: {
+      // Lagos coordinates around Victoria Island
+      coordinates: [3.4234, 6.4281],
+    },
+    profilePictureUri: 'https://randomuser.me/api/portraits/women/2.jpg',
+  },
+  {
+    _id: '3',
+    firstName: 'James',
+    lastName: 'Brown',
+    location: {
+      // Lagos coordinates around Lekki
+      coordinates: [3.5250, 6.4525],
+    },
+    profilePictureUri: 'https://randomuser.me/api/portraits/men/3.jpg',
+  },
+];
 
 
 
@@ -49,22 +86,86 @@ const SelectMechanic = () => {
 
 
   const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width)
+  const [mechanicsWithInfo, setMechanicsWithInfo] = useState([]);
+  const [loadingDistances, setLoadingDistances] = useState(false);
 
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+    const [userLocation, setUserLocation] = useState(null);
 
 
-     const mechanics = useSelector((state)=>state?.schedule?.mechanics)
+   //  const mechanics = useSelector((state)=>state?.schedule?.mechanics)
  
-
-
-
-
 
   const [selectedOption, setSelectedOption] = useState(null);
   const sheetRef = useRef(null);
 
   const options = ['35 - 44', '45 - 64', '41 - 66',];
+
+
+useEffect(() => {
+  (async () => {
+    let { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') {
+      console.log('Permission to access location was denied');
+      return;
+    }
+
+    let location = await Location.getCurrentPositionAsync({});
+    setUserLocation(location.coords); // { latitude, longitude }
+  })();
+}, []);
+
+
+
+
+
+const getRouteInfo = async (origin, destination) => {
+  try {
+    const base = 'https://router.project-osrm.org/route/v1/driving';
+    const coordStr = `${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}`;
+    const url = `${base}/${coordStr}?overview=false`;
+
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json.code === 'Ok' && json.routes?.length) {
+      const route = json.routes[0];
+      return {
+        distanceKm: (route.distance / 1000).toFixed(1),
+        durationText: `${Math.ceil(route.duration / 60)} min`,
+      };
+    }
+  } catch (error) {
+    console.error("Routing error:", error);
+  }
+
+  return { distanceKm: 'N/A', durationText: 'N/A' };
+};
+
+
+
+
+useEffect(() => {
+const fetchMechanicDistances = async () => {
+  if (!userLocation) return;
+  setLoadingDistances(true);
+  const updated = await Promise.all(
+    mechanics.map(async (mech) => {
+      const destination = {
+        latitude: mech.location.coordinates[1],
+        longitude: mech.location.coordinates[0],
+      };
+      const { distanceKm, durationText } = await getRouteInfo(userLocation, destination);
+      return { ...mech, distance: `${distanceKm} km`, duration: durationText };
+    })
+  );
+  setMechanicsWithInfo(updated);
+  setLoadingDistances(false);
+};
+
+  fetchMechanicDistances();
+}, [userLocation]);
+
 
 
 
@@ -108,7 +209,7 @@ const SelectMechanic = () => {
      
     }else{
       setMessage('Service Scheduled Successfully!')
-      console.log('i selected', selectedOption)
+    //  console.log('i selected', selectedOption)
 
  
      
@@ -248,17 +349,24 @@ const SelectMechanic = () => {
 
 
 
-
-
         <ScrollView style={{ flex: 1 }} showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
+
+          
+
+
+          {mechanicsWithInfo.length ===  0  ? (
+            <View style={{ marginTop: scale(150) }}>
+                    <ActivityIndicator size="large" color="#f17a28" />
+                    <Text style={{ alignItems: 'center', textAlign: 'center', marginTop: scale(10) }}>Getting available Mechanics, Please Wait....</Text>
+                  </View>
+) : (
+
+
+
 
           <View style={{ width: screenWidth - 40, marginTop: scale(10), alignSelf: 'center', alignItems: 'center', }}>
 
-
-
-
-
-            {mechanics && mechanics.map((option) => (
+            {mechanicsWithInfo.map((option) => (
               <TouchableOpacity activeOpacity={0.9} key={option?._id} onPress={() => handleCheck(option)} >
 
 
@@ -278,12 +386,12 @@ const SelectMechanic = () => {
                     alignItems: 'center',
                     gap: 10
 
-                  }} onPress={() => handleCheck(option)} >
+                  }}  >
 
 
 
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: scale(10) }} onPress={() => handleCheck(option)}>
-                    <AgeCheckbox key={option} label={option} isChecked={selectedOption === option} onCheck={() => handleCheck(option)} />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: scale(10) }} >
+                    <AgeCheckbox key={option} label={option} isChecked={selectedOption === option}  />
 
                     <Image source={{uri:option?.profilePictureUri}} style={{ width: scale(60), height: scale(60), borderRadius:10 }} />
 
@@ -314,8 +422,8 @@ const SelectMechanic = () => {
 
 
                     <View style={{ marginTop: scale(20), gap: scale(20), justifyContent: 'center', flexDirection: 'row', alignItems: 'center' }}>
-                      <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon2 color='#f17a28' name="location-pin" size={scale(11)} /> 18km</Text>
-                      <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon name="clock" color='#f17a28' size={scale(11)} /> 17mins</Text>
+                      <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon2 color='#f17a28' name="location-pin" size={scale(11)} /> {option.distance || 'Calculating...'}</Text>
+                      <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon name="clock" color='#f17a28' size={scale(11)} /> {option.duration || '...'}s</Text>
                       <Text style={{ fontWeight: 600, fontSize: scale(10) }}> <Icon2 name="star" color='#f17a28' size={scale(11)} /> 4.0</Text>
                     </View>
 
@@ -327,27 +435,22 @@ const SelectMechanic = () => {
               </TouchableOpacity>
 
             ))}
-
-
-
-
           </View>
 
 
+)}
 
 
+      {mechanicsWithInfo.length ===  0 ? "" :
 
           <View style={{ display: 'flex', marginBottom: scale(10), justifyContent: 'center', flexDirection: 'row', gap: 15, alignItems: 'center', alignSelf: 'center' }}>
-
-
-
             <TouchableOpacity activeOpacity={0.7} onPress={Select} >
               <View style={styles.buttons2}>
                 <Text style={{ color: 'white', fontWeight: 500 }}>Proceed</Text>
               </View>
             </TouchableOpacity>
 
-          </View>
+          </View>}
 
 
 
