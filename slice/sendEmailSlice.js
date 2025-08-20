@@ -31,12 +31,20 @@ export const SendEmail = createAsyncThunk('send-email', async(data, {rejectWithV
         return  response.data.message
  
     }).catch((error)=>{
+
+     
   
  
-        if(error?.response?.data.statusCode === 400){
+        if(error?.response?.data?.statusCode === 400){
          return rejectWithValue({ message: error?.response?.data?.message } )
  
         }
+         else if(error?.response?.status === 503){
+            return rejectWithValue({ message: 'Network error, Please try again later!'})
+
+        }
+
+        
        
     })
 

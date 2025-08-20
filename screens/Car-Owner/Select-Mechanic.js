@@ -407,8 +407,10 @@ const fetchMechanicDistances = async () => {
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: scale(20) }}>
                       <Text style={{ fontSize: scale(11), fontWeight: 700 }}>{option?.firstName + " " + option?.lastName}</Text>
                       <Icon2 name="call" size={scale(13)} style={{ backgroundColor: '#f17a28', padding: scale(6), borderRadius: 50, color: 'white' }} />
-                      <Icon name="message" size={scale(13)} style={{ backgroundColor: '#f17a28', padding: scale(6), borderRadius: 50, color: 'white' }} />
 
+                        <TouchableOpacity onPress={()=>navigation.navigate('Chat')} >
+                      <Icon name="message" size={scale(13)} style={{ backgroundColor: '#f17a28', padding: scale(6), borderRadius: 50, color: 'white' }} />
+                       </TouchableOpacity>
                     </View>
 
 

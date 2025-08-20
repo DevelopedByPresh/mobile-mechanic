@@ -592,17 +592,20 @@ const CarOwnerDashboard = () => {
 
 
 
-
-            <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+             <TouchableOpacity onPress={()=>navigation.navigate('AllChat')}>
+               <View style={{ justifyContent: 'center', alignItems: 'center', marginTop: scale(5)  }}>
               <Icon2 name="chat" size={scale(15)} color="gray" />
               <Text style={{ fontSize: scale(10), fontWeight: 600, color: 'gray' }}>Chat</Text>
 
             </View>
 
+             </TouchableOpacity>
+           
+
 
 
             <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('CarOwnerProfile')}>
-              <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+              <View style={{ justifyContent: 'center', alignItems: 'center', marginTop: scale(5)  }}>
                 <Icon2 name="person" size={scale(15)} color="gray" />
                 <Text style={{ fontSize: scale(10), fontWeight: 600, color: 'gray' }}>Profile</Text>
 

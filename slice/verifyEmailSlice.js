@@ -42,9 +42,18 @@ export const VerifyUserEmail = createAsyncThunk('verifyEmail', async(data, {reje
     }).catch((error)=>{
        
  
-        if(error?.response?.data.statusCode === 400){
+        if(error?.response?.data?.statusCode === 400){
          return rejectWithValue({ message: error?.response?.data?.message } )
  
+        }
+
+             else if(error?.response?.data?.statusCode === 502){
+            return rejectWithValue({ message: 'Network error, Please try again later!'})
+
+        }
+         else if(error?.response?.status === 503){
+            return rejectWithValue({ message: 'Network error, Please try again later!'})
+
         }
        
     })

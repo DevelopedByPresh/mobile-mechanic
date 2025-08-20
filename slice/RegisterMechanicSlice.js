@@ -60,16 +60,24 @@ export const RegisterMechanic = createAsyncThunk('registerMechanic', async(data,
   }).catch((error)=>{
    
 
-      console.log(error.response.data.message, 'here2')
       if(error?.response?.data.statusCode === 400){
        return rejectWithValue({ message: error?.response?.data?.message } )
 
       }
 
-      else if(error?.response?.data.statusCode === 401){
+      else if(error?.response?.data?.statusCode === 401){
         return rejectWithValue({ message: error?.response?.data?.message})
 
     }
+
+     else if(error?.response?.data?.statusCode === 502){
+            return rejectWithValue({ message: 'Network error, Please try again later!'})
+
+        }
+         else if(error?.response?.status === 503){
+            return rejectWithValue({ message: 'Network error, Please try again later!'})
+
+        }
      
   })
 

@@ -12,15 +12,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 import * as ImagePicker from 'expo-image-picker';
-
-
 import { Ionicons } from '@expo/vector-icons';
-
-
 import { scale, verticalScale, } from 'react-native-size-matters'
-
-
 import Icon5 from 'react-native-vector-icons/Ionicons'
+
+
+import {useSelector, useDispatch} from "react-redux"
+
+import {FetchChatRoomMessage} from "../../slice/ChatSlice"
+
 
 
 
@@ -30,10 +30,17 @@ import Icon5 from 'react-native-vector-icons/Ionicons'
 
 const ChatScreen = ({ route }) => {
 
+  const dispatch = useDispatch()
+
   const item = route.params
+
+
+
+  
 
   const navigation = useNavigation()
   const [messages, setMessages] = useState([]);
+  const roomId = useSelector((state)=>state.chat.roomId)
 
 
   const [recording, setRecording] = useState(null);
@@ -42,8 +49,41 @@ const ChatScreen = ({ route }) => {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   const [userId, setUserId] = useState('')
-  const participantId = item?._id;
+  const participantId = item?._id || roomId ;
   const socketRef = useRef(null);
+
+  const chatMessages  = useSelector((state)=>state?.chat?.messages)
+
+
+  
+
+  useEffect(()=>{
+    if(participantId && userId){
+    dispatch(FetchChatRoomMessage(participantId))
+    }
+  },[participantId, userId])
+
+
+
+  useEffect(() => {
+  if (chatMessages?.length > 0) {
+    const formattedMessages = chatMessages.map(msg => ({
+      _id: msg._id,
+      text: msg.text || '', // or '' if it's an image/audio
+      createdAt: new Date(msg.createdAt),
+      user: {
+        _id: msg.senderId,
+        name: msg.senderName || '', // optional
+      },
+      image: msg.image || undefined,
+      audio: msg.audio || undefined,
+    }));
+
+    // Sort by most recent
+    setMessages(formattedMessages.sort((a, b) => b.createdAt - a.createdAt));
+  }
+}, [chatMessages]);
+
 
 
 
@@ -95,13 +135,14 @@ useEffect(() => {
 
 
   useEffect(() => {
-    return () => {
-      // Cleanup sound when ChatScreen unmounts
-      if (sound) {
-        sound.unloadAsync();
-      }
-    };
-  }, [sound]);
+  return () => {
+    if (sound) {
+      sound.stopAsync();
+      sound.unloadAsync();
+    }
+  };
+}, [sound]);
+
 
 
 
@@ -122,17 +163,109 @@ useEffect(() => {
 
 
 
+// const onSend = async (newMessages = []) => {
+//   const newMessage = newMessages[0];
 
-  const onSend = (newMessages = []) => {
-    setMessages(prev => GiftedChat.append(prev, newMessages));
-    if (socketRef.current) {
-      socketRef.current.emit('send_message', {
-        message: newMessages[0],
-        senderId: userId,
-        participantId: item._id,
-      });
+//   const messageToSend = {
+//     text: newMessage.text || '',
+//     image: newMessage.image || '',
+//     audio: newMessage.audio || '',
+//     senderId: userId,
+//     participantId: item._id,
+//     createdAt: new Date().toISOString(), // Optional depending on backend
+//   };
+
+//   setMessages(prev => GiftedChat.append(prev, newMessages));
+
+//   if (socketRef.current) {
+//     socketRef.current.emit('send_message', messageToSend);
+//   }
+
+//   // OPTIONAL: ask olareign if i should send him the messages
+//   // await fetch(`${BASE_URL}/chat/send`, {
+//   //   method: 'POST',
+//   //   headers: { 'Content-Type': 'application/json' },
+//   //   body: JSON.stringify(messageToSend),
+//   // });
+// };
+
+
+
+const uploadFile = async (uri, type) => {
+  try {
+    const formData = new FormData();
+    formData.append('file', {
+      uri,
+      name: uri.split('/').pop(),
+      type: type === 'audio' ? 'audio/mpeg' : 'image/jpeg', // adjust MIME type if needed
+    });
+
+    const response = await fetch('https://yourapi.com/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (response.ok && data.url) { //confirm this response if its data.url
+      return data.url; // public URL of uploaded file
+    } else {
+      console.error('Upload failed', data);
+      return null;
     }
+  } catch (error) {
+    console.error('Upload error:', error);
+    return null;
+  }
+};
+
+
+
+
+
+
+
+const onSend = async (newMessages = []) => {
+  const newMessage = newMessages[0];
+
+  let imageUrl = '';
+  let audioUrl = '';
+
+  // Upload image if exists
+  if (newMessage.image) {
+    imageUrl = await uploadFile(newMessage.image, 'image');
+  }
+
+  // Upload audio if exists
+  if (newMessage.audio) {
+    audioUrl = await uploadFile(newMessage.audio, 'audio');
+  }
+
+  // Construct message 
+  const messageToSend = {
+    text: newMessage.text || '',
+    image: imageUrl, // public URL from server
+    audio: audioUrl, // public URL from server
+    senderId: userId,
+    participantId: item._id,
+    createdAt: new Date().toISOString(),
   };
+
+  // Show message locally with original URIs while uploading, or replace with URLs
+  setMessages(prev => GiftedChat.append(prev, [{
+    ...newMessage,
+    image: imageUrl || newMessage.image,
+    audio: audioUrl || newMessage.audio,
+  }]));
+
+  if (socketRef.current) {
+    socketRef.current.emit('send_message', messageToSend);
+  }
+};
+
 
 
 
@@ -159,6 +292,7 @@ useEffect(() => {
       });
 
       if (recording) {
+
         await recording.stopAndUnloadAsync();
         setRecording(null);
       }
@@ -480,7 +614,7 @@ useEffect(() => {
 
           <View style={{ marginTop: scale(50), paddingHorizontal: scale(20), flexDirection: 'row', alignItems: 'center', gap: scale(10) }}>
 
-            <TouchableOpacity onPress={() => navigation.navigate('Mechanics')}>
+            <TouchableOpacity onPress={() => navigation.navigate('AllChat')}>
               <Icon5 name="arrow-back" size={25} style={{ color: 'white' }} />
             </TouchableOpacity>
 

@@ -62,6 +62,7 @@ import MechanicSettings from './screens/Mechanic/mechanicSettings';
 // Chat
 
 import ChatScreen from './screens/Chat/Chat';
+import AllChat from "./screens/Chat/AllChat";
 // import VideoCallScreen from './screens/Chat/VideoCallScreen';
 // import VoiceCallScreen from './screens/Chat/VoiceCallScreen';
 
@@ -103,6 +104,8 @@ Notifications.setNotificationHandler({
     shouldSetBadge: false,
   }),
 });
+
+
 
 
 
@@ -308,6 +311,7 @@ async function registerForPushNotificationsAsync() {
 
         {/* Chat */}
         <Stack.Screen name="ChatScreen" component={ChatScreen}  />  
+        <Stack.Screen name="AllChat" component={AllChat}  />  
         {/* <Stack.Screen name="VideoCallScreen" component={VideoCallScreen}  />  
         <Stack.Screen name="VoiceCallScreen" component={VoiceCallScreen}  />   */}
 

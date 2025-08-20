@@ -62,18 +62,25 @@ export const RegisterInstantService = createAsyncThunk('registerInstantService',
  
     }).catch((error)=>{
 
-        console.log(error, 'checkmates')
      
 
     
     
-        if(error?.response?.data.statusCode === 400){
+        if(error?.response?.data?.statusCode === 400){
          return rejectWithValue({ message: error?.response?.data?.message[0] } )
  
         }
 
-        else if(error?.response?.data.statusCode === 401){
+        else if(error?.response?.data?.statusCode === 401){
             return rejectWithValue({ message: error?.response?.data?.message})
+
+        }
+             else if(error?.response?.data?.statusCode === 502){
+            return rejectWithValue({ message: 'Network error, Please try again later!'})
+
+        }
+         else if(error?.response?.status === 503){
+            return rejectWithValue({ message: 'Network error, Please try again later!'})
 
         }
        

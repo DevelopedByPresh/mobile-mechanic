@@ -35,10 +35,15 @@ export const ResetPassword = createAsyncThunk('resetPassword', async(data, {reje
         return  response.data.message
  
     }).catch((error)=>{
+
         if(error?.response?.data.statusCode === 400){
          return rejectWithValue({ message: error?.response?.data?.message } )
  
         }
+        //    else if(error?.response?.data?.statusCode === 502){
+        //     return rejectWithValue({ message: 'Network error, Please try again later!'})
+
+        // }
        
     })
 

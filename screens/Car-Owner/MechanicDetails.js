@@ -225,7 +225,7 @@ const MechanicDetails = ({route})=>{
 
 
 
-         <TouchableOpacity onPress={()=>navigation.navigate('ChatScreen',item)} >
+         <TouchableOpacity onPress={()=>navigation.navigate('Chat')} >
         <Icon name="message" size={scale(13)} style={{backgroundColor:'whitesmoke', padding:scale(6), borderRadius:50, color:'#f17a28'}}/>
 
 

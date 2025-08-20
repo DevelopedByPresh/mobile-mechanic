@@ -32,16 +32,20 @@ export const SignUpUser = createAsyncThunk('signUp', async(data, {rejectWithValu
         return  response.data.message
  
     }).catch((error)=>{
-       // console.log(error.response.status, 'here')
+    
       
  
-        if(error?.response?.data.statusCode === 400){
+        if(error?.response?.data?.statusCode === 400){
          return rejectWithValue({ message: error?.response?.data?.message[0] } )
  
         }
 
         else if(error?.response?.status === 409){
             return rejectWithValue({ message: error?.response?.data?.message})
+
+        }
+          else if(error?.response?.status === 502){
+            return rejectWithValue({ message: 'Network error, Please try again later!'})
 
         }
        

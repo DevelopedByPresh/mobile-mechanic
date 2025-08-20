@@ -12,12 +12,14 @@ import ResendOTPSlice from "./slice/resendOTPSlice"
 import RegisterMechanicSlice from "./slice/RegisterMechanicSlice"
 import RegisterCarOwnerSlice from "./slice/RegisterCarOwnerSlice"
 import  GoogleSignInSlice  from "./slice/GoogleSignInSlice";
+import ChatSlice from "./slice/ChatSlice"
 
 
 
 
 const store = configureStore({
     reducer:{
+        chat:ChatSlice,
         GoogleAuth :GoogleSignInSlice,
         registerCarOwner:RegisterCarOwnerSlice,
         registerMechanic:RegisterMechanicSlice,

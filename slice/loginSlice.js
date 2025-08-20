@@ -31,6 +31,8 @@ export const LoginUser = createAsyncThunk('LoginUser', async(data, {rejectWithVa
 
     const response = await axios(config).then((response)=>{
 
+        console.log(response)
+
     
               
                AsyncStorage.setItem('accessToken', response?.data?.data?.accessToken)
@@ -51,9 +53,13 @@ export const LoginUser = createAsyncThunk('LoginUser', async(data, {rejectWithVa
         
        
  
-        if(error?.response?.data.statusCode === 401){
+        if(error?.response?.data?.statusCode === 401){
          return rejectWithValue({ message: error?.response?.data?.message } )
  
+        }
+           else if(error?.response?.status === 502){
+            return rejectWithValue({ message: 'Network error, Please try again later!'})
+
         }
        
     })
