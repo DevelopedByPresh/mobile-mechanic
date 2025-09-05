@@ -142,7 +142,7 @@ const SignUp = () => {
 
 
   const HandleSubmit = (e) => {
-    e.preventDefault()
+  
 
     const data = { email, password }
 
